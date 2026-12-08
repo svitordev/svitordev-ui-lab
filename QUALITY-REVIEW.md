@@ -247,6 +247,12 @@ Command exited with code 1
 - **Contagem real no código: 20 → 17** (14 sections + 3 site — sobram os 3 footers). **QLT-005 permanece ISSUE_CONFIRMED / ABERTO** — falta migrar 17.
 - Gate: +1 teste Playwright dual-project (conteúdo do preview do HeaderWithTopbar renderizado a partir dos dados do consumer — marca, topbar, ordem dos nav items via DOM, zero overflow). Suíte 57 testes / 114 execuções — 111 passed + 3 skipped; lint 0/0; build PASS (24 rotas); `git diff --check` limpo. **QLT-006/QLT-007 VERIFIED preservados** (MobileNav intocado; `aria-label` nos 3 headers + shell).
 
+**Verificação (Evolução 039, 2026-11-20):**
+
+- **Nenhuma migração nesta evolução** — a 039 é criação (primitive DropdownMenu + HeaderWithDropdown), não migração de contrato. O `HeaderWithDropdown` nasce **data-driven por contrato** (`HeaderNavItem`/`HeaderDropdownItem`/`HeaderDropdownGroup`/`HeaderAction`/`HeaderWithDropdownProps`) — não entra na dívida do QLT-005 (componentes novos não contam como migração dos legacy hardcoded).
+- **Contagem real no código: 17 inalterada** (14 sections + 3 footers). **QLT-005 permanece ISSUE_CONFIRMED / ABERTO** — falta migrar 17. **Sem nova dívida criada.**
+- Gate: +4 testes Playwright dual-project (marca/nav/trigger acessível com validação semântica de landmark + `aria-expanded`/`aria-haspopup`; clique abre o menu no portal com links corretos, Escape fecha com foco de volta ao trigger, roving focus por teclado; seleção de item navega para o destino real; mobile com destinos flattened + zero overflow com painel aberto). Suíte 61 testes / 122 execuções — 116 passed + 6 skipped; lint 0/0; build PASS (24 rotas); `git diff --check` limpo. **QLT-006/QLT-007 VERIFIED preservados** (MobileNav intocado; `aria-label="Navegação principal"` no HeaderWithDropdown). **QLT-011 preservado** (nenhum heading novo com skip).
+
 **Arquivo(s):** `components/site/**`, `components/sections/**`
 
 **Comportamento atual:** Conteúdo fixo; personalização exige editar o componente.

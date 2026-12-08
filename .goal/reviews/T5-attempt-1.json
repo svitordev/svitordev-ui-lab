@@ -1,32 +1,74 @@
 {
   "task_id": "T5",
-  "fingerprint": "d25e2295230a05fbd3a86d2477d6756b9182fe63c562b0f69b508b708993b6cc",
-  "reviewer": "antigravity-cli-google-signin:gemini-4-argon-high",
-  "verdict": "APPROVED",
-  "summary": "T5 (Documentacao + QLT-005 20 para 17, ABERTO) auditada e aprovada no workspace real. Os 5 arquivos documentais (QUALITY-REVIEW.md, docs/COMPONENT-CATALOG.md, docs/ROADMAP-1000-EVOLUTIONS.md, memory-bank/CURRENT-STATE.md e memory-bank/CHANGELOG.md) foram verificados por leitura direta e estao integralmente coerentes entre si e com o codigo real dos 3 headers migrados (HeaderBasic, HeaderCentered, HeaderWithTopbar) e seus consumers (app/library/headers/page.tsx e app/(site)/layout.tsx). QLT-005 atualizado de 20 para 17 (14 sections + 3 site) e mantido ABERTO. QLT-006 e QLT-007 permanecem VERIFIED (MobileNav intocado e aria-label='Navegação principal' preservado nos 3 headers). QLT-011 permanece aberto/parcial sem fechamento indevido. Contagens do catalogo (54: 12 UI, 8 site, 32 sections, 2 wrappers) e rotas (24) preservadas. Gates documentados verdes (lint 0/0, build PASS 24 rotas, Playwright 57 testes / 114 execucoes com 111 passed + 3 skipped, git diff --check limpo) e nenhum commit/push realizado.",
-  "findings": [],
+  "fingerprint": "cf3dc93b61b27e759c9520c454db92a07db7ed5a1cab2ddff0c9a129878e4b26",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Revisão independente da T5 (Documentação da Evolução 039) realizada exclusivamente sobre o pacote de evidências incorporado (nenhum comando foi executado diretamente pelo Inspector). ROADMAP-1000-EVOLUTIONS.md (039 VERIFIED, 040 não iniciada), QUALITY-REVIEW.md (QLT-005 = 17 ABERTO sem nova dívida, QLT-006/007 VERIFIED e QLT-011 preservados) e a não alteração de DESIGN-SYSTEM.md/DECISIONS.md estão corretos, assim como as duas novas entradas em COMPONENT-CATALOG.md. Contudo, o veredito é FAIL devido a defeitos objetivos nos arquivos modificados e truncamento de prova no pacote: (1) DOC-T5-001 (HIGH): memory-bank/CHANGELOG.md viola o critério 'CHANGELOG so estado final' ao incluir log de tentativas/rejeições intermediárias do orquestrador e afirmar falsamente que T1–T5 já foram aprovadas pelo Inspector; (2) DOC-T5-002 (MEDIUM): memory-bank/CURRENT-STATE.md contém contabilidade incorreta do QLT-005 na linha 108 ('quatro ocorrências a menos' omitindo 036 e 037), mantém '22 rotas' defasado na linha 103 e deixa parêntese sem fechar na linha 51; (3) DOC-T5-003 (LOW): docs/COMPONENT-CATALOG.md deixa a linha de MobileNav desatualizada quanto ao novo consumer HeaderWithDropdown; (4) DOC-T5-004 (MEDIUM): o pacote de evidência truncou a tabela de 24 rotas do `npm run build`, as linhas das 4 specs da 039 no E2E e omitiu trechos literais de código/package.json para conferência cruzada do catálogo.",
+  "findings": [
+    {
+      "evidence": "Diff literal em memory-bank/CHANGELOG.md: `+- **Processo (Goal Orchestrator):** T1–T5 aprovadas pelo Inspector (gemini-4-carbon-high); T1 audit-only com 5 tentativas (modelo antigo removido do CLI + empty-payload intermitente — resolvidos com validação de modelo e pacote de evidência autocontido); T4 com 2 tentativas (1ª REJECTED com 4 findings reais QLT-T4-001..004 — zero overflow, teclado/ARIA reais, evidência verificável, contagens — todos corrigidos); nenhuma self-approval; gates reexecutados após cada correção.`",
+      "file": "memory-bank/CHANGELOG.md",
+      "id": "DOC-T5-001",
+      "location": "Seção `## [2026-11-20] — Evolução 039: DropdownMenu primitive + HeaderWithDropdown (VERIFIED)`, 6º bullet (`- **Processo (Goal Orchestrator):** ...`)",
+      "problem": "Viola diretamente o Critério 5 (\"CHANGELOG so estado final\") e contém afirmação factualmente falsa: (1) registra histórico operacional intermediário de tentativas falhas/rejeitadas do orquestrador (5 tentativas na T1, 1ª tentativa REJECTED na T4 com findings intermediários, detalhes de CLI/modelo) em vez de documentar apenas o estado técnico final da evolução; (2) afirma `T1–T5 aprovadas pelo Inspector` quando a própria T5 ainda está em `AWAITING_REVIEW` (attempt 1, review: null).",
+      "required_fix": "Remover o bullet `- **Processo (Goal Orchestrator):** ...` de `memory-bank/CHANGELOG.md`, mantendo apenas os bullets do estado técnico e documental final da Evolução 039 (seguindo o padrão da Evolução 038).",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Diff literal em memory-bank/CURRENT-STATE.md: (1) linha 108: `**QLT-005:** continua aberto, com quatro ocorrências a menos (pricing-three-tiers — Evolução 016; hero-primary — Evolução 031; hero-steps — Evolução 032; header-basic/header-centered/header-with-topbar — Evolução 038); contagem real no código: **17** (14 sections + 3 footers).`; (2) linha 103 (contexto imediato): `Production build **verde** (PASS, 22 rotas).`; (3) linha 51: abre `(` em `✅ IMPLEMENTADA / VERIFIED (DropdownMenu primitive...` e termina em `...**QLT-006/QLT-007 VERIFIED preservados. QLT-011 preservado.**` sem `)`.",
+      "file": "memory-bank/CURRENT-STATE.md",
+      "id": "DOC-T5-002",
+      "location": "Linhas 51, 103 e 108 (pós-diff)",
+      "problem": "Três inconsistências objetivas no estado atual documentado (Critérios 2, 4 e 6): (1) na linha 108, o resumo do QLT-005 diz `com quatro ocorrências a menos`, lista 6 componentes de 4 evoluções (016, 031, 032 e 038) e omite completamente as migrações da Evolução 036 (`services-with-icons` + `services-grid-simple`, -2) e da Evolução 037 (`about-timeline`, -1), que totalizam 9 componentes migrados (26 → 17: 14 sections + 3 footers); (2) na linha 103, imediatamente acima do bullet atualizado do Playwright, permanece a contagem defasada `PASS, 22 rotas` em vez de `24 rotas`; (3) na linha 51, o bullet da Evolução 039 abre parêntese `(` e não o fecha ao final, diferindo das linhas 036–038.",
+      "required_fix": "Em `memory-bank/CURRENT-STATE.md`: (1) corrigir a linha 108 para contabilizar todas as 9 ocorrências migradas nas Evoluções 016, 031, 032, 036, 037 e 038 até chegar às 17 restantes (14 sections + 3 footers); (2) atualizar `PASS, 22 rotas` para `PASS, 24 rotas` na linha 103; (3) fechar o parêntese `)` ao final do bullet da Evolução 039 na linha 51.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "Trecho literal em docs/COMPONENT-CATALOG.md (Seção 2 e Seção 5.4): `HeaderWithDropdown` declara `**mobile behavior:** MobileNav intocado (contrato da 007) recebe os destinos flattened [...navItems, ...dropdown.items]`, mas a linha seguinte `MobileNav` mantém `usado por HeaderBasic e HeaderWithTopbar`.",
+      "file": "docs/COMPONENT-CATALOG.md",
+      "id": "DOC-T5-003",
+      "location": "Seção `### Headers — components/site/headers/ (5)`, linha `MobileNav`",
+      "problem": "Inconsistência interna de consumers no catálogo: `HeaderWithDropdown` documenta o consumo direto de `MobileNav`, porém a entrada logo abaixo de `MobileNav` não foi atualizada e continua listando apenas `HeaderBasic e HeaderWithTopbar`.",
+      "required_fix": "Atualizar o texto final da coluna Observações de `MobileNav` em `docs/COMPONENT-CATALOG.md` para `usado por HeaderBasic, HeaderWithTopbar e HeaderWithDropdown`.",
+      "severity": "LOW"
+    },
+    {
+      "evidence": "Seção 8.3 exibe apenas 15 linhas de `[baseline-browser-mapping]` sem a tabela de rotas do `next build`; Seção 8.4 inicia na execução 111 (`tests\\smoke.spec.ts:1748:5`), omitindo as 4 specs novas da 039; Seção 4 apresenta apenas números agregados sem listagem de arquivos nem trechos de `package.json`, `dropdown-menu.tsx` e `header-with-dropdown.tsx`.",
+      "file": ".goal/evidence/T5-attempt-1.md",
+      "id": "DOC-T5-004",
+      "location": "Seções 4, 8.3 e 8.4 do pacote de evidência",
+      "problem": "Truncamento de evidências primárias no pacote autocontido impede a verificação independente completa sem confiar em relato textual: (1) o output de `npm run build` na Seção 8.3 não mostra o stdout do Next.js com o manifesto das 24 rotas; (2) o trecho de `npm run test:e2e` na Seção 8.4 mostra o resumo `116 passed` / `6 skipped`, mas trunca as linhas das 4 novas specs da Evolução 039; (3) não foram incluídos os trechos literais de `package.json` e dos 2 componentes novos (`dropdown-menu.tsx` e `header-with-dropdown.tsx`) nem a listagem real de arquivos que comprovam versão (`^2.2.4`), exports/contratos e contagens `13/9/32/2/56`.",
+      "required_fix": "Ao regenerar o pacote de evidência da T5 após corrigir os documentos e reexecutar os gates, incluir o stdout completo de `npm run build` (com a tabela de 24 rotas), as linhas do Playwright referentes às 4 specs da 039 junto ao resumo final, os trechos literais de `package.json` e dos contratos/exports de `dropdown-menu.tsx` e `header-with-dropdown.tsx`, e a listagem literal dos arquivos de componentes por categoria.",
+      "severity": "MEDIUM"
+    }
+  ],
   "tests": [
     {
-      "evidence": "Evidencia T5: npm run lint -> 0 erros, 0 warnings (LINT_EXIT=0)",
+      "evidence": "Relatado no pacote de evidência incorporado (Seção 8.1) com exit 0; output literal de `eslint` sem erros ou warnings (apenas aviso informativo de baseline-browser-mapping). Não executado diretamente pelo Inspector.",
       "name": "npm run lint",
       "status": "passed"
     },
     {
-      "evidence": "Evidencia T5: npm run build -> Compiled successfully, Generating static pages (24/24) (BUILD_EXIT=0)",
+      "evidence": "Relatado no pacote de evidência incorporado (Seção 8.2) com exit 0 e saída vazia (zero erros de TypeScript). Não executado diretamente pelo Inspector.",
+      "name": "npx tsc --noEmit",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado no pacote de evidência incorporado (Seção 8.3) com exit 0, porém o output capturado exibe apenas 15 linhas de warning [baseline-browser-mapping] e omite a tabela de 24 rotas do Next.js (registrado em DOC-T5-004). Não executado diretamente pelo Inspector.",
       "name": "npm run build",
       "status": "passed"
     },
     {
-      "evidence": "Evidencia T5: git diff --check -> DIFFCHECK_EXIT=0",
-      "name": "git diff --check",
+      "evidence": "Relatado no pacote de evidência incorporado (Seção 8.4) com exit 0 e resumo literal `6 skipped` / `116 passed (41.8s)` (122 execuções), porém o trecho capturado mostra apenas a cauda das execuções 111–122 sem listar nominalmente as 4 specs novas da Evolução 039 (registrado em DOC-T5-004). Não executado diretamente pelo Inspector.",
+      "name": "npm run test:e2e",
       "status": "passed"
     },
     {
-      "evidence": "Executado na T4 com o codigo de producao final (T5 alterou apenas documentacao): 57 testes / 114 execucoes (111 passed + 3 skipped)",
-      "name": "npx playwright test",
+      "evidence": "Relatado no pacote de evidência incorporado (Seção 8.5) com exit 0 e saída vazia. Não executado diretamente pelo Inspector.",
+      "name": "git diff --check",
       "status": "passed"
     }
   ],
-  "correction_prompt": "",
+  "correction_prompt": "Corrija os seguintes defeitos objetivos da T5 (Documentação da Evolução 039) sem ampliar escopo, sem tocar em docs/DESIGN-SYSTEM.md ou memory-bank/DECISIONS.md, sem iniciar a 040 e sem fazer commit/push:\n\n1. memory-bank/CHANGELOG.md (entrada 2026-11-20 — Evolução 039):\n   - Remova integralmente o bullet `- **Processo (Goal Orchestrator):** T1–T5 aprovadas pelo Inspector ...`. O CHANGELOG deve registrar exclusivamente o estado técnico e documental final entregue (Critério 5: \"CHANGELOG so estado final\"), sem histórico de tentativas intermediárias/falhas de orquestração e sem afirmar aprovação prévia da T5 antes da revisão.\n\n2. memory-bank/CURRENT-STATE.md:\n   - Na linha da `- **Evolução 039:** ✅ IMPLEMENTADA / VERIFIED (...`, feche o parêntese `)` ausente ao final do parágrafo (após `**QLT-006/QLT-007 VERIFIED preservados. QLT-011 preservado.**`).\n   - Na seção de status de build/qualidade, atualize `Production build **verde** (PASS, 22 rotas).` para `Production build **verde** (PASS, 24 rotas).` para manter consistência com o Critério 2 (`rotas 24`).\n   - No bullet de resumo do `**QLT-005:**`, corrija a contabilidade histórica que hoje diz falsamente `com quatro ocorrências a menos (pricing-three-tiers — Evolução 016; hero-primary — Evolução 031; hero-steps — Evolução 032; header-basic/header-centered/header-with-topbar — Evolução 038); contagem real no código: **17** (14 sections + 3 footers)`. Liste corretamente todas as **9 ocorrências migradas** ao longo das 6 evoluções (`pricing-three-tiers` — 016; `hero-primary` — 031; `hero-steps` — 032; `services-with-icons` e `services-grid-simple` — 036; `about-timeline` — 037; `header-basic`, `header-centered` e `header-with-topbar` — 038), resultando na contagem real aberta de **17** (`14 sections + 3 footers`), sem nova dívida na 039.\n\n3. docs/COMPONENT-CATALOG.md:\n   - Na linha `MobileNav` da tabela `Headers — components/site/headers/ (5)`, atualize `usado por HeaderBasic e HeaderWithTopbar` para `usado por HeaderBasic, HeaderWithTopbar e HeaderWithDropdown`, alinhando com o mobile behavior documentado em `HeaderWithDropdown`.\n\n4. Revalidação e pacote de evidência da T5 (attempt 2):\n   - Reexecute `npm run lint`, `npx tsc --noEmit`, `npm run build`, `npm run test:e2e` e `git diff --check` após as edições.\n   - No pacote de evidência regenerado, inclua: (a) o stdout completo de `npm run build` contendo a tabela de rotas do Next.js que comprova as 24 rotas (e não apenas os warnings de stderr do `baseline-browser-mapping`), (b) as linhas de execução das 4 novas specs da Evolução 039 no output do Playwright junto ao resumo `116 passed` / `6 skipped`, (c) trechos literais de `package.json` (bloco `dependencies`), `components/ui/dropdown-menu.tsx` e `components/site/headers/header-with-dropdown.tsx` comprovando versão `^2.2.4`, os 7 exports e os contratos/props documentados no catálogo, e (d) a listagem literal de arquivos das pastas `components/ui/`, `components/site/` e `components/sections/` comprovando `13/9/32/2/56`.",
   "source": "independent-antigravity-cli"
 }

@@ -161,6 +161,182 @@ test('header com topbar: conteudo renderizado a partir dos dados do consumer', a
   ).toBe(true);
 });
 
+test('header com dropdown: renderiza marca, nav landmark e trigger acessível', async ({ page }, testInfo) => {
+  // Evolução 039 — lacuna real de cobertura: o novo Header data-driven com dropdown.
+  // Escopo semântico pelo heading da variant (padrão 007/015/038) — sem acoplamento a classes.
+  await page.goto('/library/headers');
+
+  const preview = page
+    .getByRole('heading', { name: 'Header com dropdown' })
+    .locator('xpath=ancestor::div[3]');
+
+  // Marca em dois tons a partir dos dados (prefix + suffix), link real para /.
+  const brand = preview.getByRole('link', { name: /Sua\s*Empresa/ });
+  await expect(brand).toBeVisible();
+  await expect(brand).toHaveAttribute('href', '/');
+
+  // Nav landmark com aria-label (QLT-007) e ordem dos nav items exatamente como os
+  // dados do consumer (DOM — vale mesmo com a nav oculta em mobile).
+  const nav = preview.locator('nav[aria-label="Navegação principal"]');
+  const hrefs = await nav
+    .locator('> a')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  expect(hrefs).toEqual(['/', '/#services', '/#contact']);
+
+  // Trigger do dropdown: button real com accessible name (label do grupo) e
+  // semântica Radix (aria-expanded/aria-haspopup). data-slot distingue o trigger
+  // do dropdown do botão do MobileNav (ambos têm aria-expanded no preview).
+  // Visibilidade: a nav desktop (com o trigger) só existe >= md — em mobile o
+  // trigger está no DOM mas oculto; asserts de visibilidade só no desktop.
+  const trigger = preview.locator('[data-slot="dropdown-menu-trigger"]');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+  await expect(trigger).toHaveText(/Recursos/);
+  if (testInfo.project.name === 'desktop') {
+    await expect(trigger).toBeVisible();
+    // Validação semântica (QLT-T4-002): o landmark de navegação desktop é exposto
+    // com o nome acessível e o trigger é um button real dentro dele.
+    const desktopNav = preview.getByRole('navigation', { name: 'Navegação principal' });
+    await expect(desktopNav).toBeVisible();
+    const semanticTrigger = desktopNav.getByRole('button', { name: 'Recursos' });
+    await expect(semanticTrigger).toBeVisible();
+    await expect(semanticTrigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(semanticTrigger).toHaveAttribute('aria-haspopup', 'menu');
+  }
+
+  // Zero overflow horizontal nos dois viewports (QLT-T4-001 — estado fechado).
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth === document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+});
+
+test('header com dropdown: clique abre o menu, links corretos, Escape fecha e foco retorna', async ({ page }, testInfo) => {
+  // Abertura/teclado só no desktop (nav visível apenas >= md; em mobile o destino
+  // equivalente é coberto pelo teste de mobile abaixo).
+  test.skip(testInfo.project.name !== 'desktop', 'dropdown desktop existe apenas no breakpoint md+');
+
+  await seedConsentDecision(page); // banner fixed bottom cobriria o trigger em desktop
+  await page.goto('/library/headers');
+
+  const preview = page
+    .getByRole('heading', { name: 'Header com dropdown' })
+    .locator('xpath=ancestor::div[3]');
+  // data-slot distingue o trigger do dropdown do botão do MobileNav (ambos têm
+  // aria-expanded no preview — strict mode violado sem o distinguidor).
+  const trigger = preview.locator('[data-slot="dropdown-menu-trigger"]');
+
+  await trigger.click();
+
+  // O conteúdo renderiza em PORTAL ao final do body (comportamento Radix) — o escopo
+  // por ancestor do preview NÃO contém o menu aberto; usar getByRole global.
+  // Comportamento Radix comprovado: o menu modal aplica aria-hidden="true" nos irmãos
+  // do portal via hideOthers (o trigger fica aria-hidden enquanto o menu está aberto,
+  // mas permanece no DOM) — o estado aberto é provado pelo menu visível (role=menu)
+  // e o retorno do trigger é re-verificado após o Escape.
+  const menu = page.getByRole('menu');
+  await expect(menu).toBeVisible();
+
+  // Zero overflow horizontal com o dropdown ABERTO no portal (QLT-T4-001).
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth === document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+
+  // Label do grupo + items como links reais (asChild) com os destinos do consumer.
+  await expect(menu.getByText('Recursos')).toBeVisible();
+  const blogItem = menu.getByRole('menuitem', { name: 'Blog' });
+  const sobreItem = menu.getByRole('menuitem', { name: 'Sobre' });
+  await expect(blogItem).toBeVisible();
+  await expect(sobreItem).toBeVisible();
+  await expect(blogItem).toHaveAttribute('href', '/blog');
+  await expect(sobreItem).toHaveAttribute('href', '/#about');
+
+  // Escape fecha e o foco retorna ao trigger (herdados do Radix).
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+
+  // Teclado: Enter abre o menu e o roving focus do Radix navega entre os items
+  // (asserções explícitas de foco — QLT-T4-002). Comportamento Radix comprovado:
+  // ao abrir por Enter, o foco inicial fica no PRIMEIRO item (Blog); o primeiro
+  // ArrowDown move para o segundo (Sobre) e o ArrowUp retorna ao primeiro.
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const menuAberto = page.getByRole('menu');
+  await expect(menuAberto).toBeVisible();
+  await expect(blogItem).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(sobreItem).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(blogItem).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menuAberto).toBeHidden();
+});
+
+test('header com dropdown: seleção de item navega para o destino real', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'dropdown desktop existe apenas no breakpoint md+');
+
+  await seedConsentDecision(page); // banner fixed bottom cobriria o trigger em desktop
+  await page.goto('/library/headers');
+
+  const preview = page
+    .getByRole('heading', { name: 'Header com dropdown' })
+    .locator('xpath=ancestor::div[3]');
+  await preview.locator('[data-slot="dropdown-menu-trigger"]').click();
+
+  const menu = page.getByRole('menu');
+  await menu.getByRole('menuitem', { name: 'Blog' }).click();
+
+  await expect(page).toHaveURL(/\/blog$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Blog' })).toBeVisible();
+});
+
+test('header com dropdown: mobile apresenta os mesmos destinos como links flattened', async ({ page }, testInfo) => {
+  // Estratégia mobile aprovada na T1: MobileNav intocado recebe
+  // [...navItems, ...dropdown.items] — mesmos destinos, nenhuma informação perdida.
+  test.skip(testInfo.project.name !== 'mobile', 'menu mobile existe apenas abaixo do breakpoint md');
+
+  await seedConsentDecision(page); // banner fixed bottom cobriria o botão em mobile
+  await page.goto('/library/headers');
+
+  const preview = page
+    .getByRole('heading', { name: 'Header com dropdown' })
+    .locator('xpath=ancestor::div[3]');
+  // aria-label distingue o botão do MobileNav do trigger do dropdown (que também
+  // tem aria-expanded no preview — strict mode violado sem o distinguidor).
+  // Armadilha comprovada: ao abrir, o MobileNav troca o aria-label para "Fechar menu"
+  // (o locator por aria-label="Abrir menu" some da árvore) — re-localizar pelo
+  // data-slot do Button após o clique.
+  const button = preview.locator('button[aria-label="Abrir menu"]');
+  await expect(button).toBeVisible();
+
+  await button.click();
+  const openButton = preview.locator('button[aria-label="Fechar menu"]');
+  await expect(openButton).toHaveAttribute('aria-expanded', 'true');
+
+  const panelId = await openButton.getAttribute('aria-controls');
+  expect(panelId).toBeTruthy();
+  const panel = page.locator(`nav[id="${panelId}"]`);
+  await expect(panel).toBeVisible();
+
+  // Ordem flattened exata: navItems depois dropdown.items (mesma ordem dos dados).
+  const hrefs = await panel
+    .locator('a')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  expect(hrefs).toEqual(['/', '/#services', '/#contact', '/blog', '/#about']);
+
+  // Zero overflow horizontal no estado mobile com o painel ABERTO (QLT-T4-001).
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth === document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+});
+
 test('review cards: rating exibe nome acessível com estrelas preenchidas', async ({ page }) => {
   await page.goto('/library/testimonials');
 

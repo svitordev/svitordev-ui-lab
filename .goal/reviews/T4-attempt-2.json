@@ -1,0 +1,37 @@
+{
+  "task_id": "T4",
+  "fingerprint": "fc98d53ecbeb3d8437df8aaf6895d6e8a819fa07998cca9632a3b072e9e72ab8",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "APPROVED",
+  "summary": "Auditoria independente concluída com veredito PASS sobre o pacote de evidências literais incorporado para a Evolução 039 · Task T4 (Attempt 2). (1) Cobertura nova focada em lacunas reais (AC-1 VERIFIED): 4 novos testes em tests/smoke.spec.ts cobrem renderização em /library/headers, marca em dois tons a partir dos dados com link para /, landmark nav com aria-label='Navegação principal' e ordem exata dos links diretos, trigger acessível (button 'Recursos' com aria-expanded='false' e aria-haspopup='menu'), abertura por clique em portal (role='menu'), itens como links reais (Blog -> /blog e Sobre -> /#about), navegação real ao clicar em Blog (/blog + h1), fechamento por Escape com retorno de foco ao trigger, navegação por teclado (Enter abre focando o 1º item, ArrowDown move ao 2º, ArrowUp retorna ao 1º, Escape fecha), menu mobile apresentando os mesmos destinos flattened (['/', '/#services', '/#contact', '/blog', '/#about']) via aria-controls, e zero overflow horizontal validado nos 3 estados (fechado em desktop/mobile, dropdown aberto no portal em desktop e painel mobile aberto em mobile). (2) Sem regressão e sem duplicação nos headers da 038 (AC-2 VERIFIED): diff de tests/smoke.spec.ts apenas adiciona os 4 testes do HeaderWithDropdown sem alterar testes existentes, e todos os smokes anteriores de headers passaram na suíte integrada. (3) QLT-006/007 e invariantes preservados (AC-3 VERIFIED): MobileNav intacto e validado; todos os 7 elementos <nav> do repositório possuem aria-label; QLT-005 permanece em 17 (14 sections + 3 footers) sem aumento; regra anti-inflação respeitada (todos os 7 exports de dropdown-menu.tsx são consumidos por HeaderWithDropdown); zero rota nova e zero segundo Header. (4) Gates completos (AC-4 VERIFIED): outputs literais incorporados com exit code 0 para lint, tsc --noEmit, build (24/24 páginas), test:e2e e git diff --check. (5) Contagens reais registradas (AC-5 VERIFIED): 56 componentes no critério oficial do catálogo (UI 13, site 9, sections 32, wrappers 2), 24 rotas no build e 61 testes / 122 execuções dual-project (116 passed + 6 skipped; nota para a documentação na T5: o delta exato das 8 novas execuções em relação ao baseline 111 passed + 3 skipped é +5 passed e +3 skipped).",
+  "findings": [],
+  "tests": [
+    {
+      "evidence": "Output literal incorporado na SECAO 3: Running 122 tests using 2 workers -> 116 passed, 6 skipped (41.8s), exit code 0. Inclui os 4 novos testes de HeaderWithDropdown (#22, #24, #25, #28, #29 passed; #26, #27, #31 skipped por breakpoint desktop/mobile).",
+      "name": "npm run test:e2e",
+      "status": "passed"
+    },
+    {
+      "evidence": "Output literal incorporado na SECAO 4: eslint executado sem erros ou warnings de código, exit code 0.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Output literal incorporado na SECAO 4: npx tsc --noEmit sem erros de tipagem, exit code 0.",
+      "name": "npx tsc --noEmit",
+      "status": "passed"
+    },
+    {
+      "evidence": "Output literal incorporado na SECAO 4: next build (Next.js 16.0.3 Turbopack) compilou com sucesso e gerou 24/24 rotas estáticas/dinâmicas (zero rota nova), exit code 0.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Output literal incorporado na SECAO 4: saída vazia, zero erros de whitespace ou marcadores de conflito, exit code 0.",
+      "name": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "",
+  "source": "independent-antigravity-cli"
+}

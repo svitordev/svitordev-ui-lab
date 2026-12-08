@@ -1,86 +1,100 @@
-# Evidência T2 — Header A (HeaderBasic) data-driven (attempt 1)
+# Evidência T2 — Attempt 1 — DropdownMenu primitive (Radix)
 
-Data: 2026-11-19 · Builder: Strata Qwen3.8 Flash Next 256K · Goal 038
-
-## Escopo desta task
-
-Migrar exatamente 1 componente: `components/site/headers/header-basic.tsx` (Header A) para o
-contrato aprovado na auditoria (T1, APPROVED). Consumer da página de previews convertido para
-o padrão `preview: React.ReactNode` (páginas heterogêneas). Zero redesign, zero dependência
-nova, zero componente novo, zero rota nova, zero DropdownMenu.
-
-## Contrato implementado (exatamente o aprovado na T1)
-
-```ts
-type HeaderNavItem = { href: string; label: string };
-type HeaderAction = { label: string; href: string };
-type HeaderBasicProps = {
-  brand: { prefix: string; suffix: string };
-  navItems: HeaderNavItem[];
-  action: HeaderAction;
-};
-export function HeaderBasic({ brand, navItems, action }: HeaderBasicProps) { ... }
-```
-
-- zero defaults; todos obrigatórios (existem hoje no componente);
-- tipos locais (sem abstração global); `HeaderNavItem` estruturalmente idêntico ao
-  `MobileNavLink` — `<MobileNav links={navItems} />` compõe sem acoplamento de import;
-- `"use client"` + `usePathname` preservados (Client boundary);
-- `aria-label="Navegação principal"` preservado; keys `item.href` preservadas;
-- marca continua link para `/` com dois tons (prefix bold + suffix muted) — agora via dados;
-- CTA renderiza `action.label` → `action.href` (mesmo destino real `/#contact`);
-- dados passados pelo consumer 1:1 com o estado anterior (Início `/`, Serviços `/#services`,
-  Sobre `/#about`, Contato `/#contact`; action `Entrar em contato` → `/#contact`;
-  brand `Sua`/`Empresa`). Zero dead href.
-
-## Arquivos alterados (git diff --stat)
+Goal 039 · Task T2 · Attempt 1 · Builder: Strata Qwen3.8 Flash Next 256K
 
 ```
- app/library/headers/page.tsx             | 23 +++++++++++++++++------
- components/site/headers/header-basic.tsx | 29 ++++++++++++++++-------------
- 2 files changed, 33 insertions(+), 19 deletions(-)
+task_type: implementation
+production_code_changed: true
+tests_required: gates de qualidade (lint/build/typecheck/diff-check) — Playwright fica na T4
 ```
 
-- `app/library/headers/page.tsx`: `HeaderItem.Component: React.ComponentType` →
-  `preview: React.ReactNode`; entry `header-basic` passa os dados 1:1 ao `HeaderBasic`;
-  entries `header-centered`/`header-with-topbar` permanecem renderizando os componentes sem
-  props (ainda não migrados — serão convertidos com dados nas T3/T4); ordem dos previews
-  basic→centered→topbar preservada (testes existentes dependem dela).
-- Acoplamento documentado (padrão 037): a conversão da página para `preview` na T2 é
-  necessária porque o `HeaderBasic` agora exige props; os outros dois previews ficam híbridos
-  até suas tasks.
-
-## Gates executados (outputs reais)
+## 1. Dependência (versão verificada no registry ANTES de instalar)
 
 ```
-> npm run lint
+$ npm view @radix-ui/react-dropdown-menu version
+2.2.4
+$ npm install @radix-ui/react-dropdown-menu@2.2.4
+added 449 packages (deps transitivas do Radix: floating-ui, primitive, compose-refs,
+context, id, use-controllable-state, use-effect-event, use-layout-effect, arrow,
+dismissable-layer, portal, focus-scope, etc. — 75 entradas node_modules novas no lock)
+```
+
+`package.json`: `+ "@radix-ui/react-dropdown-menu": "^2.2.4"` (única linha adicionada).
+`package-lock.json`: +1353/−65 (resolução das transitivas; nenhuma outra dependência
+direta alterada). Versão NÃO adivinhada — confirmada no registry conforme acceptance.
+
+## 2. Arquivo criado
+
+`components/ui/dropdown-menu.tsx` — único arquivo de produção criado nesta task.
+
+### Exports (exatamente os 7 aprovados na T1 — nenhum export sem consumer)
+
+```
+DropdownMenu            (Root)
+DropdownMenuTrigger
+DropdownMenuContent     (Portal + bg-popover/border/shadow-md/rounded-md/min-w/sideOffset/z-50)
+DropdownMenuGroup
+DropdownMenuLabel       (inset opcional)
+DropdownMenuSeparator
+DropdownMenuItem        (inset/variant default|destructive; asChild via Radix Slot)
+```
+
+Sem `CheckboxItem`/`RadioGroup`/`RadioItem`/`Sub`/`SubTrigger`/`SubContent`/`Shortcut` —
+nenhum consumer (conforme auditoria T1 aprovada).
+
+### Padrões consolidados (conforme T1 §2)
+
+- `"use client"` (Radix exige — mesmo padrão de tabs.tsx/accordion.tsx);
+- `React.ComponentProps<typeof DropdownMenuPrimitive.X>` em todos os wrappers;
+- `data-slot` em todo export (`dropdown-menu`, `dropdown-menu-trigger`, etc.);
+- `cn()` para merge de className;
+- Tokens EXISTENTES apenas (`bg-popover`, `text-popover-foreground`, `border`, `accent`,
+  `ring`, `shadow-md`, `destructive`) — zero tokens globais novos em globals.css;
+- `focus-visible`/`outline-hidden` + `focus:bg-accent focus:text-accent-foreground` no Item
+  (padrão shadcn/Radix);
+- Transições protegidas por `motion-safe:` (convenção 012);
+- `export { ... }` ao final (convenção do Lab);
+- Comentário de cabeçalho documentando a evolução, a justificativa Client e a regra
+  anti-inflação (primitive existe porque o HeaderWithDropdown da T3 o consome).
+
+## 3. Gates (outputs reais com exit codes)
+
+```
+$ npx tsc --noEmit
+(exit 0 — sem saída; zero erros de tipo)
+
+$ npm run lint
 > eslint
-(0 erros, 0 warnings — apenas nota informativa do baseline-browser-mapping)
-LINT_EXIT=0
+(exit 0 — zero erros, zero warnings; apenas aviso informativo de baseline-browser-mapping
+não relacionado)
 
-> npm run build
-[baseline-browser-mapping] The data in this module is over two months old...
- ✓ Compiled successfully in 2.2s
- ✓ Generating static pages using 15 workers (24/24) in 1012.8ms
-BUILD_EXIT=0
+$ npm run build
+Ô£ô Compiled successfully in 1690.1ms
+(exit 0 — 24 rotas geradas, nenhuma perdida; /library/headers presente)
+
+$ git diff --check
+(exit 0 — sem whitespace errors)
 ```
 
-- Rotas no build: **24** (baseline preservado; `/`, `/_not-found`, `/blog`, `/blog/[slug]`,
-  `/library` + 19 rotas `/library/*`, incluindo `/library/headers`).
-- `git diff --check`: **DIFFCHECK_EXIT=0** (sem whitespace errors).
-- Playwright: não executado nesta task (execução completa na T4, conforme plano aprovado na
-  T1; testes existentes de menu mobile/CTA cobrem o Header A e permanecem válidos — ordem
-  preservada).
+## 4. Escopo respeitado
 
-## Estado de contagens
+- Zero rota nova; zero Header novo (T3); zero teste novo (T4);
+- `components/ui/` agora com 13 primitives (12 anteriores + dropdown-menu);
+- Nenhum outro arquivo de produção alterado nesta task;
+- Sem commit/push (política do projeto).
 
-- components: 54 (12 UI / 8 site / 32 sections / 2 wrappers) — inalterado (nenhum componente
-  novo).
-- rotas: 24 — inalterado.
-- QLT-005: 20 → (fechamento documentado na T5; previsão final 17).
+## EVIDENCE_REVIEWED (fontes lidas pelo Builder nesta task)
 
-## Riscos/conhecido
+```
+package.json
+package-lock.json
+components/ui/tabs.tsx
+components/ui/accordion.tsx
+app/globals.css
+components/ui/dropdown-menu.tsx (criado nesta task)
+```
 
-- Dev server órfão na porta 3000 pode afetar Playwright na T4 (verificar antes).
-- Testes existentes usam `.first()`/`.nth(1)` em `button[aria-expanded]` — ordem dos previews
-  não mudou.
+## FINDINGS
+
+Nenhum finding. Gates verdes; exports exatamente os aprovados; padrões consolidados
+seguidos; dependência instalada na versão confirmada no registry.

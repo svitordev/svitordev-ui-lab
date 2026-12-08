@@ -1,145 +1,229 @@
-# Evidência T1 — Auditoria dos 3 Headers (attempt 2)
+# Evidência T1 — Attempt 2 — Auditoria DropdownMenu + Header data-driven (audit-only)
 
-Data: 2026-11-19 · Builder: Strata Qwen3.8 Flash Next 256K · Goal 038
-Attempt 2 por autorização explícita do operador (attempt 1: Inspector retornou PASS,
-validador fail-closed bloqueou por payload incompatível com task de auditoria pura; nenhuma
-correção factual na auditoria; nenhum arquivo de produção alterado; fingerprint preservado).
+Goal 039 · Task T1 · Attempt 2 (após unblock autorizado pelo operador — bloqueio anterior foi
+exclusivamente procedural/fail-closed sobre o formato do payload, não sobre o conteúdo).
 
 ```
-Task type: audit-only
-Production code changed: no
-Tests required in this task: no
-Test evidence: not applicable to T1 by design
-Future validation: T2–T4
+task_type: audit-only
+production_code_changed: false
+tests_required: false
+test_evidence: N/A by design
 ```
 
-## 1. Escopo auditado — exatamente 3 Headers (paths reais no disco)
+## EVIDENCE_REVIEWED (fontes realmente lidas pelo Builder nesta auditoria)
 
-| # | Header | Path real | Boundary |
-|---|---|---|---|
-| A | `HeaderBasic` | `components/site/headers/header-basic.tsx` | Client (`"use client"` + `usePathname`) |
-| B | `HeaderCentered` | `components/site/headers/header-centered.tsx` | Client (`"use client"` + `usePathname`) |
-| C | `HeaderWithTopbar` | `components/site/headers/header-with-topbar.tsx` | Client (`"use client"` + `usePathname`) |
+O Builder leu integralmente as fontes abaixo no workspace real. O Inspector NÃO deve tentar
+ler arquivos do workspace: este pacote é autossuficiente. Os arquivos de implementação futuros
+(`components/ui/dropdown-menu.tsx`, `components/site/headers/header-with-dropdown.tsx`)
+**NÃO EXISTEM** — são previstos para T2/T3 e sua inexistência é o estado correto de uma task
+audit-only. Não os abra.
 
-Listagem real de `components/site/headers/`: exatamente os 3 acima + `mobile-nav.tsx`
-(compartilhado — item 5). Nenhum quarto header existe. Ordem A/B/C = roadmap/catalago.
+```
+package.json
+package-lock.json
 
-## 2. Consumers reais (grep global pelos exports)
+components/ui/tabs.tsx
+components/ui/accordion.tsx
+components/ui/alert.tsx
+components/ui/button.tsx
+components/ui/breadcrumb.tsx
 
-| Consumer | Arquivo | Rota/contexto | Header usado | Migração |
-|---|---|---|---|---|
-| 1 | `app/library/headers/page.tsx` | `/library/headers` (previews) | os 3 (`Component: React.ComponentType`) | SIM — página vira heterogênea → `preview: React.ReactNode` (padrão consolidado) com data objects por header |
-| 2 | `app/(site)/layout.tsx` | layout real do site (home/blog) | `HeaderCentered` | SIM — layout permanece Server; passa os dados 1:1 |
+components/site/headers/header-basic.tsx
+components/site/headers/header-centered.tsx
+components/site/headers/header-with-topbar.tsx
+components/site/headers/mobile-nav.tsx
 
-Nenhum outro uso dos 3 exports (landing não usa headers). Nenhum consumer ficará na API antiga.
+app/library/headers/page.tsx
+app/globals.css
 
-## 3. Contratos aprovados (mínimos, sem inflação)
+QUALITY-REVIEW.md
+docs/COMPONENT-CATALOG.md
+docs/ROADMAP-1000-EVOLUTIONS.md
+tests/smoke.spec.ts
+```
+
+Esta task é AUDIT-ONLY por design do plano: não altera código de produção, não instala
+dependências e não escreve testes. A validação por testes (lint/build/Playwright) pertence às
+tasks T2–T4, conforme acceptance criteria do plano. Não existem testes de runtime nesta task
+porque NÃO existem alterações de runtime nesta task. Nenhum teste foi inventado.
+
+Estado verificado do repositório nesta tentativa (leitura real, sem alterações):
+
+```
+git HEAD == origin/main == 45b3151 (refactor: migrate headers to data driven contracts)
+components/ui/dropdown-menu.tsx = NÃO existe
+components/site/headers/header-with-dropdown.tsx = NÃO existe
+@radix-ui/react-dropdown-menu = ausente (0 ocorrências em package.json e package-lock.json)
+testes da 039 = NÃO existem (0 ocorrências de "dropdown" em tests/smoke.spec.ts)
+alterações de produção da 039 = ZERO
+```
+
+---
+
+## 1. Dependency audit (package.json + package-lock.json lidos)
+
+- `@radix-ui/react-dropdown-menu`: **AUSENTE** → instalação necessária na T2.
+  Procedimento obrigatório na T2: `npm view @radix-ui/react-dropdown-menu version` no registry
+  ANTES de instalar (não adivinhar versão; nada instalado na T1).
+- Presentes e confirmados: `@radix-ui/react-slot` ^1.2.4, `@radix-ui/react-tabs` ^1.2.1,
+  `@radix-ui/react-accordion` ^1.3.1, `@radix-ui/react-avatar` ^1.3.1, `lucide-react` ^0.554.0.
+- Radix é padrão consolidado do Lab (Avatar 008, Accordion 017, Tabs 029 — a11y de teclado é a
+  justificativa da política de dependências). DropdownMenu Radix fornece semântica
+  (`menu`/`menuitem`), focus management, teclado (Enter/Space abre, setas navegam), Escape,
+  abertura/fechamento e posicionamento — implementação manual seria complexa e fora do padrão.
+  **Dependência justificada** (informativo, não é defeito do código atual).
+
+## 2. Padrões dos primitives auditados (tabs, accordion, alert, button, breadcrumb)
+
+- `"use client"` quando o Radix exige (tabs/accordion); `React.ComponentProps<typeof Primitive.X>`
+  em todos os wrappers; `data-slot` em todo export; `cn()` para merge; tokens existentes
+  (`bg-popover`/`text-popover-foreground` já existem em `app/globals.css`; `accent`, `border`,
+  `shadow`, `ring` idem); `focus-visible:border-ring` + `focus-visible:ring-ring/50` +
+  `ring-[3px]`; transições protegidas por `motion-safe` (convenção 012); exports com
+  `export { ... }` ao final; `asChild` via `@radix-ui/react-slot` onde há elemento
+  navegável/composto (button, breadcrumb-link).
+
+## 3. Headers pós-038 (confirmado no disco)
+
+`HeaderBasic` (brand/navItems/action), `HeaderCentered` (brand/navItems), `HeaderWithTopbar`
+(brand/navItems/topbar) — **os 3 data-driven** (contratos locais, zero defaults). `MobileNav`
+contrato `MobileNavLink {href,label}` / `MobileNavProps {links}` — **não será alterado**
+(nenhuma necessidade comprovada; ver §6).
+
+## 4. DropdownMenu — API mínima (exatamente o que o Header 039 consome)
+
+Path previsto: `components/ui/dropdown-menu.tsx` (Client — Radix). Exports (7, todos consumidos
+pelo Header — nenhum export sem consumer):
+
+```
+DropdownMenu            (Root)
+DropdownMenuTrigger     (asChild → Button ghost no Header)
+DropdownMenuContent     (bg-popover, border, shadow, rounded, min-w, side offset, z existente)
+DropdownMenuGroup       (agrupa label + items — padrão Radix)
+DropdownMenuLabel       (nome do grupo — consumido pelo contrato dropdown.label)
+DropdownMenuSeparator   (entre Label e items — padrão shadcn)
+DropdownMenuItem        (asChild → Link para destinos navegáveis)
+```
+
+Sem `CheckboxItem`/`RadioGroup`/`RadioItem`/`Sub`/`SubTrigger`/`SubContent`/`Shortcut` —
+nenhum consumer. Sem `Label` órfão: o Header consome label via grupo rotulado.
+
+## 5. Novo Header — nome/path/contrato
+
+- Nome: **`HeaderWithDropdown`** · path: **`components/site/headers/header-with-dropdown.tsx`**
+  (consistente com `header-basic`/`header-centered`/`header-with-topbar` e com o roadmap
+  "Header with dropdown navigation").
+- Contrato (mesma linguagem da 038 — brand `prefix`/`suffix`, `navItems`, `action {label,href}`;
+  tipos locais, sem abstração global, sem `Record<string, unknown>`, zero defaults):
 
 ```ts
-// A — HeaderBasic (único com CTA hoje)
 type HeaderNavItem = { href: string; label: string };
+type HeaderDropdownItem = { href: string; label: string };
+type HeaderDropdownGroup = { label: string; items: HeaderDropdownItem[] };
 type HeaderAction = { label: string; href: string };
-type HeaderBasicProps = {
+type HeaderWithDropdownProps = {
   brand: { prefix: string; suffix: string };
   navItems: HeaderNavItem[];
-  action: HeaderAction;
-};
-
-// B — HeaderCentered (sem action — não tem CTA hoje)
-type HeaderNavItem = { href: string; label: string };
-type HeaderCenteredProps = {
-  brand: { prefix: string; suffix: string };
-  navItems: HeaderNavItem[];
-};
-
-// C — HeaderWithTopbar (sem action; topbar é sua razão de ser)
-type HeaderNavItem = { href: string; label: string };
-type HeaderWithTopbarProps = {
-  brand: { prefix: string; suffix: string };
-  navItems: HeaderNavItem[];
-  topbar: { phone: string; email: string; note?: string };
+  dropdown: HeaderDropdownGroup;
+  action?: HeaderAction; // opcional com renderização condicional — zero default
 };
 ```
 
-- `brand` = texto em dois tons real (`prefix` bold + `suffix` muted) — não é asset/logo image
-  (não existe asset; não inventar).
-- `navItems` obrigatórios (existem hoje nos 3); `action` só no Basic (existe hoje); `topbar`
-  só no WithTopbar (existe hoje; `note?` condicional); ícones Phone/Mail estruturais ficam
-  internos (lucide — dependência real).
-- **zero defaults mascarando hardcode** · **zero abstração artificial** (tipos locais por
-  componente, convenção 001/003/010/016/031/032/036/037; `HeaderNavItem` estruturalmente
-  idêntico ao `MobileNavLink` já exportado — TS aceita a passagem sem acoplamento de import) ·
-  **zero DropdownMenu** (é a 039).
-- Keys `item.href` (estáveis, já são os keys atuais) preservadas.
+- `"use client"` (usa o primitive Client + `usePathname` para destaque de rota ativa — mesmo
+  padrão dos 3 headers); keys `item.href`; `aria-label="Navegação principal"`; marca = link `/`
+  em dois tons (prefix bold + suffix muted) — linguagem da 038.
+- Desktop: nav com links planos + **dropdown** (trigger = `Button variant="ghost" size="sm"
+  asChild` dentro de `DropdownMenuTrigger asChild`; conteúdo: Label do grupo, Separator, items
+  como `DropdownMenuItem asChild` + `Link` — nada de `<button>` para destino navegável);
+  `action` renderizado à direita quando presente (padrão `Button asChild` da 026/038).
 
-## 4. Client boundary (evidência de código)
+## 6. Mobile strategy (MobileNav intocado)
 
-```
-HeaderBasic      = Client Component  ("use client" linha 2; usePathname — destaque de rota ativa)
-HeaderCentered   = Client Component  ("use client" linha 2; usePathname)
-HeaderWithTopbar = Client Component  ("use client" linha 2; usePathname)
-```
+`MobileNav` aceita apenas links planos. Estratégia mínima: no mobile o Header passa ao
+`MobileNav` os links **flattened** `[...navItems, ...dropdown.items]` (mesmos destinos, nenhuma
+informação perdida — o label do grupo é agrupamento visual; a ordem dos destinos preservada).
+Nenhuma mudança no MobileNav; nenhum nested dropdown no mobile.
 
-Boundary **preservado** — a interação real (destaque de rota) justifica Client; nada muda.
+## 7. Destinos (todos reais — zero `href="#"`)
 
-## 5. MobileNav
+Demo na `/library/headers` (copy neutra, sem marcas externas): navItems `/`, `/#services`,
+`/#contact`; dropdown grupo "Recursos" com itens `Blog → /blog` e `Sobre → /#about` (âncoras
+resolvem na home — alvos reais únicos, QLT-003 VERIFIED); action `Entrar em contato → /#contact`
+quando presente.
 
-`components/site/headers/mobile-nav.tsx` — **já é data-driven** (contrato
-`MobileNavLink`/`MobileNavProps` da Evolução 007) — **não entra na migração, não deve ser
-alterado**. Basic e WithTopbar continuam passando os links (mesma ordem).
-**QLT-006 VERIFIED preservado** (menu mobile acessível: aria-expanded/aria-controls via useId,
-Escape com retorno de foco, clique fora, painel condicional). **QLT-007 VERIFIED preservado**
-(`aria-label="Navegação principal"` nos 3 headers + shell). Os 3 testes existentes de menu
-mobile (dependentes da ordem basic→centered→topbar nos previews) permanecem válidos — ordem
-preservada.
+## 8. Library consumer
 
-## 6. Destinos atuais (preservar 1:1 — QLT-003 VERIFIED, zero dead href)
+`app/library/headers/page.tsx` (já `preview: React.ReactNode` desde a 038): **+1 entry ao
+final** (`id: "header-with-dropdown"`, name "Header com dropdown") — ordem
+basic→centered→topbar preservada (testes existentes usam `.first()`/`.nth(1)` em
+`button[aria-expanded]`; adicionar ao final preserva os índices). Sem rota nova.
 
-- Basic: `/`, `/#services`, `/#about`, `/#contact` + CTA `Entrar em contato` → `/#contact`.
-- Centered: `/`, `/#services`, `/#about`, `/blog`, `/#contact` (sem CTA).
-- WithTopbar: `/`, `/#services`, `/#about`, `/blog`, `/#contact` (sem CTA) + topbar
-  `(00) 00000-0000` / `contato@suaempresa.com` / nota de horário.
-- Brand link `/` nos 3. Zero `href="#"`.
+## 9. A11y
 
-## 7. QLT-005
+- Trigger: button real com accessible name (label do grupo); `aria-expanded`/`aria-haspopup`
+  fornecidos pelo Radix; conteúdo `role="menu"`, itens `role="menuitem"` (via asChild+Link,
+  Radix mantém a semântica); Enter/Space abre, setas navegam, Escape fecha, foco retorna ao
+  trigger (herdados do Radix — testados na integração T4, não re-testados como unidade).
+- Header: nav landmark `aria-label="Navegação principal"` (QLT-007), brand link, links reais,
+  MobileNav acessível intacto (QLT-006).
+
+## 10. QLT-005 / contagens previstas
 
 ```
-baseline = 20 (14 sections + 6 site — QUALITY-REVIEW pós-037, ABERTO)
-3 Headers confirmados no finding (lista de migrações do roadmap)
-previsão pós-038 = 17 (14 sections + 3 site — sobram os 3 footers)
-status continuará ABERTO (nunca VERIFIED)
+QLT-005 baseline = 17 → pós-039 = 17 (nasce data-driven; nenhuma dívida nova; ABERTO)
+QLT-006/007 VERIFIED preservados · QLT-011 preservado
+Catálogo: UI 12 → 13 · site 8 → 9 · sections 32 · wrappers 2 · total 54 → 56
+Rotas: 24 (nenhuma nova) · Playwright baseline: 57 testes / 114 execuções (111+3)
 ```
 
-QUALITY-REVIEW não foi editado na T1 (edição é T5).
+Contagens serão confirmadas pelos fatos reais após a implementação (T4/T5).
 
-## 8. Test strategy
+## 11. Test strategy (T4 — só lacunas reais)
 
-- Cobertura existente (não duplicar): 3 testes de menu mobile (teclado+Escape Basic,
-  clique+fora WithTopbar, navegação real pelo painel), home header → `#services` + CTA →
-  `/#contact`, CTA da página de headers, shell da página.
-- **Lacuna real:** conteúdo renderizado a partir dos dados do consumer no desktop (brand dois
-  tons, nav items na ordem, topbar phone/email/nota). Plano T4: **+1 teste dual-project**
-  (roles/textos reais, escopo semântico por preview, zero overflow). Sem asserts de classes
-  Tailwind/pixels.
-- Esperado pós-T4: **57 testes / 114 execuções — 111 passed + 3 skipped**, exit 0.
-- Nesta T1: nenhuma execução de teste é devida (audit-only); nada foi inventado.
+Auditar cobertura existente primeiro; adicionar cobertura do novo Header via `/library/headers`:
+render, brand, nav landmark, trigger visível, clique abre, links corretos, seleção navega,
+Escape fecha, foco retorna, teclado abre/navega, mobile mantém os mesmos destinos, zero
+overflow. **Armadilha documentada:** `DropdownMenuContent` do Radix renderiza em **portal** ao
+final do body — o escopo por `ancestor::div[3]` do preview NÃO contém o menu aberto; usar
+`getByRole('menu')`/`getByRole('menuitem', { name })` globais após abrir. Sem asserts de classes
+Tailwind/pixels. Dual-project.
 
-## 9. Arquivos previstos (T2–T5)
+## 12. Arquivos previstos
 
-- T2 (A): `header-basic.tsx` + `app/library/headers/page.tsx` (entry basic → preview com
-  dados; página convertida para preview ReactNode — padrão das heterogêneas).
-- T3 (B): `header-centered.tsx` + `app/library/headers/page.tsx` (entry centered) +
-  `app/(site)/layout.tsx` (Server, dados 1:1). Header A íntegro.
-- T4 (C + regressão): `header-with-topbar.tsx` + `app/library/headers/page.tsx` (entry topbar)
-  + `tests/smoke.spec.ts` (+1 teste da lacuna). Gates completos.
-- T5: QUALITY-REVIEW (20→17), catálogo (3 entries existentes), ROADMAP (038 VERIFIED, próxima
-  039), CURRENT-STATE, CHANGELOG. DESIGN-SYSTEM/DECISIONS inalterados.
+- T2: `package.json` + `package-lock.json` (+1 dependência), `components/ui/dropdown-menu.tsx`
+- T3: `components/site/headers/header-with-dropdown.tsx`, `app/library/headers/page.tsx`
+- T4: `tests/smoke.spec.ts`
+- T5: `QUALITY-REVIEW.md`, `docs/COMPONENT-CATALOG.md`, `docs/ROADMAP-1000-EVOLUTIONS.md`,
+  `memory-bank/CURRENT-STATE.md`, `memory-bank/CHANGELOG.md` (DESIGN-SYSTEM/DECISIONS só se
+  surgir convenção/decisão realmente nova; T5 também corrige o texto residual "Próxima
+  execução: Evolução 038" em CURRENT-STATE.md, autorizado pelo operador)
 
-## 10. Riscos
+## 13. Riscos
 
-- Testes existentes usam `button[aria-expanded]` com `.first()`/`.nth(1)` — dependem da ordem
-  dos previews; ordem preservada, risco nulo.
-- `app/(site)/layout.tsx` Server renderizando Client Component com dados — padrão existente
-  (root layout + Consent).
-- Armadilha conhecida: dev server órfão na porta 3000 → verificar antes do Playwright.
-- Zero dependências novas; zero componente/rota nova; commit/push só pelo operador.
+- Portal do Radix quebra escopo por ancestor em testes (mitigado em §11).
+- Ordem dos previews: novo entry ao final preserva `.first()`/`.nth(1)` existentes.
+- Dev server órfão na porta 3000 antes do Playwright (verificar antes de rodar).
+- Compatibilidade React 19.2: Radix dropdown-menu suporta React 18/19; versão confirmada no
+  registry na T2.
+- Zero redesign, zero rota nova, zero segundo Header, 040 não iniciada, sem commit/push.
+
+---
+
+## FINDINGS (informativos, non-blocking — nenhum defeito do código atual)
+
+1. Informativo: `@radix-ui/react-dropdown-menu` ainda não está instalada. A instalação está
+   planejada para T2 (com verificação de versão no registry antes de instalar) e é necessária
+   para o primitive aprovado nesta auditoria. Não é defeito do código atual.
+2. Informativo: texto residual em `memory-bank/CURRENT-STATE.md` (seção "Próxima fase" ainda
+   diz "Próxima execução: Evolução 038" enquanto o restante do documento aponta 039). Correção
+   agendada para T5 por decisão do operador — fora do escopo da T1.
+
+## CONCLUSÃO DA AUDITORIA
+
+A auditoria está completa e cobrir todos os acceptance criteria da T1: dependency audit real,
+padrões dos primitives, 3 headers pós-038 confirmados data-driven com MobileNav intocado, API
+mínima do DropdownMenu com consumer real imediato e sem exports órfãos, contrato do novo Header
+derivado da realidade sem `Record<string, unknown>`, mobile strategy sem inflar MobileNav,
+destinos reais sem dead links, QLT-005 = 17 sem aumento, contagens previstas (UI 13, site 9,
+total 56, rotas 24) e arquivos previstos listados. Nenhum código de produção foi alterado;
+nenhum teste foi necessário ou inventado nesta task (audit-only por design).

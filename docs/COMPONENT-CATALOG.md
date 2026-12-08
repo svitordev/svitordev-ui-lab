@@ -4,15 +4,15 @@
 
 ## Contagem total
 
-- **12** UI components
-- **8** site components
+- **13** UI components
+- **9** site components
 - **32** section components
 - **2** wrappers/shells
-- **Total: 54** componentes reutilizáveis relevantes
+- **Total: 56** componentes reutilizáveis relevantes
 
 ---
 
-## UI components — `components/ui/` (12)
+## UI components — `components/ui/` (13)
 
 | Nome | Path | Tipo | Status | Reutilização | Observações |
 |---|---|---|---|---|---|
@@ -28,6 +28,7 @@
 | Alert | `components/ui/alert.tsx` | Primitive de UI (nativo) | Pronto | Alta | **Evolução 027.** Primitive estático de feedback; Server Component, zero dependências; CVA com variantes `default`/`destructive` (somente tokens existentes — nenhum token novo, nenhuma cor raw); `data-slot` (`alert`/`alert-title`/`alert-description`); `cn()`; `React.ComponentProps<"div">` nos três exports — aceita props HTML normais; NÃO impõe `role`/`aria-live` (semântica live é do consumer); destructive com styling contextual também na description; sem `forwardRef`, sem `asChild`, sem sizes, sem motion, sem ícone automático (suporta `svg` como child); exports `Alert`/`AlertTitle`/`AlertDescription` + `alertVariants` (1 entrada de catálogo); demo em `/library/alerts`; consumers planejados (ainda não executados): 028 — Contact forms e 042 — Contact page |
 | Tabs | `components/ui/tabs.tsx` | Primitive de UI (Radix) | Pronto | Alta | **Evolução 029.** Primitive de abas; baseado em `@radix-ui/react-tabs` (^1.2.1, única dependência nova — teclado/foco/ARIA nativos do Radix, consistência com Accordion/Avatar; a versão `^1.3.1` citada no plano não existe no registry); Client Component (boundary apenas no primitive); API pública preserva a API do Radix — controlled/uncontrolled via `value`/`defaultValue`/`onValueChange`, `orientation` preservada pelas props do Root; activation mode padrão do Radix preservado (automático — setas movem seleção e foco; Home/End; sem wrappers ou estado extra); `data-slot` (`tabs`/`tabs-list`/`tabs-trigger`/`tabs-content`); `cn()`; `React.ComponentProps` do primitive Radix correspondente em cada export; visual somente tokens (focus-visible `ring` do projeto, `bg-muted`, `data-[state=active]` com `bg-background`/`shadow-sm`, disabled `opacity-50`); transição CSS simples `motion-safe`; sem variants extras; exports `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent` (1 entrada de catálogo); demo em `/library/tabs`; consumer planejado (ainda não executado): 034 — Gallery |
 | Breadcrumbs | `components/ui/breadcrumb.tsx` | Primitive de UI (nativo) | Pronto | Alta | **Evolução 033.** Navegação hierárquica semântica; Server Component; zero dependências novas (`@radix-ui/react-slot` e `lucide-react` já existentes); exatamente 6 exports `Breadcrumb`/`BreadcrumbList`/`BreadcrumbItem`/`BreadcrumbLink`/`BreadcrumbPage`/`BreadcrumbSeparator`; `nav` com `aria-label="breadcrumb"` default sobrescrevível; `ol`/`li` na semântica; `BreadcrumbPage` não-link com `aria-current="page"` default; separador decorativo `role="presentation"` + `aria-hidden="true"` com `ChevronRight` default (lucide-react), children sobrescrevível, sem prop `icon`; `asChild` via Slot somente em `BreadcrumbLink`; `data-slot` nos seis; `cn()`; `React.ComponentProps`; sem `forwardRef`, sem estado, sem contexto, sem motion, sem cor raw; demo em `/library/breadcrumbs`; consumer planejado (ainda não executado): 045 — Blog article layout |
+| DropdownMenu | `components/ui/dropdown-menu.tsx` | Primitive de UI (Radix) | Pronto | Alta | **Evolução 039.** Menu dropdown acessível; baseado em `@radix-ui/react-dropdown-menu` (^2.2.4, dependência aprovada — a11y de teclado/foco/portal nativos do Radix, consistência com Accordion/Avatar/Tabs); Client Component (boundary apenas no primitive); API pública preserva a API do Radix — controlled (`open`/`onOpenChange`) e uncontrolled (`defaultOpen`), `modal`/`sideOffset`/`align` preservados, sem state wrapper próprio; exatamente 7 exports `DropdownMenu`/`DropdownMenuTrigger`/`DropdownMenuContent`/`DropdownMenuGroup`/`DropdownMenuLabel`/`DropdownMenuSeparator`/`DropdownMenuItem` (todos com consumer real imediato no HeaderWithDropdown — nenhum export sem consumer; sem CheckboxItem/RadioGroup/RadioItem/Sub/SubTrigger/SubContent/Shortcut); keyboard semantics e ARIA (`aria-expanded`, roving focus, `aria-hidden` em irmãos via hideOthers) fornecidos pelo Radix; Content renderiza em **Portal** ao final do body (`bg-popover`/`text-popover-foreground`/border/shadow — tokens existentes); transição CSS simples `motion-safe` (convenção 012 — reduced motion → instantânea); `data-slot` nos sete; `cn()`; `React.ComponentProps` do primitive Radix correspondente em cada export; Item com `inset`/`variant` (`default`/`destructive`) e `asChild`; sem variants de UI extras, sem motion library, sem cor raw; consumer real imediato: `HeaderWithDropdown` (Evolução 039); mobile behavior: o primitive não tem mobile próprio — o consumer achata os destinos no MobileNav |
 
 Contrato do Separator (resumo):
 
@@ -95,16 +96,36 @@ Contrato do Breadcrumbs (resumo):
 
 `React.ComponentProps` do elemento nativo correspondente em cada export; `asChild` apenas em `BreadcrumbLink` (`@radix-ui/react-slot`, dependência existente); `data-slot` nos seis exports; separador decorativo com children sobrescrevíveis e sem prop `icon`; `BreadcrumbPage` não-link com `aria-current="page"` default. Server-compatible, sem estado, sem contexto, sem motion. Exports: `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`.
 
-## Site components — `components/site/` (8)
+Contrato do DropdownMenu (resumo — API nativa do Radix preservada):
 
-### Headers — `components/site/headers/` (4)
+```tsx
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>...</DropdownMenuTrigger>
+  <DropdownMenuContent align="end">
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>...</DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem asChild>
+        <Link href="...">...</Link>
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+Exports: `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuSeparator`, `DropdownMenuItem`. Controlled/uncontrolled via `open`/`defaultOpen`/`onOpenChange` do Radix; Content em Portal com `sideOffset` default 4; Item com `inset`/`variant`/`asChild`; teclado/foco/ARIA delegados ao Radix.
+
+## Site components — `components/site/` (9)
+
+### Headers — `components/site/headers/` (5)
 
 | Nome | Path | Tipo | Status | Reutilização | Observações |
 |---|---|---|---|---|---|
 | HeaderBasic | `components/site/headers/header-basic.tsx` | Header | Pronto | Alta | **Data-driven** (Evolução 038, migração — visual preservado). Contrato `HeaderNavItem`/`HeaderAction`/`HeaderBasicProps` (tipos locais); `brand` (`prefix`/`suffix`)/`navItems`/`action` obrigatórios; sem defaults internos; Client boundary preservado (`use client` + `usePathname` — destaque de rota ativa); consumers `/library/headers` (preview) com copy 1:1; **Evolução 007:** `MobileNav` no grupo direito (após o CTA) |
 | HeaderCentered | `components/site/headers/header-centered.tsx` | Header | Pronto | Alta | **Data-driven** (Evolução 038, migração — visual preservado). Contrato `HeaderNavItem`/`HeaderCenteredProps` (tipos locais); `brand`/`navItems` obrigatórios; sem action (componente não tem CTA hoje); sem defaults internos; Client boundary preservado; consumers `/library/headers` (preview) e `app/(site)/layout.tsx` com copy 1:1; sem MobileNav — decisão Evolução 007 (flex-wrap funciona em mobile) |
 | HeaderWithTopbar | `components/site/headers/header-with-topbar.tsx` | Header | Pronto | Alta | **Data-driven** (Evolução 038, migração — visual preservado). Contrato `HeaderNavItem`/`HeaderWithTopbarProps` (tipos locais); `brand`/`navItems`/`topbar` obrigatórios (`topbar.phone`/`email` obrigatórios, `note?` condicional); ícones Phone/Mail estruturais internos (lucide); sem defaults internos; Client boundary preservado; consumer `/library/headers` (preview) com copy 1:1; **Evolução 007:** `MobileNav` na linha principal |
-| MobileNav | `components/site/headers/mobile-nav.tsx` | Componente interativo compartilhado (Client) | Pronto | Alta | **Evolução 007.** Contrato `MobileNavLink`/`MobileNavProps` (somente `links`); `Button` ghost/icon-lg (Menu/X) com `aria-label` dinâmico, `aria-expanded`, `aria-controls` via `useId`; painel condicional `<nav aria-label="Navegação principal">` com `ul[role=list]`; fecha por botão/Escape (devolve foco)/clique fora; sem Sheet/portal/focus trap; visível só abaixo de `md`; usado por HeaderBasic e HeaderWithTopbar |
+| HeaderWithDropdown | `components/site/headers/header-with-dropdown.tsx` | Header | Pronto | Alta | **Evolução 039.** 4º header data-driven — primeiro com menu dropdown. Contrato `HeaderNavItem`/`HeaderDropdownItem`/`HeaderDropdownGroup`/`HeaderAction`/`HeaderWithDropdownProps` (tipos locais); `brand` (`prefix`/`suffix`)/`navItems`/`dropdown` obrigatórios; `action?` opcional com renderização condicional (zero default); sem defaults internos; Client boundary (`use client` + `usePathname` — destaque de rota ativa); **consome o primitive DropdownMenu (039) — nunca o Radix direto**; desktop: nav plana + dropdown (trigger `Button` ghost/sm real sob `DropdownMenuTrigger asChild` com `ChevronDown`; conteúdo com `DropdownMenuLabel` do grupo, `DropdownMenuSeparator` e items como `DropdownMenuItem asChild` + `Link` real); **mobile behavior:** `MobileNav` intocado (contrato da 007) recebe os destinos flattened `[...navItems, ...dropdown.items]` — mesmos destinos, nenhuma informação perdida, sem nested dropdown; `aria-label="Navegação principal"` (QLT-007); keys `item.href`; consumer `/library/headers` (preview, 4ª entry) com copy 1:1; dependência: `@radix-ui/react-dropdown-menu` via primitive |
+| MobileNav | `components/site/headers/mobile-nav.tsx` | Componente interativo compartilhado (Client) | Pronto | Alta | **Evolução 007.** Contrato `MobileNavLink`/`MobileNavProps` (somente `links`); `Button` ghost/icon-lg (Menu/X) com `aria-label` dinâmico, `aria-expanded`, `aria-controls` via `useId`; painel condicional `<nav aria-label="Navegação principal">` com `ul[role=list]`; fecha por botão/Escape (devolve foco)/clique fora; sem Sheet/portal/focus trap; visível só abaixo de `md`; usado por HeaderBasic, HeaderWithTopbar e HeaderWithDropdown |
 
 ### Footers — `components/site/footers/` (3)
 

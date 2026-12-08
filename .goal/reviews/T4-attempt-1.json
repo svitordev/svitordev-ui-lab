@@ -1,32 +1,74 @@
 {
   "task_id": "T4",
-  "fingerprint": "c499e4eeaa4d0756148ad0aae0d13da41c6b16b30c9a20cb4ba1045049f45d88",
-  "reviewer": "antigravity-cli-google-signin:gemini-4-argon-high",
-  "verdict": "APPROVED",
-  "summary": "Auditoria independente da T4 (Evolução 038) concluída com veredito PASS. O componente HeaderWithTopbar (components/site/headers/header-with-topbar.tsx) foi migrado exatamente para o contrato data-driven aprovado na T1 (HeaderNavItem e HeaderWithTopbarProps locais, brand prefix/suffix, navItems, topbar com phone e email obrigatórios e note opcional condicional, ícones Phone/Mail estruturais internos, sem defaults internos, preservando 'use client', usePathname, aria-label='Navegação principal' e MobileNav intocado recebendo links={navItems}). O consumer app/library/headers/page.tsx passa os dados 1:1 preservando copy, links e a ordem basic -> centered -> topbar, mantendo íntegras as migrações de T2 (HeaderBasic) e T3 (HeaderCentered, incluindo app/(site)/layout.tsx). Foi adicionado apenas 1 teste E2E focado na lacuna real de cobertura em tests/smoke.spec.ts ('header com topbar: conteudo renderizado a partir dos dados do consumer'), elevando a suíte para 57 testes (114 execuções: 111 passed + 3 skipped), com lint, build (24/24 rotas) e diff --check verdes.",
-  "findings": [],
+  "fingerprint": "6bef4e753e0b935423a83e0c572af62e0eb807b7eb727f10c0864e1efc6c9faf",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Revisão independente baseada exclusivamente no pacote de evidências incorporado da T4 (Attempt 1). Os gates reportados (`lint`, `tsc --noEmit`, `build`, `test:e2e`, `diff --check`) retornaram exit code 0 e os testes existentes dos headers da 038 permaneceram verdes sem duplicação de cobertura, porém a entrega falha em critérios de aceite obrigatórios da T4: (1) a asserção de zero overflow horizontal foi colocada dentro de um teste exclusivo de `mobile` (`test.skip(testInfo.project.name !== 'mobile')`), deixando `desktop` sem cobertura de zero overflow tanto fechado quanto com o dropdown aberto; (2) o teste de teclado dispara `ArrowDown` duas vezes sem nenhuma asserção de foco nos `menuitem`s e o 1º teste não valida semanticamente os roles ARIA `navigation` e `button` com accessible name no desktop; (3) não há evidência/verificação de `QLT-006/007 VERIFIED` (nem `QLT-005 = 17` e `QLT-011`) nem código dos componentes/consumer no pacote; (4) as contagens reais pós-039 não foram aferidas/registradas. Veredito: FAIL.",
+  "findings": [
+    {
+      "evidence": "SECAO 5/6 linhas 271 e 302-307 de tests/smoke.spec.ts mostram `test.skip(testInfo.project.name !== 'mobile', ...)` no início do teste que contém `document.documentElement.scrollWidth === document.documentElement.clientWidth`; SECAO 3 confirma `- 31 [desktop] › tests\\smoke.spec.ts:268:5 › header com dropdown: mobile apresenta os mesmos destinos como links flattened` (skipped no desktop).",
+      "file": "tests/smoke.spec.ts",
+      "id": "QLT-T4-001",
+      "location": "linhas 268-308 (teste 'header com dropdown: mobile apresenta os mesmos destinos como links flattened')",
+      "problem": "A asserção de zero overflow horizontal foi inserida apenas ao final do 4º teste, que executa `test.skip(testInfo.project.name !== 'mobile', ...)` na linha 271 — contradizendo o comentário da linha 302 ('Zero overflow horizontal nos dois viewports (assert global — vale nos dois projects)'). Assim, o viewport `desktop` não é validado quanto a zero overflow em nenhum dos novos testes do `HeaderWithDropdown` (nem fechado, nem com o menu dropdown aberto em portal).",
+      "required_fix": "Adicionar asserção de zero overflow horizontal em teste que rode nos dois projetos (`desktop` e `mobile`), adicionar asserção de zero overflow no `desktop` enquanto o `role=\"menu\"` estiver aberto no 2º teste, e manter a asserção no 4º teste para o estado mobile aberto corrigindo o comentário.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "SECAO 5/6 linhas 185-197 e 239-247 de tests/smoke.spec.ts: `await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Escape');` sem nenhuma chamada a `expect(...).toBeFocused()`; no 1º teste, uso exclusivo de `preview.locator('nav[aria-label=\"Navegação principal\"]')` e `preview.locator('[data-slot=\"dropdown-menu-trigger\"]')` sem `getByRole('navigation')` / `getByRole('button', { name: 'Recursos' })`.",
+      "file": "tests/smoke.spec.ts",
+      "id": "QLT-T4-002",
+      "location": "linhas 177-198 e 217-247 (1º e 2º testes novos do header com dropdown)",
+      "problem": "No 2º teste, a navegação por setas no menu aberto dispara dois `ArrowDown` seguidos de `Escape` sem nenhuma asserção de foco (`toBeFocused()`) nos `menuitem`s (`Blog` e `Sobre`), não provando que o roving focus funciona sobre `DropdownMenuItem asChild` com `Link`. Além disso, o 1º teste afirma no comentário validar 'button real com accessible name', mas usa apenas seletores CSS (`[data-slot=\"dropdown-menu-trigger\"]` + `toHaveText`) em vez de validar os roles ARIA `navigation` e `button` com accessible name no projeto `desktop`; e o comentário das linhas 218-220 descreve incorretamente o comportamento do Radix (que aplica `aria-hidden=\"true\"` nos irmãos do portal modal, não remove o trigger do DOM).",
+      "required_fix": "No 2º teste, assertar `await expect(blogItem).toBeFocused()` e `await expect(sobreItem).toBeFocused()` durante a navegação por `ArrowDown`/`ArrowUp` após abrir com `Enter`, e ajustar o comentário sobre `aria-hidden` do portal modal. No 1º teste (`desktop`), validar `preview.getByRole('navigation', { name: 'Navegação principal' })` e `getByRole('button', { name: 'Recursos' })` visíveis e com atributos ARIA esperados.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "Pacote incorporado T4-attempt-1 (SECOES 1 a 6): zero menções ou outputs para `QLT-006`, `QLT-005` e `QLT-011`; `QLT-007` citado apenas em comentário na linha 177 de `tests/smoke.spec.ts`; código de `header-with-dropdown.tsx`, `dropdown-menu.tsx` e `app/library/headers/page.tsx` ausente do pacote.",
+      "file": ".goal/evidence/T4-attempt-1.md",
+      "id": "QLT-T4-003",
+      "location": "Critério de aceite 3 ('QLT-006/007 VERIFIED') e invariantes do Goal ('QLT-005 = 17', 'QLT-011')",
+      "problem": "O pacote de evidências da T4 não comprova o critério de aceite `QLT-006/007 VERIFIED` nem a preservação das invariantes do Goal (`QLT-005 = 17 ABERTO e nao deve aumentar; QLT-006/007 VERIFIED preservados; QLT-011 preservado`), omitindo tanto as verificações objetivas quanto o código-fonte literal de `components/ui/dropdown-menu.tsx`, `components/site/headers/header-with-dropdown.tsx` e `app/library/headers/page.tsx`.",
+      "required_fix": "Incluir no pacote de evidências o conteúdo literal de `components/ui/dropdown-menu.tsx`, `components/site/headers/header-with-dropdown.tsx` e diff/conteúdo de `app/library/headers/page.tsx` e `package.json`, junto com outputs reais de auditoria comprovando `QLT-006 VERIFIED`, `QLT-007 VERIFIED`, `QLT-005 = 17` inalterado e `QLT-011` preservado.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Pacote incorporado T4-attempt-1 (SECOES 1 a 6): ausência de contagem registrada de componentes por categoria, rotas, testes Playwright comparados ao baseline pós-038 e `QLT-005`; SECAO 1 lista `?? .goal/gen-t4-evidence.py` e omite branch/HEAD/staged diff.",
+      "file": ".goal/evidence/T4-attempt-1.md",
+      "id": "QLT-T4-004",
+      "location": "Critério de aceite 5 ('contagens reais registradas') e SECAO 1 (Preflight Git)",
+      "problem": "O critério de aceite `contagens reais registradas` não foi cumprido: não há comandos/outputs nem quadro verificável registrando as contagens reais pós-039 frente ao baseline pós-038 (componentes 54 [UI 12, site 8, sections 32, wrappers 2], rotas 24, Playwright 57 testes [114 execuções: 111 passed + 3 skipped], QLT-005 = 17). Adicionalmente, o preflight Git não trouxe `git branch --show-current`, `git log -5 --oneline` e `git diff --cached --name-status`, e deixou `.goal/gen-t4-evidence.py` não rastreado dentro do diretório versionado `.goal/`.",
+      "required_fix": "Aferir por comandos reais e registrar explicitamente todas as contagens pós-039 comparadas ao baseline pós-038, completar o preflight Git read-only e remover/mover `.goal/gen-t4-evidence.py` para fora do diretório versionado.",
+      "severity": "MEDIUM"
+    }
+  ],
   "tests": [
     {
-      "evidence": "npm run lint -> LINT_EXIT=0 (0 erros, 0 warnings)",
-      "name": "lint",
+      "evidence": "Pacote incorporado SECAO 3: Playwright dual-project (desktop + mobile) — 122 execuções (61 testes), 116 passed, 6 skipped, exit code 0 (42.1s).",
+      "name": "npm run test:e2e",
       "status": "passed"
     },
     {
-      "evidence": "npm run build -> BUILD_EXIT=0 (Compiled successfully, 24/24 páginas estáticas geradas)",
-      "name": "build / typecheck",
+      "evidence": "Pacote incorporado SECAO 4: eslint concluído sem erros, exit code 0.",
+      "name": "npm run lint",
       "status": "passed"
     },
     {
-      "evidence": "git diff --check -> DIFFCHECK_EXIT=0",
+      "evidence": "Pacote incorporado SECAO 4: checagem de tipos concluída sem erros, exit code 0.",
+      "name": "npx tsc --noEmit",
+      "status": "passed"
+    },
+    {
+      "evidence": "Pacote incorporado SECAO 4: Next.js 16.0.3 build de produção concluído com 24/24 páginas estáticas geradas, exit code 0.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Pacote incorporado SECAO 4: git diff --check sem erros de formatação/whitespace, exit code 0.",
       "name": "git diff --check",
-      "status": "passed"
-    },
-    {
-      "evidence": "npm run test:e2e -> E2E_EXIT=0 (57 testes x 2 projects = 114 execuções: 111 passed + 3 skipped, incluindo o novo teste 'header com topbar: conteudo renderizado a partir dos dados do consumer' e os testes existentes de MobileNav)",
-      "name": "playwright e2e suite",
       "status": "passed"
     }
   ],
-  "correction_prompt": "",
+  "correction_prompt": "Corrija os defeitos da T4 em `tests/smoke.spec.ts` e regenere o pacote de evidências completo para a Attempt 2:\n\n1. **Zero overflow nos dois viewports e com dropdown aberto (`QLT-T4-001`)**:\n   - Adicione a verificação `document.documentElement.scrollWidth === document.documentElement.clientWidth` em teste que execute nos dois projetos (`desktop` e `mobile`), como o 1º teste (`header com dropdown: renderiza marca, nav landmark e trigger acessível`).\n   - Adicione também a verificação de zero overflow no 2º teste (`desktop`) enquanto o `role=\"menu\"` do dropdown estiver aberto/visível no portal.\n   - Mantenha a verificação de zero overflow no 4º teste (`mobile` com painel aberto), ajustando o comentário da linha 302 para refletir que aquele assert cobre o estado mobile aberto.\n\n2. **Asserções reais de navegação por teclado e semântica ARIA do trigger/landmark (`QLT-T4-002`)**:\n   - No 2º teste (`tests/smoke.spec.ts`), após abrir o menu via teclado (`Enter`) e navegar com `ArrowDown` (e/ou `ArrowUp`), adicione asserções explícitas `await expect(blogItem).toBeFocused()` e `await expect(sobreItem).toBeFocused()` nos passos correspondentes antes de pressionar `Escape`, provando que o roving focus do Radix funciona sobre `DropdownMenuItem asChild` + `Link`. Ajuste também o comentário impreciso das linhas 218-220 (o Radix modal aplica `aria-hidden=\"true\"` nos irmãos do portal via `hideOthers`, não remove o trigger do DOM).\n   - No 1º teste, dentro do bloco `if (testInfo.project.name === 'desktop')`, valide semanticamente `const desktopNav = preview.getByRole('navigation', { name: 'Navegação principal' })` (`toBeVisible()`) e `const semanticTrigger = desktopNav.getByRole('button', { name: 'Recursos' })` (`toBeVisible()`, `aria-expanded=\"false\"`, `aria-haspopup=\"menu\"`).\n\n3. **Evidência verificável de `QLT-006/007 VERIFIED` e invariantes do Goal (`QLT-T4-003`)**:\n   - Inclua no pacote de evidência o conteúdo literal de `components/ui/dropdown-menu.tsx`, `components/site/headers/header-with-dropdown.tsx` e o diff/conteúdo de `app/library/headers/page.tsx` e `package.json`, além de outputs/verificações objetivas comprovando `QLT-006 VERIFIED`, `QLT-007 VERIFIED` (incluindo landmarks `<nav>` desktop e mobile), `QLT-005 = 17` (sem aumento) e `QLT-011` preservado.\n\n4. **Contagens reais registradas, preflight Git completo e higiene do workspace (`QLT-T4-004`)**:\n   - Execute e inclua outputs reais aferindo e registrando todas as contagens pós-039 comparadas ao baseline pós-038: componentes totais e por categoria (`UI`, `site`, `sections`, `wrappers`), rotas totais, testes Playwright (arquivos/testes totais + execuções dual-project `passed` e `skipped`) e contagem de `QLT-005`.\n   - Inclua o preflight Git read-only completo (`git status --short --untracked-files=all`, `git diff --cached --name-status`, `git branch --show-current`, `git log -5 --oneline`) e remova ou mova para fora do repositório o script auxiliar não rastreado `.goal/gen-t4-evidence.py` para não poluir `.goal/` versionado.\n   - Reexecute todos os gates (`npm run lint`, `npx tsc --noEmit`, `npm run build`, `npm run test:e2e`, `git diff --check`) após as alterações e inclua os outputs literais completos com exit codes.",
   "source": "independent-antigravity-cli"
 }

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { HeaderBasic } from "@/components/site/headers/header-basic";
 import { HeaderCentered } from "@/components/site/headers/header-centered";
 import { HeaderWithTopbar } from "@/components/site/headers/header-with-topbar";
+import { HeaderWithDropdown } from "@/components/site/headers/header-with-dropdown";
 
 export const metadata: Metadata = {
   title: "Library · Headers",
@@ -73,6 +74,30 @@ const headers: HeaderItem[] = [
           email: "contato@suaempresa.com",
           note: "Atendimento em horário comercial ou conforme a política da empresa.",
         }}
+      />
+    ),
+  },
+  {
+    id: "header-with-dropdown",
+    name: "Header com dropdown",
+    description:
+      "Navegação plana com um menu suspenso agrupando destinos secundários. Útil quando há mais seções do que cabem no menu principal.",
+    preview: (
+      <HeaderWithDropdown
+        brand={{ prefix: "Sua", suffix: "Empresa" }}
+        navItems={[
+          { href: "/", label: "Início" },
+          { href: "/#services", label: "Serviços" },
+          { href: "/#contact", label: "Contato" },
+        ]}
+        dropdown={{
+          label: "Recursos",
+          items: [
+            { href: "/blog", label: "Blog" },
+            { href: "/#about", label: "Sobre" },
+          ],
+        }}
+        action={{ label: "Entrar em contato", href: "/#contact" }}
       />
     ),
   },

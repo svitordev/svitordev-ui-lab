@@ -386,7 +386,7 @@ Working tree limpo em `main` (HEAD = origin/main), roadmap aprovado, nenhuma dep
 
 # Lote 02 — Evoluções 026–050
 
-**Status:** **EM EXECUÇÃO** — planejado na repriorização ao fim do Lote 01 (2026-11-09). **026 ✅ VERIFIED (2026-11-09)**; **027 ✅ VERIFIED (2026-11-09)**; **028 ✅ VERIFIED (2026-11-10)**; **029 ✅ VERIFIED (2026-11-10)**; **030 ✅ VERIFIED (2026-11-10)**; **031 ✅ VERIFIED (2026-11-11)**; **032 ✅ VERIFIED (2026-11-11)**; **033 ✅ VERIFIED (2026-11-12)**; **034 ✅ VERIFIED (2026-11-12)**; **035 ✅ VERIFIED (2026-11-12)**; **036 ✅ VERIFIED (2026-11-16)**; **037 ✅ VERIFIED (2026-11-19)**; **038 ✅ VERIFIED (2026-11-19)**; 039–050 planejadas e não iniciadas. Próxima execução: **039**.
+**Status:** **EM EXECUÇÃO** — planejado na repriorização ao fim do Lote 01 (2026-11-09). **026 ✅ VERIFIED (2026-11-09)**; **027 ✅ VERIFIED (2026-11-09)**; **028 ✅ VERIFIED (2026-11-10)**; **029 ✅ VERIFIED (2026-11-10)**; **030 ✅ VERIFIED (2026-11-10)**; **031 ✅ VERIFIED (2026-11-11)**; **032 ✅ VERIFIED (2026-11-11)**; **033 ✅ VERIFIED (2026-11-12)**; **034 ✅ VERIFIED (2026-11-12)**; **035 ✅ VERIFIED (2026-11-12)**; **036 ✅ VERIFIED (2026-11-16)**; **037 ✅ VERIFIED (2026-11-19)**; **038 ✅ VERIFIED (2026-11-19)**; **039 ✅ VERIFIED (2026-11-20)**; 040–050 planejadas e não iniciadas. Próxima execução: **040**.
 
 ## Visão geral
 
@@ -408,8 +408,8 @@ O lote abre com a dívida real de confiança do template (026 — QLT-003) e com
 | 035 | Consent preferences banner ✅ VERIFIED | site | Componente de UI/comportamento de consentimento (não compliance engine); persistência explícita, acessível, sem tracking real, demo segura | `components/site/consent/consent-preferences.tsx` + integração (root layout + FooterCta) + testes (path real, aprovado na auditoria T1) | — | 026 | Pequeno |
 | 036 | Migrar services×2 para contrato ✅ VERIFIED | refactor | QLT-005 incremental (auditoria T1 selecionou services-with-icons + services-grid-simple; Split permanece) | 2 contratos + demos | QLT-005 (23→21, aberto) | 026 | Médio |
 | 037 | Migrar AboutTimeline para contrato ✅ VERIFIED | refactor | Preparar About composition; reduzir QLT-005 sem migração escondida | contrato + demo | QLT-005 (21→20, aberto) | — | Pequeno |
-| 038 | Migrar headers×3 para API data-driven | refactor | Links/actions via props; consolidar padrão da 026; preservar MobileNav e acessibilidade (3 componentes pequenos — cabem numa evolução) | 3 contratos + demos | QLT-005 | 026 | Médio |
-| 039 | DropdownMenu + Header with dropdown navigation | UI | Primitive com consumer real imediato: 4º header funcionalmente distinto | `components/ui/dropdown-menu.tsx` + header novo + demo + teste | — | 038 | Médio |
+| 038 | Migrar headers×3 para API data-driven ✅ VERIFIED | refactor | Links/actions via props; consolidar padrão da 026; preservar MobileNav e acessibilidade (3 componentes pequenos — cabem numa evolução) | 3 contratos + demos | QLT-005 | 026 | Médio |
+| 039 | DropdownMenu + Header with dropdown navigation ✅ VERIFIED | UI | Primitive com consumer real imediato: 4º header funcionalmente distinto | `components/ui/dropdown-menu.tsx` + `components/site/headers/header-with-dropdown.tsx` + demo + teste (paths reais, aprovados na auditoria T1) | — | 038 | Médio |
 | 040 | Migrar footers×3 para contrato | refactor | QLT-005 incremental | 3 contratos + demos | QLT-005 | 026 | Médio |
 | 041 | Composition: Pricing page | composition | Página completa com peças existentes (billing toggle já próprio — sem Tabs) | rota dedicada + teste | — | 040 | Médio |
 | 042 | Composition: Contact page | composition | Página completa: forms corrigidos + Alert + footer + peças existentes | rota dedicada + teste | — | 027, 028, 040 | Médio |
@@ -465,7 +465,7 @@ Aplicada estritamente: cada primitive novo tem consumer real nomeado dentro do l
 | Tabs | 029 | Gallery (alternar conjuntos) | 034 |
 | Breadcrumbs | 033 | Blog article layout | 045 |
 | Consent preferences banner | 035 | SaaS landing | 046 |
-| DropdownMenu | 039 | Header with dropdown navigation | 039 (mesma evolução) |
+| DropdownMenu | 039 ✅ | HeaderWithDropdown (`components/site/headers/header-with-dropdown.tsx`) | 039 ✅ (mesma evolução) |
 | Gallery | 034 | Composition: Services page | 044 |
 
 ## Findings no lote

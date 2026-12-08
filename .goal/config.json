@@ -9,7 +9,7 @@
   "inspector": {
     "provider": "antigravity-cli-google-signin",
     "cli": "agy",
-    "model": "gemini-4-argon-high",
+    "model": "gemini-4-carbon-high",
     "review_protocol": ".github/skills/goal-orchestrator/references/MASTER-REVIEW-PROTOCOL.md",
     "timeout_seconds": 900,
     "quota_policy": {
