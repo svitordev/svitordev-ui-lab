@@ -9,11 +9,64 @@ export const metadata: Metadata = {
   description: "Variações de rodapé para sites institucionais.",
 };
 
+// Evolução 040 — página convertida para consumer dono dos dados (padrão das
+// heterogêneas pós-019: preview React.ReactNode). Copy 1:1 preservada.
+// Os 3 Footers já data-driven (T2/T3/T4) — todos os previews usam dados locais.
+
+// Evolução 040 (T4) — FooterSimple data-driven: consumer dono dos dados (copy 1:1).
+const footerSimpleDemo = {
+  copyright: "© 2026 Sua Empresa. Todos os direitos reservados.",
+  note: "Este site pode ser adaptado para diferentes áreas de atuação.",
+};
+
+const footerColumnsDemo = {
+  about: {
+    title: "Sobre",
+    description:
+      "Use este espaço para uma breve descrição da empresa: área de atuação, principais serviços, valores e diferenciais no atendimento aos clientes.",
+  },
+  navGroups: [
+    {
+      title: "Navegação",
+      links: [
+        { href: "/", label: "Início" },
+        { href: "/#services", label: "Serviços" },
+        { href: "/blog", label: "Blog" },
+        { href: "/#contact", label: "Contato" },
+      ],
+    },
+  ],
+  contact: {
+    title: "Contato",
+    items: [
+      "WhatsApp: (00) 00000-0000",
+      "E-mail: contato@suaempresa.com",
+      "Cidade: Cidade / Estado",
+    ],
+  },
+  copyright: "© 2026 Sua Empresa. Todos os direitos reservados.",
+  note: "Este site pode ser adaptado para diferentes áreas: escritórios, clínicas, consultorias e outros negócios de serviços.",
+};
+
+// Evolução 040 (T3) — FooterCta data-driven: consumer dono dos dados (copy 1:1).
+const footerCtaDemo = {
+  cta: {
+    eyebrow: "Pronto para o próximo passo?",
+    title:
+      "Entre em contato e veja qual solução faz mais sentido para a sua necessidade.",
+    description:
+      "Com algumas informações básicas, já é possível entender o seu cenário e indicar caminhos, prazos e formas de atendimento.",
+    action: { label: "Falar com a equipe", href: "/#contact" },
+  },
+  copyright: "© 2026 Sua Empresa. Todos os direitos reservados.",
+  note: "Este rodapé pode ser adaptado para escritórios, clínicas, consultorias e outros negócios de serviços.",
+};
+
 type FooterItem = {
   id: string;
   name: string;
   description: string;
-  Component: React.ComponentType;
+  preview: React.ReactNode;
 };
 
 const footers: FooterItem[] = [
@@ -22,21 +75,21 @@ const footers: FooterItem[] = [
     name: "Footer simples",
     description:
       "Linha única com direitos reservados e uma frase complementar. Ideal para sites mais enxutos.",
-    Component: FooterSimple,
+    preview: <FooterSimple {...footerSimpleDemo} />,
   },
   {
     id: "footer-columns",
     name: "Footer em colunas",
     description:
       "Três colunas para sobre, navegação e contato. Ótimo para escritórios e empresas com mais informações fixas.",
-    Component: FooterColumns,
+    preview: <FooterColumns {...footerColumnsDemo} />,
   },
   {
     id: "footer-cta",
     name: "Footer com CTA",
     description:
       "Bloco de chamada para ação acima da linha de direitos reservados. Bom para incentivar contato direto.",
-    Component: FooterCta,
+    preview: <FooterCta {...footerCtaDemo} />,
   },
 ];
 
@@ -55,7 +108,7 @@ export default function FootersLibraryPage() {
         </header>
 
         <section className="space-y-4">
-          {footers.map(({ id, name, description, Component }) => (
+          {footers.map(({ id, name, description, preview }) => (
             <div
               key={id}
               className="space-y-3 rounded-2xl border bg-muted/20 p-4 text-sm shadow-sm"
@@ -74,7 +127,7 @@ export default function FootersLibraryPage() {
 
               {/* Preview */}
               <div className="overflow-hidden rounded-xl border bg-background">
-                <Component />
+                {preview}
               </div>
             </div>
           ))}

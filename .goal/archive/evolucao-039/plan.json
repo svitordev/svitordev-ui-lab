@@ -1,0 +1,74 @@
+{
+  "goal": "Evolucao 039 - Criar DropdownMenu primitive (Radix) + Header data-driven com dropdown como consumer real imediato (regra anti-inflacao: primitive so existe porque o Header o consome nesta evolucao). Zero rota nova, zero segundo Header, nao iniciar 040. Baseline real pos-038: components 54 (UI 12, site 8, sections 32, wrappers 2), rotas 24, Playwright 57 testes (114 execucoes, 111 passed + 3 skipped). QLT-005 = 17 ABERTO e nao deve aumentar; QLT-006/007 VERIFIED preservados; QLT-011 preservado.",
+  "tasks": [
+    {
+      "id": "T1",
+      "task_type": "audit-only",
+      "description": "Auditoria pura (audit-only): dependencias Radix, primitives atuais, headers pos-038, API minima do DropdownMenu, contrato do novo Header, mobile strategy, consumer Library, contagens previstas",
+      "acceptance": [
+        "dependency audit real em package.json e package-lock",
+        "padroes dos primitives auditados (use client, React.ComponentProps, data-slot, cn, tokens, focus)",
+        "3 headers pos-038 confirmados data-driven e MobileNav intocado",
+        "API minima do DropdownMenu com consumer real imediato e sem exports sem consumer",
+        "contrato do novo Header derivado da realidade sem Record<string,unknown>",
+        "mobile strategy decidida sem inflar MobileNav",
+        "destinos reais sem dead links",
+        "QLT-005 17 sem aumento",
+        "contagens previstas UI 13 site 9 total 56 rotas 24",
+        "arquivos previstos listados"
+      ]
+    },
+    {
+      "id": "T2",
+      "description": "Implementar components/ui/dropdown-menu.tsx com os exports minimos aprovados na T1 + dependencia Radix se confirmada",
+      "acceptance": [
+        "versao verificada no registry antes de instalar",
+        "exports exatamente os aprovados",
+        "padroes consolidados (use client quando exigido, React.ComponentProps, data-slot, cn, tokens existentes, focus-visible)",
+        "sem tokens globais novos",
+        "gates lint+build+diff-check verdes com outputs reais e exit codes"
+      ]
+    },
+    {
+      "id": "T3",
+      "description": "Implementar o novo Header data-driven consumindo o primitive + preview na /library/headers",
+      "acceptance": [
+        "exatamente 1 Header novo",
+        "todo conteudo configuravel via props sem hardcode",
+        "consome o primitive e nao o Radix direto",
+        "links reais via next/link",
+        "mobile exatamente conforme T1",
+        "consumer na rota existente sem rota nova",
+        "outros 3 headers e MobileNav intactos",
+        "gates lint+build+diff-check verdes com outputs reais"
+      ]
+    },
+    {
+      "id": "T4",
+      "description": "Regressao integrada + Playwright/a11y do novo Header",
+      "acceptance": [
+        "cobertura nova apenas para lacunas reais (render, brand, nav landmark, trigger, clique abre, links corretos, navegacao, Escape, foco retorna, teclado, mobile com mesmos destinos, zero overflow)",
+        "headers da 038 sem regressao sem duplicar cobertura",
+        "QLT-006/007 VERIFIED",
+        "gates completos lint+build+test:e2e+diff-check com outputs reais e exit codes",
+        "contagens reais registradas"
+      ]
+    },
+    {
+      "id": "T5",
+      "description": "Documentacao: catalogo, roadmap, current-state, changelog e preservacao de findings",
+      "acceptance": [
+        "catalogo com +2 entradas (DropdownMenu na UI, novo Header no site) com paths/API/status/consumer/dependencia/mobile behavior",
+        "contagens 13/9/32/2/56 e rotas 24",
+        "roadmap 039 VERIFIED e proxima 040 nao iniciada",
+        "CURRENT-STATE 001-039",
+        "CHANGELOG so estado final",
+        "QLT-005 17 ABERTO sem nova divida",
+        "QLT-006/007 VERIFIED",
+        "QLT-011 preservado",
+        "DESIGN-SYSTEM/DECISIONS so se convencao ou decisao nova real",
+        "gates verdes"
+      ]
+    }
+  ]
+}

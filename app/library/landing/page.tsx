@@ -39,6 +39,37 @@ const logosItems = [
   { name: "Lumina" },
 ];
 
+// Evolução 040 — FooterColumns data-driven: consumer dono dos dados (copy 1:1
+// do template hardcoded anterior). Destinos da 026 preservados.
+const footerColumnsLanding = {
+  about: {
+    title: "Sobre",
+    description:
+      "Use este espaço para uma breve descrição da empresa: área de atuação, principais serviços, valores e diferenciais no atendimento aos clientes.",
+  },
+  navGroups: [
+    {
+      title: "Navegação",
+      links: [
+        { href: "/", label: "Início" },
+        { href: "/#services", label: "Serviços" },
+        { href: "/blog", label: "Blog" },
+        { href: "/#contact", label: "Contato" },
+      ],
+    },
+  ],
+  contact: {
+    title: "Contato",
+    items: [
+      "WhatsApp: (00) 00000-0000",
+      "E-mail: contato@suaempresa.com",
+      "Cidade: Cidade / Estado",
+    ],
+  },
+  copyright: "© 2026 Sua Empresa. Todos os direitos reservados.",
+  note: "Este site pode ser adaptado para diferentes áreas: escritórios, clínicas, consultorias e outros negócios de serviços.",
+};
+
 const statsItems = [
   { value: "120+", label: "projetos entregues", description: "dado ilustrativo" },
   { value: "98%", label: "clientes satisfeitos", description: "dado ilustrativo" },
@@ -245,7 +276,7 @@ export default function LibraryLandingPage() {
         />
       </div>
 
-      <FooterColumns />
+      <FooterColumns {...footerColumnsLanding} />
     </>
   );
 }

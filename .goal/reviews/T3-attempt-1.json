@@ -1,0 +1,74 @@
+{
+  "task_id": "T3",
+  "fingerprint": "8396435d91c2fbacb8b283f161ae0472895afbe315dcf97d29ed57794805784b",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Auditoria independente realizada exclusivamente sobre o pacote de evidencias incorporado (nenhum comando ou leitura externa foi executado pelo Inspector). A implementacao de codigo mostrada em `components/site/footers/footer-cta.tsx`, `app/(site)/layout.tsx` e `app/library/footers/page.tsx` migra `FooterCta` para props obrigatorias sem defaults, preserva copy 1:1 e link real (`/#contact`), mantem `FooterCta` como Server Component com `ConsentPreferencesTrigger` isolado como client leaf interno (DEC-012) e apresenta `npm run lint`, `npx tsc --noEmit` e 12 execucoes Playwright de regressao de consent com `exit 0` nos outputs incorporados. Contudo, o veredito e FAIL por defeitos concretos e corrigiveis nos criterios AC-5 e AC-6: (1) `git diff --check` global falhou com `exit 2` devido a trailing whitespace em arquivo rastreado (`.goal/evidence/T2-attempt-1.md`); (2) o output incorporado de `npm run build` omitiu/truncou 100% do `stdout` do `next build`, exibindo apenas warnings de `stderr`; (3) o pacote omitiu artefatos literais necessarios para auditoria autossuficiente de AC-1, AC-2, AC-3 e AC-4 (trecho do contrato de `FooterCta` em `T1-audit.md`, verificacao de `footer-columns.tsx` contra a T2, listagem literal de todos os imports de `FooterCta` no repo e trecho do custom event em `consent-preferences.tsx`); e (4) restou comentario desatualizado em `app/library/footers/page.tsx`.",
+  "findings": [
+    {
+      "evidence": "Secao 7.5 mostra `git diff --check` global retornando `exit 2` com 8 ocorrencias de trailing whitespace (`.goal/evidence/T2-attempt-1.md:110, 125, 163, 176, 180, 220, 265, 283`).",
+      "file": ".goal/evidence/T2-attempt-1.md",
+      "id": "QLT-T3-001",
+      "location": "linhas 110, 125, 163, 176, 180, 220, 265, 283",
+      "problem": "O gate obrigatorio `git diff --check` (AC-5 exige `exit 0`) falhou com `exit 2` na arvore Git real devido a trailing whitespace em arquivo rastreado pelo Git (`.goal/evidence/T2-attempt-1.md`).",
+      "required_fix": "Remover os trailing whitespaces das linhas de contexto vazias em `.goal/evidence/T2-attempt-1.md` e ajustar o gerador de evidencias para nao gravar trailing whitespace em arquivos `.goal/evidence/*.md` rastreados, garantindo `git diff --check` global com `exit 0`.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Secao 7.3 (`### 7.3 npm run build — exit 0`) exibe exclusivamente 16 linhas repetidas de `[baseline-browser-mapping] The data in this module is over two months old...` (stderr), sem nenhuma linha do `stdout` do Next.js (`next build`, compilacao, geracao de paginas estaticas ou tabela de rotas).",
+      "file": ".goal/gen-t3-evidence.py",
+      "id": "DOC-T3-002",
+      "location": "Secao 7.3 do pacote de evidencia",
+      "problem": "O output literal do `npm run build` teve o `stdout` do `next build` completamente omitido/truncado no pacote de evidencia, violando AC-6 (`evidencia auditavel completa: diff, outputs, exit codes`) e impedindo a verificacao independente do build exigido em AC-5.",
+      "required_fix": "Corrigir a captura de `npm run build` em `.goal/gen-t3-evidence.py` para preservar e exibir o `stdout` completo do `next build` (etapas de compilacao, TypeScript, geracao estatica e tabela de rotas) junto ao exit code `0`.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Ausencia do trecho de `.goal/evidence/T1-audit.md` no pacote; Secao 3 contem apenas `1 file changed, 48 insertions(+), 43 deletions(-)` contra HEAD; Secao 5 exibe apenas `(sem output — nenhum consumer na API antiga)` sem comando nem inventario de imports; ausencia do trecho de `consent-preferences.tsx` com o custom event.",
+      "file": ".goal/gen-t3-evidence.py",
+      "id": "DOC-T3-003",
+      "location": "Secoes 2, 3, 5 e 6b do pacote de evidencia",
+      "problem": "Faltam evidencias literais no pacote autossuficiente para auditoria independente sem leitura externa (AC-6): (1) especificacao do contrato aprovado na T1 (`.goal/evidence/T1-audit.md`) para confrontar `FooterCtaProps` (AC-2); (2) prova de integridade de `footer-columns.tsx` em relacao ao estado aprovado na T2, ja que `--stat` contra HEAD nao distingue mudancas da T2 vs T3 (AC-1); (3) comando e listagem literal de todos os imports/usos de `FooterCta`/`footer-cta` no repositorio (AC-4); (4) trecho literal de `ConsentPreferencesTrigger` e do teste na linha ~1765 de `tests/smoke.spec.ts` comprovando o disparo do custom event (AC-3).",
+      "required_fix": "Incluir no pacote de evidencia: trecho literal do contrato de `FooterCta` em `.goal/evidence/T1-audit.md`; conteudo/hash de `footer-columns.tsx` confrontado com a T2 aprovada; output literal de busca por `FooterCta` e `footer-cta` em todo `app/` e `components/`; e trechos literais de `consent-preferences.tsx` e `tests/smoke.spec.ts:1765`.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "Diff da Secao 1 em `app/library/footers/page.tsx`: `// FooterColumns (T2) já data-driven; FooterSimple/FooterCta permanecem sem props até suas migrações (T4/T3) — preview ReactNode cobre os dois casos.` seguido abaixo de `<FooterCta {...footerCtaDemo} />`.",
+      "file": "app/library/footers/page.tsx",
+      "id": "QLT-T3-004",
+      "location": "linhas 14-15",
+      "problem": "Comentario introduzido na T2 permaneceu desatualizado afirmando que `FooterCta` continua sem props, contradizendo a migracao realizada na propria T3.",
+      "required_fix": "Atualizar o comentario nas linhas 14-15 de `app/library/footers/page.tsx` indicando que `FooterColumns` (T2) e `FooterCta` (T3) ja sao data-driven e apenas `FooterSimple` aguarda a T4.",
+      "severity": "LOW"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Conforme output literal incorporado na Secao 7.1 (`> eslint`, sem erros/warnings, exit 0 reportado). Comando nao executado pelo Inspector.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Conforme output literal incorporado na Secao 7.2 (saida vazia, exit 0 reportado). Comando nao executado pelo Inspector.",
+      "name": "npx tsc --noEmit",
+      "status": "passed"
+    },
+    {
+      "evidence": "Secao 7.3 reporta exit 0 no cabecalho, mas o bloco de output contem apenas 16 linhas de stderr (`[baseline-browser-mapping]`) sem o stdout do `next build`, tornando a compilacao e geracao de rotas nao auditaveis pelo material incorporado.",
+      "name": "npm run build",
+      "status": "not_run"
+    },
+    {
+      "evidence": "Conforme output literal incorporado na Secao 7.5, `git diff --check` global falhou com `exit 2` por 8 ocorrencias de trailing whitespace em `.goal/evidence/T2-attempt-1.md` (Secao 7.4 com exclusao de `.goal` reportou exit 0).",
+      "name": "git diff --check",
+      "status": "failed"
+    },
+    {
+      "evidence": "Conforme output literal incorporado na Secao 7.6: `12 passed (10.2s)` (exit 0 reportado) cobrindo mobile e desktop, incluindo `tests\\smoke.spec.ts:1765:5 › consent: reabertura pelo footer carrega estado anterior e nova decisao sobrescreve`. Comando nao executado pelo Inspector.",
+      "name": "npx playwright test --grep 'consent'",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "Corrija os 4 pontos abaixo para a attempt 2 da T3, sem ampliar escopo (nao migrar FooterSimple, nao alterar FooterColumns, nao criar componentes/rotas/dependencias):\n\n1. [HIGH - AC-5] Faca `git diff --check` global (sem exclusao de paths) retornar `exit 0`: remova os trailing whitespaces das linhas de contexto vazias em `.goal/evidence/T2-attempt-1.md` (linhas 110, 125, 163, 176, 180, 220, 265, 283) e ajuste o gerador `.goal/gen-t3-evidence.py` para sanitizar trailing spaces ao gravar pacotes `.goal/evidence/*.md`.\n2. [HIGH - AC-5/AC-6] No gerador de evidencias (`.goal/gen-t3-evidence.py`), nao trunque/descarte o `stdout` de `npm run build`: inclua o output completo do `next build` (compilacao, checagem de tipos, geracao estatica e tabela de rotas) junto com o exit code real `0`.\n3. [MEDIUM - AC-1/AC-2/AC-3/AC-4/AC-6] Torne o pacote de evidencia autossuficiente incluindo literalmente:\n   - o trecho do contrato aprovado para o Footer B (`FooterCta`) em `.goal/evidence/T1-audit.md` (e confirme se `FooterCtaProps` deve ou nao ser exportado conforme T1);\n   - prova verificavel de que `components/site/footers/footer-columns.tsx` nao sofreu alteracao na T3 alem da migracao aprovada na T2 (conteudo literal ou comparacao de hash/diff contra a evidencia aprovada da T2, nao apenas `git diff --stat` contra HEAD);\n   - comando exato e output literal listando todas as ocorrencias/imports de `FooterCta` e `footer-cta` em `app/` e `components/`, provando que `app/(site)/layout.tsx` e `app/library/footers/page.tsx` sao os unicos consumers reais;\n   - trecho literal de `components/site/consent/consent-preferences.tsx` (`ConsentPreferencesTrigger` disparando o custom event) e `tests/smoke.spec.ts` (teste da linha ~1765) comprovando o mecanismo existente exigido no criterio 3.\n4. [LOW] Atualize o comentario desatualizado em `app/library/footers/page.tsx` (linhas 14-15), que ainda afirma que `FooterCta` permanece sem props ate a T3.\n\nReexecute todos os gates (`npm run lint`, `npx tsc --noEmit`, `npm run build`, `git diff --check` global com exit 0 e `npx playwright test --grep \"consent\"`) e regenere o pacote completo.",
+  "source": "independent-antigravity-cli"
+}

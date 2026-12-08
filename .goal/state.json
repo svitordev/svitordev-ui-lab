@@ -1,291 +1,277 @@
 {
   "version": 1,
-  "goal": "Evolucao 039 - Criar DropdownMenu primitive (Radix) + Header data-driven com dropdown como consumer real imediato (regra anti-inflacao: primitive so existe porque o Header o consome nesta evolucao). Zero rota nova, zero segundo Header, nao iniciar 040. Baseline real pos-038: components 54 (UI 12, site 8, sections 32, wrappers 2), rotas 24, Playwright 57 testes (114 execucoes, 111 passed + 3 skipped). QLT-005 = 17 ABERTO e nao deve aumentar; QLT-006/007 VERIFIED preservados; QLT-011 preservado.",
+  "goal": "Evolucao 040 - Migrar os 3 Footers (FooterColumns, FooterCta, FooterSimple) para contratos data-driven + consumers donos dos dados. QLT-005 incremental 17 -> 14 (permanece ABERTO). Zero component novo, zero rota nova, zero dependência nova. Consent Preferences (DEC-012) preservado: trigger leaf client isolado no FooterCta continua intacto; nenhum Footer inteiro vira Client. Preservar QLT-003/006/007 VERIFIED e QLT-011. Nao iniciar 041.",
   "current": 4,
   "tasks": [
     {
       "id": "T1",
-      "description": "Auditoria pura (audit-only): dependencias Radix, primitives atuais, headers pos-038, API minima do DropdownMenu, contrato do novo Header, mobile strategy, consumer Library, contagens previstas",
+      "description": "Auditoria dos 3 Footers + proposta de contratos (sem alterar codigo de producao)",
       "acceptance": [
-        "dependency audit real em package.json e package-lock",
-        "padroes dos primitives auditados (use client, React.ComponentProps, data-slot, cn, tokens, focus)",
-        "3 headers pos-038 confirmados data-driven e MobileNav intocado",
-        "API minima do DropdownMenu com consumer real imediato e sem exports sem consumer",
-        "contrato do novo Header derivado da realidade sem Record<string,unknown>",
-        "mobile strategy decidida sem inflar MobileNav",
-        "destinos reais sem dead links",
-        "QLT-005 17 sem aumento",
-        "contagens previstas UI 13 site 9 total 56 rotas 24",
-        "arquivos previstos listados"
+        "todos os Footers mapeados (components/site/footers/**) com path, consumers, hardcoded, data-driven, entra na 040",
+        "consumers globais mapeados (home, library, landing, layout) — nenhum pode permanecer na API antiga",
+        "inventario do hardcode separado em conteudo configuravel vs estrutura interna (nao transformar Tailwind em props)",
+        "Consent Preferences auditado: onde existe hoje, trigger real, custom event, accessibility, boundary, DEC-012 — comportamento nao pode ser perdido",
+        "contratos minimos propostos na linguagem dos contratos existentes (FooterLink/FooterLinkGroup ou equivalente derivado do codigo real)",
+        "brand, copyright (hardcoded/dinamico/editorial — sem new Date() automatico), links reais (zero href=#), external links, Server/Client por Footer",
+        "QLT-005 previsto (baseline 17; se os 3 Footers estao na divida: 17 -> 14) confirmado pela lista real",
+        "cobertura atual de testes em tests/smoke.spec.ts auditada (Footer, Preferências de privacidade) — sem duplicar",
+        "evidence_reviewed preenchido; zero testes inventados; production_code_changed: false"
       ],
+      "task_type": "audit-only",
       "status": "COMPLETED",
-      "attempts": 5,
-      "fingerprint": "ab821b587cb9d0825142a881b8a63cfd0c887ec459d4c389802363e3a19b8286",
+      "attempts": 1,
+      "fingerprint": "9fce7e4bc8d8f790e159bceb9db7eea3e77207a688fd23fcedb53add3efcd722",
       "review": {
         "task_id": "T1",
-        "fingerprint": "ab821b587cb9d0825142a881b8a63cfd0c887ec459d4c389802363e3a19b8286",
+        "fingerprint": "9fce7e4bc8d8f790e159bceb9db7eea3e77207a688fd23fcedb53add3efcd722",
         "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
         "verdict": "APPROVED",
-        "summary": "Auditoria T1 (task_type: audit-only) da Evolução 039 aprovada com todos os 10 acceptance criteria verificados a partir do pacote de evidências incorporado (zero alteração de código de produção, HEAD == origin/main == 45b3151): (1) dependency audit real em package.json e package-lock.json confirmando ausência de @radix-ui/react-dropdown-menu e presença dos pacotes Radix existentes, com instalação justificada para T2 após consulta ao registry; (2) padrões dos primitives auditados em tabs, accordion, alert, button, breadcrumb e globals.css ('use client', React.ComponentProps, data-slot, cn, tokens bg-popover/accent/border/ring, focus-visible + ring-[3px], motion-safe e asChild); (3) 3 headers pós-038 (HeaderBasic, HeaderCentered, HeaderWithTopbar) confirmados data-driven sem defaults e MobileNav intocado; (4) API mínima do DropdownMenu definida com 7 exports (Root, Trigger, Content, Group, Label, Separator, Item), todos com consumer real imediato no HeaderWithDropdown e zero export órfão; (5) contrato local explícito de HeaderWithDropdown derivado da linguagem pós-038, sem defaults e sem Record<string, unknown>; (6) estratégia mobile decidida via flatten [...navItems, ...dropdown.items] sem alterar MobileNav; (7) destinos reais verificados (/, /#services, /#contact, /blog, /#about) sem dead links (href='#'); (8) QLT-005 mantido em 17 (ABERTO, sem aumento) e QLT-006/007/011 preservados; (9) contagens previstas coerentes com o baseline pós-038 (UI 12->13, site 8->9, sections 32, wrappers 2, total 54->56, rotas 24); (10) arquivos previstos mapeados para T2-T5. Observação técnica não-bloqueante para T3: ao compor DropdownMenuTrigger asChild com Button ghost, manter Button renderizando <button> real (sem asChild duplicado no Button).",
+        "summary": "Auditoria T1 (audit-only) da Evolução 040 aprovada com base exclusivamente no pacote de evidências fornecido (production_code_changed: false; testes de runtime não aplicáveis por design). Todos os 9 critérios de aceite foram atendidos: (1) mapeamento completo dos 3 únicos Footers existentes em components/site/footers/** (FooterSimple, FooterColumns, FooterCta); (2) mapeamento completo dos consumers globais (app/(site)/layout.tsx, app/library/footers/page.tsx e app/library/landing/page.tsx), garantindo que nenhum permaneça na API antiga; (3) separação clara entre conteúdo configurável e estrutura interna/Tailwind sem expor classes como props; (4) auditoria completa de Consent Preferences (DEC-012) exclusiva do FooterCta via ConsentPreferencesTrigger (client leaf isolado disparando svitordev:consent-preferences:open, mantendo FooterCta como Server Component e preservando o gatilho acessível 'Preferências de privacidade' como integração estrutural interna e não prop); (5) contratos mínimos locais validados na linguagem existente — FooterSimpleProps ({ copyright, note }), FooterColumnsProps ({ about, navGroups: FooterLinkGroup[], contact: { title, items: string[] }, copyright, note } preservando itens de contato como texto puro sem href='#') e FooterCtaProps ({ cta: { eyebrow, title, description, action }, copyright, note }); (6) decisão de copyright validada com consumer ownership de string completa editorial (removendo new Date() de dentro dos componentes Footer e evitando acoplamento automático a relógio), ausência de marca visual própria nos footers, links reais da 026 preservados, zero links externos e 3 Server Components mantidos; (7) previsão QLT-005 confirmada em 17 -> 14 (14 sections + 0 footers, permanecendo ABERTO) com QLT-003/006/007 VERIFIED e QLT-011 preservados; (8) cobertura de tests/smoke.spec.ts mapeada sem duplicar testes de consentimento.",
         "findings": [],
-        "tests": [
-          {
-            "evidence": "N/A by design para task_type=audit-only: nenhum código de produção ou dependência foi alterado na T1; validação por lint, build e Playwright pertence às tasks T2-T4.",
-            "name": "runtime-tests (audit-only)",
-            "status": "not_run"
-          }
-        ],
+        "tests": [],
         "correction_prompt": "",
         "source": "independent-antigravity-cli",
         "task_type": "audit-only",
         "evidence_reviewed": [
-          "package.json",
-          "package-lock.json",
-          "components/ui/tabs.tsx",
-          "components/ui/accordion.tsx",
-          "components/ui/alert.tsx",
-          "components/ui/button.tsx",
-          "components/ui/breadcrumb.tsx",
-          "components/site/headers/header-basic.tsx",
-          "components/site/headers/header-centered.tsx",
-          "components/site/headers/header-with-topbar.tsx",
-          "components/site/headers/mobile-nav.tsx",
-          "app/library/headers/page.tsx",
-          "app/globals.css",
-          "QUALITY-REVIEW.md",
-          "docs/COMPONENT-CATALOG.md",
-          "docs/ROADMAP-1000-EVOLUTIONS.md",
-          "tests/smoke.spec.ts"
+          "Pacote de evidências T1 incorporado para a Evolução 040 (task_type: audit-only, production_code_changed: false, sem execução de comandos pelo Inspector)",
+          "components/site/footers/footer-simple.tsx (mapeado no pacote: hardcode de copyright e frase complementar vs estrutura interna Tailwind, Server Component, zero links)",
+          "components/site/footers/footer-columns.tsx (mapeado no pacote: colunas Sobre, Navegação com 4 links reais da Evolução 026 e Contato com 3 itens de texto puro, copyright e nota vs grid interno, Server Component)",
+          "components/site/footers/footer-cta.tsx (mapeado no pacote: bloco CTA com link real /#contact, copyright, nota e integração estrutural interna de ConsentPreferencesTrigger como client leaf isolado conforme DEC-012, Server Component)",
+          "components/site/consent/consent-preferences.tsx (referenciado no pacote: boundary client leaf de ConsentPreferencesTrigger e custom event svitordev:consent-preferences:open ouvido por ConsentPreferencesBanner)",
+          "app/(site)/layout.tsx (consumer global mapeado na linha 22 para FooterCta)",
+          "app/library/footers/page.tsx (consumer global mapeado via FooterItem[] para FooterSimple, FooterColumns e FooterCta)",
+          "app/library/landing/page.tsx (consumer global mapeado na linha 248 para FooterColumns)",
+          "QUALITY-REVIEW.md (referenciado no pacote: baseline oficial QLT-005 = 17 com os 3 Footers na dívida, previsão incremental 17 -> 14 permanecendo ABERTO; preservação de QLT-003, QLT-006, QLT-007 VERIFIED e QLT-011)",
+          "tests/smoke.spec.ts (cobertura existente auditada nas linhas 53, 970, 985, 1207, 1677 e 1765-1773 para Footers e Preferências de privacidade, identificando apenas a lacuna real de renderização data-driven via consumers para T4)"
         ],
         "tests_note": "runtime tests N/A por design (task audit-only)",
-        "recorded_at": "2026-12-07T22:25:41.257897+00:00"
+        "recorded_at": "2026-12-08T01:08:37.406479+00:00"
       },
-      "block_reason": "PASS sem evidências de testes aprovados ou com findings",
-      "unblocked_at": "2026-12-07T22:23:57.428457+00:00",
-      "unblock_reason": "Operador autorizou excepcionalmente a quinta e ultima tentativa da T1 do Goal 039. A attempt 4 foi consumida por incompatibilidade de metadata legado: o plan declarava task_type audit-only, mas o state criado antes do suporte global ainda nao carregava esse campo, fazendo o gate normal rejeitar um PASS. A Skill global esta corrigida e testada 109/109; plan e state agora declaram audit-only; Inspector gemini-4-carbon-high esta validado; attempts 1-4 e ledger permanecem preservados. Nao elevar para 6 sob nenhuma circunstancia.",
-      "unblock_authorized_by_operator": true,
-      "task_type": "audit-only",
-      "completed_at": "2026-12-07T22:25:41.427713+00:00"
+      "completed_at": "2026-12-08T01:08:37.607436+00:00"
     },
     {
       "id": "T2",
-      "description": "Implementar components/ui/dropdown-menu.tsx com os exports minimos aprovados na T1 + dependencia Radix se confirmada",
+      "description": "Migrar Footer A (FooterColumns) para contrato data-driven",
       "acceptance": [
-        "versao verificada no registry antes de instalar",
-        "exports exatamente os aprovados",
-        "padroes consolidados (use client quando exigido, React.ComponentProps, data-slot, cn, tokens existentes, focus-visible)",
-        "sem tokens globais novos",
-        "gates lint+build+diff-check verdes com outputs reais e exit codes"
+        "somente Footer A migrado; conteudo configuravel via props; zero defaults mascarando hardcode",
+        "markup estrutural, links, copy, ordem, responsive, tokens e Server/Client preservados",
+        "todos os consumers reais de Footer A atualizados (dono dos dados, copy 1:1)",
+        "gates: npm run lint, npm run build, git diff --check (exit 0); teste focado se houver cobertura relevante",
+        "evidencia: diff real, outputs, exit codes, arquivos alterados"
       ],
+      "task_type": null,
       "status": "COMPLETED",
-      "attempts": 3,
-      "fingerprint": "072e7c69be14b93ac32a685fa7d6a510bb87c3913ace8c835f81546d7f182a5c",
+      "attempts": 1,
+      "fingerprint": "6488a46cea8a152b9f6071582275118a80801c2e143ae7f64490e2a891a87ade",
       "review": {
         "task_id": "T2",
-        "fingerprint": "072e7c69be14b93ac32a685fa7d6a510bb87c3913ace8c835f81546d7f182a5c",
+        "fingerprint": "6488a46cea8a152b9f6071582275118a80801c2e143ae7f64490e2a891a87ade",
         "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
         "verdict": "APPROVED",
-        "summary": "Auditoria independente da Task T2 (Evolução 039) concluída com veredito PASS, realizada exclusivamente sobre o pacote bruto autocontido incorporado (sem execução de comandos ou leitura externa pelo Inspector). Todos os 5 acceptance criteria foram verificados com evidência primária: (1) versão 2.2.4 de @radix-ui/react-dropdown-menu consultada no registry via npm view antes da instalação explícita (@2.2.4), adicionando apenas 1 linha em package.json; (2) components/ui/dropdown-menu.tsx expõe exatamente os 7 exports mínimos aprovados na T1 (DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuItem) e zero exports proibidos/órfãos; (3) padrões consolidados respeitados ('use client', React.ComponentProps<typeof DropdownMenuPrimitive.*> com desestruturação correta de props customizadas inset/variant e className antes do spread, data-slot nos 7 componentes, cn(), transições protegidas por motion-safe:, tokens semânticos existentes bg-popover/text-popover-foreground/border/bg-border/accent/destructive, e foco acessível com outline-hidden + focus:bg-accent focus:text-accent-foreground preservando forced-colors e foco nativo no Trigger); (4) zero tokens globais novos, com app/globals.css comprovadamente intacto; (5) gates de qualidade npm run lint, npx tsc --noEmit, npm run build (24/24 rotas intactas) e git diff --check (incluindo intent-to-add no arquivo novo) todos verdes com exit 0. Invariantes do Goal 039 preservadas (UI 12->13, zero rota nova, zero alteração em components/site/, QLT-005=17 inalterado, QLT-006/007/011 intactos, sem commit/push). Testes E2E Playwright pertencem à T4 conforme o plano aprovado.",
+        "summary": "Auditoria independente concluída com veredito PASS sobre o pacote de evidências incorporado para Goal 040 / T2 (migração do FooterColumns para contrato data-driven). Todos os 5 critérios de aceite foram verificados: (1) apenas FooterColumns foi migrado, expondo contrato tipado obrigatório (about, navGroups, contact, copyright, note) sem defaults internos mascarando hardcode, enquanto FooterSimple e FooterCta permanecem intocados para T4/T3; (2) markup estrutural, hierarquia semântica, classes responsivas (md:grid-cols-[2fr_1fr_1fr] e barra inferior flex), tokens do design system, destinos de links (/, /#services, /blog, /#contact), ordem, copy 1:1 e fronteira Server Component (sem 'use client') foram integralmente preservados; (3) todos os consumers reais (app/library/footers/page.tsx via preview React.ReactNode + footerColumnsDemo e app/library/landing/page.tsx via footerColumnsLanding) assumiram a posse dos dados com copy 1:1, sem chamadas residuais na API antiga; (4) e (5) evidências completas com diff, arquivos finais, git status e gates reportados no pacote (lint, tsc --noEmit, build, Playwright focado em mobile/desktop e git diff --check) todos com exit 0.",
         "findings": [],
         "tests": [
           {
-            "evidence": "Output bruto incorporado: eslint executado sem erros e sem warnings (exit code 0).",
+            "evidence": "Evidência incorporada (seção 6.1): eslint reportado com exit 0, sem erros ou warnings de lint.",
             "name": "npm run lint",
             "status": "passed"
           },
           {
-            "evidence": "Output bruto incorporado: checagem estática TypeScript sem saída de erro (exit code 0).",
+            "evidence": "Evidência incorporada (seção 6.2): checagem de tipos TypeScript reportada com saída limpa e exit 0, comprovando compatibilidade total do contrato obrigatório FooterColumnsProps em todos os consumers.",
             "name": "npx tsc --noEmit",
             "status": "passed"
           },
           {
-            "evidence": "Output bruto incorporado: Next.js 16.0.3 (Turbopack) compilado com sucesso em 1627.6ms, TypeScript validado e 24/24 rotas geradas sem regressão ou rota nova (exit code 0).",
+            "evidence": "Evidência incorporada (seção 6.3): build de produção reportado com exit 0.",
             "name": "npm run build",
             "status": "passed"
           },
           {
-            "evidence": "Output bruto incorporado: git diff --check limpo nos arquivos rastreados e no arquivo novo components/ui/dropdown-menu.tsx via intent-to-add revertido em seguida (exit code 0).",
+            "evidence": "Evidência incorporada (seção 6.4): 2 passed (4.9s) nos projetos [mobile] e [desktop] para tests/smoke.spec.ts:53:5 ('library footers exibe a categoria com previews'), exit 0.",
+            "name": "npx playwright test --grep 'library footers'",
+            "status": "passed"
+          },
+          {
+            "evidence": "Evidência incorporada (seção 6.5): saída vazia com exit 0, sem problemas de whitespace ou conflitos.",
             "name": "git diff --check",
             "status": "passed"
           }
         ],
         "correction_prompt": "",
         "source": "independent-antigravity-cli",
-        "recorded_at": "2026-12-07T22:39:25.416192+00:00"
+        "recorded_at": "2026-12-08T01:13:43.600816+00:00"
       },
-      "block_reason": "PASS sem evidências de testes aprovados ou com findings",
-      "unblocked_at": "2026-12-07T22:37:10.972000+00:00",
-      "unblock_reason": "Operador autoriza retomada da T2 do Goal 039 apos BLOCKED procedural: o Inspector retornou PASS real (veredito gravado no stdout do processo), mas o gate do review_gemini.py aplicou a regra de task NORMAL (exige tests passed) porque o state.json da T2 nao carrega task_type. A T2 e task de implementacao com gates de qualidade (lint/tsc/build/diff-check verdes com exit codes no pacote v2); Playwright pertence a T4 por design do plano. O pacote de evidencia v2 (18.5KB, bruto autocontido) permanece valido; nenhum codigo alterado; fingerprint 072e7c69 preservado; attempts 1-2 preservados.",
-      "unblock_authorized_by_operator": true,
-      "completed_at": "2026-12-07T22:39:25.586101+00:00"
+      "completed_at": "2026-12-08T01:13:43.826173+00:00"
     },
     {
       "id": "T3",
-      "description": "Implementar o novo Header data-driven consumindo o primitive + preview na /library/headers",
+      "description": "Migrar Footer B (FooterCta) para contrato data-driven + consent regression",
       "acceptance": [
-        "exatamente 1 Header novo",
-        "todo conteudo configuravel via props sem hardcode",
-        "consome o primitive e nao o Radix direto",
-        "links reais via next/link",
-        "mobile exatamente conforme T1",
-        "consumer na rota existente sem rota nova",
-        "outros 3 headers e MobileNav intactos",
-        "gates lint+build+diff-check verdes com outputs reais"
+        "somente Footer B migrado; Footer A aprovado nao reestruturado",
+        "contrato aprovado na T1 aplicado; consumer ownership; links reais; sem defaults; visual intacto",
+        "Consent Preferences: trigger real continua visivel, acionavel, disparando o mecanismo existente (custom event), Footer nao vira Client inteiro; DEC-012 preservado",
+        "todos os consumers reais de Footer B atualizados",
+        "gates: npm run lint, npm run build, git diff --check (exit 0)",
+        "evidencia auditavel completa: diff, outputs, exit codes"
       ],
+      "task_type": null,
       "status": "COMPLETED",
       "attempts": 2,
-      "fingerprint": "8e24bc0e5f03298e0ea4f9a441bad2776749bf0eb3da89a3f16076c3ddde6471",
+      "fingerprint": "c4a6adc09db2f73516180567e421b0414210b8348fef165e8c9b9ab048a3f7eb",
       "review": {
         "task_id": "T3",
-        "fingerprint": "8e24bc0e5f03298e0ea4f9a441bad2776749bf0eb3da89a3f16076c3ddde6471",
+        "fingerprint": "c4a6adc09db2f73516180567e421b0414210b8348fef165e8c9b9ab048a3f7eb",
         "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
         "verdict": "APPROVED",
-        "summary": "Auditoria independente da Task T3 (Attempt 2) da Evolução 039 concluída com veredito PASS a partir exclusivamente do pacote de evidências literais incorporado (nenhum comando ou ferramenta de leitura/execução foi invocado pelo Inspector). As 4 pendências documentais do bloqueio anterior foram integralmente sanadas e todos os 8 acceptance criteria estão VERIFIED: (1) exatamente 1 Header novo criado (components/site/headers/header-with-dropdown.tsx, elevando site de 8 para 9 componentes, sem segundo header e sem início da 040); (2) todo conteúdo configurável via props explícitas locais (brand, navItems, dropdown, action opcional com renderização condicional), zero defaults, zero Record<string, unknown> e zero copy/links hardcoded, aderente ao contrato pós-038; (3) consumo exclusivo do primitive local @/components/ui/dropdown-menu utilizando todos os 7 exports aprovados na T1/T2 (DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuItem), sem import direto de @radix-ui/* e sem export órfão, atendendo também à recomendação técnica da T1 (DropdownMenuTrigger asChild envolvendo Button ghost real sem asChild duplicado no Button); (4) navegação integral via next/link (marca, navItems desktop, DropdownMenuItem asChild, CTA Button asChild e MobileNav) com destinos reais (/, /#services, /#contact, /blog, /#about) e zero href='#', preservando QLT-005 = 17, keys estáveis por item.href/id (QLT-006/011), aria-label='Navegação principal' (QLT-007), ChevronDown aria-hidden='true' e classes motion-safe; (5) estratégia mobile exatamente conforme aprovada na T1 via flatten <MobileNav links={[...navItems, ...dropdown.items]} />; (6) preview integrado na rota existente app/library/headers/page.tsx (+25/-0 linhas) mantendo exatamente as 24 rotas do baseline; (7) HeaderBasic, HeaderCentered, HeaderWithTopbar e MobileNav confirmados intactos no git status/diff e no código literal; (8) outputs reais e verbatim dos gates registrados no pacote incorporado com exit code 0 para git diff --check, npx tsc --noEmit, npm run lint e npm run build (suíte Playwright E2E pertence à T4 conforme plano da Evolução 039).",
+        "summary": "Auditoria independente da T3 (attempt 2) da Evolução 040 concluída com veredito PASS com base exclusivamente no pacote de evidências incorporado (sem execução direta de comandos pelo Inspector). Todos os 6 critérios de aceite foram verificados: (1) Escopo isolado no Footer B (FooterCta) — FooterColumns permanece byte a byte idêntico ao estado aprovado na T2 (mesmo blob Git 7402648..9de97c1) e FooterSimple permanece intocado para a T4; zero componente novo, zero rota nova, zero dependência nova. (2) Contrato FooterCtaProps aprovado na T1 aplicado integralmente (cta.{eyebrow,title,description,action:{label,href}}, copyright, note), sem props opcionais ou defaults internos, copy 1:1 transferida aos consumers, link real '/#contact' via Button asChild + next/link preservado e estrutura/classes visuais intactas. (3) DEC-012 preservado: FooterCta permanece Server Component (sem 'use client'), renderizando ConsentPreferencesTrigger como client leaf isolado estrutural (não exposto como prop), com regressão E2E de consentimento reportada com 12/12 testes aprovados (desktop e mobile, incluindo reabertura via teclado no botão 'Preferências de privacidade' do footer). (4) Todos os consumers reais de FooterCta (app/(site)/layout.tsx e app/library/footers/page.tsx) foram atualizados, confirmado pela busca literal em app/ e components/ e pela checagem estática. (5 e 6) Evidências auditáveis completas presentes, incluindo correções da attempt 1 (git diff --check global com exit 0 sem trailing whitespace, stdout completo do npm run build com todas as 24 rotas, npm run lint exit 0 e tsc --noEmit exit 0).",
         "findings": [],
         "tests": [
           {
-            "evidence": "Output verbatim incorporado na SECAO 4 (executado no workspace pelo Builder, nao pelo Inspector): stdout vazio, exit code: 0.",
-            "name": "git diff --check",
-            "status": "passed"
-          },
-          {
-            "evidence": "Output verbatim incorporado na SECAO 6 (executado no workspace pelo Builder, nao pelo Inspector): stdout vazio, exit code: 0.",
-            "name": "npx tsc --noEmit",
-            "status": "passed"
-          },
-          {
-            "evidence": "Output verbatim incorporado na SECAO 6 (executado no workspace pelo Builder, nao pelo Inspector): eslint concluido sem erros ou warnings, exit code: 0.",
+            "evidence": "Output literal na seção 8.1 do pacote incorporado: eslint executado sem erros ou warnings de código (exit 0).",
             "name": "npm run lint",
             "status": "passed"
           },
           {
-            "evidence": "Output verbatim incorporado na SECAO 6 (executado no workspace pelo Builder, nao pelo Inspector): Next.js 16.0.3 (Turbopack) compilado com sucesso, TypeScript verificado e 24/24 paginas geradas sem rota nova, exit code: 0.",
+            "evidence": "Output literal na seção 8.2 do pacote incorporado: checagem estática TypeScript concluída com stdout limpo (exit 0).",
+            "name": "npx tsc --noEmit",
+            "status": "passed"
+          },
+          {
+            "evidence": "Stdout completo na seção 8.3 do pacote incorporado: Next.js 16.0.3 (Turbopack) compilou com sucesso, validou TypeScript e gerou 24/24 páginas estáticas/dinâmicas sem novas rotas (exit 0).",
             "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output literal na seção 8.4 do pacote incorporado: git diff --check global (sem exclusão de paths) retornou vazio após higienização de trailing whitespaces nos artefatos .goal/evidence (exit 0).",
+            "name": "git diff --check",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output literal na seção 8.5 do pacote incorporado: 12 passed (9.9s) em desktop e mobile, incluindo 'consent: reabertura pelo footer carrega estado anterior e nova decisao sobrescreve' em tests/smoke.spec.ts:1765 (exit 0).",
+            "name": "npx playwright test --grep 'consent'",
             "status": "passed"
           }
         ],
         "correction_prompt": "",
         "source": "independent-antigravity-cli",
-        "recorded_at": "2026-12-07T22:47:59.336030+00:00"
+        "recorded_at": "2026-12-08T01:26:17.617308+00:00"
       },
-      "block_reason": "BLOCKED por insuficiência e edição manual de evidências essenciais no pacote incorporado (nenhum comando ou ferramenta de leitura/execução foi invocado pelo Inspector, conforme restrição explícita do ",
-      "unblocked_at": "2026-12-07T22:45:12.386975+00:00",
-      "unblock_reason": "Operador autoriza retomada da T3 do Goal 039 apos BLOCKED por insuficiencia de evidencia (nao por defeito de codigo — o Inspector analisou o componente estaticamente e nao apontou defeito funcional/tipagem/a11y). As 4 exigencias sao exclusivamente de EVIDENCIA: git status global verbatim, codigo completo de app/library/headers/page.tsx, arquivos literais de referencia (mobile-nav, dropdown-menu, review T1) e outputs dos gates verbatim sem anotacao. Pacote v2 sera gerado por script com conteudo bruto literal. Nenhum codigo de producao alterado; fingerprint preservado.",
-      "unblock_authorized_by_operator": true,
-      "completed_at": "2026-12-07T22:47:59.497707+00:00"
+      "completed_at": "2026-12-08T01:26:17.849369+00:00"
     },
     {
       "id": "T4",
-      "description": "Regressao integrada + Playwright/a11y do novo Header",
+      "description": "Migrar Footer C (FooterSimple) + regressao integrada dos 3 Footers",
       "acceptance": [
-        "cobertura nova apenas para lacunas reais (render, brand, nav landmark, trigger, clique abre, links corretos, navegacao, Escape, foco retorna, teclado, mobile com mesmos destinos, zero overflow)",
-        "headers da 038 sem regressao sem duplicar cobertura",
-        "QLT-006/007 VERIFIED",
-        "gates completos lint+build+test:e2e+diff-check com outputs reais e exit codes",
-        "contagens reais registradas"
+        "Footer C migrado com o contrato aprovado; consumers atualizados",
+        "regressao integrada dos 3: library, landing/home, mobile, desktop, zero overflow, navegacao, privacy preferences intactas",
+        "testes Playwright cobrindo apenas lacunas reais: Footer A (brand/grupos/links/destinations), Footer B (conteudo/links/consent trigger), Footer C (conteudo/links/CTA quando aplicavel)",
+        "acessibilidade: links reais, headings/grupos coerentes, landmarks quando existentes, labels acessiveis; sem ARIA desnecessaria",
+        "contagens inalteradas: UI 13, site 9, sections 32, wrappers 2, total 56; rotas 24; zero component novo",
+        "full gates: npm run lint, npm run build, npm run test:e2e, git diff --check (exit 0)",
+        "evidencia: diff de testes, outputs reais, exit codes, route count, test count"
       ],
+      "task_type": null,
       "status": "COMPLETED",
-      "attempts": 2,
-      "fingerprint": "fc98d53ecbeb3d8437df8aaf6895d6e8a819fa07998cca9632a3b072e9e72ab8",
+      "attempts": 1,
+      "fingerprint": "3f54250ef43ff2558ba7af5f54dbac0d4e5896d3425f129f9ec83942cb3f2f86",
       "review": {
         "task_id": "T4",
-        "fingerprint": "fc98d53ecbeb3d8437df8aaf6895d6e8a819fa07998cca9632a3b072e9e72ab8",
+        "fingerprint": "3f54250ef43ff2558ba7af5f54dbac0d4e5896d3425f129f9ec83942cb3f2f86",
         "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
         "verdict": "APPROVED",
-        "summary": "Auditoria independente concluída com veredito PASS sobre o pacote de evidências literais incorporado para a Evolução 039 · Task T4 (Attempt 2). (1) Cobertura nova focada em lacunas reais (AC-1 VERIFIED): 4 novos testes em tests/smoke.spec.ts cobrem renderização em /library/headers, marca em dois tons a partir dos dados com link para /, landmark nav com aria-label='Navegação principal' e ordem exata dos links diretos, trigger acessível (button 'Recursos' com aria-expanded='false' e aria-haspopup='menu'), abertura por clique em portal (role='menu'), itens como links reais (Blog -> /blog e Sobre -> /#about), navegação real ao clicar em Blog (/blog + h1), fechamento por Escape com retorno de foco ao trigger, navegação por teclado (Enter abre focando o 1º item, ArrowDown move ao 2º, ArrowUp retorna ao 1º, Escape fecha), menu mobile apresentando os mesmos destinos flattened (['/', '/#services', '/#contact', '/blog', '/#about']) via aria-controls, e zero overflow horizontal validado nos 3 estados (fechado em desktop/mobile, dropdown aberto no portal em desktop e painel mobile aberto em mobile). (2) Sem regressão e sem duplicação nos headers da 038 (AC-2 VERIFIED): diff de tests/smoke.spec.ts apenas adiciona os 4 testes do HeaderWithDropdown sem alterar testes existentes, e todos os smokes anteriores de headers passaram na suíte integrada. (3) QLT-006/007 e invariantes preservados (AC-3 VERIFIED): MobileNav intacto e validado; todos os 7 elementos <nav> do repositório possuem aria-label; QLT-005 permanece em 17 (14 sections + 3 footers) sem aumento; regra anti-inflação respeitada (todos os 7 exports de dropdown-menu.tsx são consumidos por HeaderWithDropdown); zero rota nova e zero segundo Header. (4) Gates completos (AC-4 VERIFIED): outputs literais incorporados com exit code 0 para lint, tsc --noEmit, build (24/24 páginas), test:e2e e git diff --check. (5) Contagens reais registradas (AC-5 VERIFIED): 56 componentes no critério oficial do catálogo (UI 13, site 9, sections 32, wrappers 2), 24 rotas no build e 61 testes / 122 execuções dual-project (116 passed + 6 skipped; nota para a documentação na T5: o delta exato das 8 novas execuções em relação ao baseline 111 passed + 3 skipped é +5 passed e +3 skipped).",
+        "summary": "Auditoria independente da T4 (Evolução 040 — migração de FooterSimple + regressão integrada dos 3 Footers) aprovada com base no pacote de evidências incorporado (sem execução direta de comandos pelo Inspector): (1) FooterSimple migrado para contrato data-driven estrito ({ copyright: string; note: string }), sem defaults internos, sem new Date() interno e preservado como Server Component puro; consumer app/library/footers/page.tsx atualizado com copy 1:1 (footerSimpleDemo) e zero chamadas legadas sem props; (2) regressão integrada validada no output incorporado do Playwright em projetos [desktop] e [mobile] (124 passed, 6 skipped, exit 0), cobrindo /library/footers, / (FooterCta), /library/landing (FooterColumns), zero overflow horizontal, navegação e preservação do fluxo de preferências de privacidade (DEC-012); (3) 4 novos testes em tests/smoke.spec.ts (total 65 specs) cobrindo exclusivamente as lacunas reais dos 3 Footers (FooterColumns: sobre/grupos/4 links com destinos reais/contato texto puro/copyright/note; FooterCta: eyebrow/heading/descrição/link CTA/botão Preferências de privacidade/copyright/note; FooterSimple: copyright/note; regressão integrada home+landing+library+zero overflow); (4) acessibilidade preservada com landmarks <footer>, headings e links/botão semânticos reais, sem ARIA desnecessária; (5) contagens inalteradas confirmadas (UI 13, site 9, sections 32, wrappers 2 = 56; 24 rotas no manifesto do next build; zero componente/rota/dependência nova no git status --short); (6-7) diffs, contagens e outputs literais dos gates (lint, tsc, build, test:e2e, git diff --check) presentes com exit 0.",
         "findings": [],
         "tests": [
           {
-            "evidence": "Output literal incorporado na SECAO 3: Running 122 tests using 2 workers -> 116 passed, 6 skipped (41.8s), exit code 0. Inclui os 4 novos testes de HeaderWithDropdown (#22, #24, #25, #28, #29 passed; #26, #27, #31 skipped por breakpoint desktop/mobile).",
-            "name": "npm run test:e2e",
-            "status": "passed"
-          },
-          {
-            "evidence": "Output literal incorporado na SECAO 4: eslint executado sem erros ou warnings de código, exit code 0.",
+            "evidence": "Output literal incorporado na seção 8.1: eslint executado sem erros ou warnings de código (exit 0).",
             "name": "npm run lint",
             "status": "passed"
           },
           {
-            "evidence": "Output literal incorporado na SECAO 4: npx tsc --noEmit sem erros de tipagem, exit code 0.",
+            "evidence": "Output literal incorporado na seção 8.2: checagem de tipos concluída sem erros (exit 0).",
             "name": "npx tsc --noEmit",
             "status": "passed"
           },
           {
-            "evidence": "Output literal incorporado na SECAO 4: next build (Next.js 16.0.3 Turbopack) compilou com sucesso e gerou 24/24 rotas estáticas/dinâmicas (zero rota nova), exit code 0.",
+            "evidence": "Output literal completo incorporado na seção 8.3: Next.js 16.0.3 (Turbopack) compilou com sucesso e gerou 24/24 rotas (exit 0).",
             "name": "npm run build",
             "status": "passed"
           },
           {
-            "evidence": "Output literal incorporado na SECAO 4: saída vazia, zero erros de whitespace ou marcadores de conflito, exit code 0.",
+            "evidence": "Output literal incorporado na seção 8.4: 65 testes em tests/smoke.spec.ts executados em [desktop] e [mobile], incluindo as 4 novas specs da 040 e reabertura de consent pelo footer — 124 passed, 6 skipped em 58.3s (exit 0).",
+            "name": "npm run test:e2e",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output literal incorporado na seção 8.5: saída vazia sem erros de whitespace/conflito (exit 0).",
             "name": "git diff --check",
             "status": "passed"
           }
         ],
         "correction_prompt": "",
         "source": "independent-antigravity-cli",
-        "recorded_at": "2026-12-07T23:08:47.513869+00:00"
+        "recorded_at": "2026-12-08T01:32:48.100553+00:00"
       },
-      "completed_at": "2026-12-07T23:08:47.675035+00:00"
+      "completed_at": "2026-12-08T01:32:48.309792+00:00"
     },
     {
       "id": "T5",
-      "description": "Documentacao: catalogo, roadmap, current-state, changelog e preservacao de findings",
+      "description": "Documentacao: QLT-005 17 -> 14, catalogo, roadmap, current-state, changelog",
       "acceptance": [
-        "catalogo com +2 entradas (DropdownMenu na UI, novo Header no site) com paths/API/status/consumer/dependencia/mobile behavior",
-        "contagens 13/9/32/2/56 e rotas 24",
-        "roadmap 039 VERIFIED e proxima 040 nao iniciada",
-        "CURRENT-STATE 001-039",
-        "CHANGELOG so estado final",
-        "QLT-005 17 ABERTO sem nova divida",
-        "QLT-006/007 VERIFIED",
-        "QLT-011 preservado",
-        "DESIGN-SYSTEM/DECISIONS so se convencao ou decisao nova real",
+        "QUALITY-REVIEW: QLT-005 com contagem real 17 -> 14, continua ABERTO (nunca VERIFIED), os 3 Footers removidos registrados",
+        "QLT-003/006/007 VERIFIED preservados; QLT-011 preservado",
+        "catalogo: as 3 entries existentes atualizadas (data-driven, contratos, consent integration quando aplicavel, Server/Client); contagens permanecem 13/9/32/2/56",
+        "roadmap: 040 VERIFIED, proxima 041 nao iniciada",
+        "CURRENT-STATE: 001-040, QLT-005, 3 Footers data-driven, counts, routes, Playwright, proxima 041",
+        "CHANGELOG: somente estado final (sem retries/reviews/BLOCKED/debugging/correction prompts)",
+        "DEC-012 preservada; DESIGN-SYSTEM/DECISIONS inalterados; zero dependências novas",
         "gates verdes"
       ],
+      "task_type": null,
       "status": "COMPLETED",
       "attempts": 2,
-      "fingerprint": "ac513903d87e8acc982d6618a416598592a9a49622ce83b8d45a4af42c33166d",
+      "fingerprint": "5ec76f705d8781297b3ec9cfbb557a8797354cd7a216f5b513683909adaae8e2",
       "review": {
         "task_id": "T5",
-        "fingerprint": "ac513903d87e8acc982d6618a416598592a9a49622ce83b8d45a4af42c33166d",
+        "fingerprint": "5ec76f705d8781297b3ec9cfbb557a8797354cd7a216f5b513683909adaae8e2",
         "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
         "verdict": "APPROVED",
-        "summary": "Auditoria independente da T5 (attempt 2 — Documentação da Evolução 039) concluída com veredito PASS com base exclusivamente nas evidências literais incorporadas no pacote. Todos os 10 critérios de aceite foram verificados: (1) docs/COMPONENT-CATALOG.md adiciona DropdownMenu (UI, 7 exports comprovados em dropdown-menu.tsx, dependência @radix-ui/react-dropdown-menu ^2.2.4 comprovada em package.json, consumer imediato HeaderWithDropdown, comportamento mobile delegado) e HeaderWithDropdown (site/headers, contrato local data-driven comprovado em header-with-dropdown.tsx, consumer /library/headers, consumo do primitive sem Radix direto, destinos flattened no MobileNav) e atualiza a linha do MobileNav; (2) contagens 13 UI / 9 site / 32 sections / 2 wrappers = 56 componentes e 24 rotas conferidas contra as listagens literais de diretórios e a tabela completa de rotas do next build; (3) docs/ROADMAP-1000-EVOLUTIONS.md marca 038 e 039 como VERIFIED com paths reais e mantém 040 não iniciada (footers intocados no git status); (4) memory-bank/CURRENT-STATE.md cobre 001–039 com parêntese fechado, inventário 13/9/32/2/56, build 24 rotas e próxima execução 040; (5) memory-bank/CHANGELOG.md registra apenas o estado técnico final da 039 (bullet de processo/orquestrador removido integralmente); (6) QLT-005 preservado em 17 ABERTO (14 sections + 3 footers, 9 migrações acumuladas documentadas) sem nova dívida em QUALITY-REVIEW.md, CURRENT-STATE.md e CHANGELOG.md; (7) QLT-006 e QLT-007 permanecem VERIFIED (MobileNav intocado e aria-label='Navegação principal'); (8) QLT-011 preservado como parcial / NÃO VERIFIED; (9) docs/DESIGN-SYSTEM.md e memory-bank/DECISIONS.md permanecem inalterados; (10) outputs literais dos 5 gates reportados no pacote (lint, tsc --noEmit, build, test:e2e 116 passed + 6 skipped, git diff --check) estão verdes com exit 0. Observações não-bloqueantes para higiene futura: em CURRENT-STATE.md (linha do Playwright), os 3 skips novos da 039 são descritos como '3 testes desktop-only' embora o output literal do Playwright mostre 2 desktop-only (linhas 215 e 280, skipped em mobile) + 1 mobile-only (linha 298, skipped em desktop), mantendo os totais 61/122 e 116 passed + 6 skipped exatos; e o script auxiliar untracked .goal/gen-t5-evidence.py não deve ser incluído em staging de commit do produto.",
+        "summary": "Auditoria independente concluída com veredito PASS para Goal 040 / T5 (attempt 2), baseada na análise do pacote de evidências incorporado. Todos os 8 critérios de aceite foram integralmente satisfeitos e as pendências da tentativa anterior foram corrigidas: (1) QUALITY-REVIEW.md registra a verificação da Evolução 040 reduzindo QLT-005 de 17 para 14 (14 sections + 0 footers, confirmados contra o código real dos 3 Footers e varredura objetiva), mantendo QLT-005 como ISSUE_CONFIRMED / ABERTO e listando FooterColumns, FooterCta e FooterSimple com formatação Markdown limpa; (2) QLT-003, QLT-006 e QLT-007 permanecem VERIFIED e QLT-011 permanece parcialmente resolvido (não-VERIFIED); (3) docs/COMPONENT-CATALOG.md atualiza exclusivamente as 3 entradas existentes de Footers com contratos reais, ownership do consumer sem defaults nem new Date() interno, integração estrutural interna de ConsentPreferencesTrigger apenas no FooterCta (DEC-012) e preservação de Server Components, mantendo as contagens em 13/9/32/2/56; (4) docs/ROADMAP-1000-EVOLUTIONS.md marca 040 como VERIFIED, mantém 041 não iniciada e alinha o resumo do QLT-005 para 14 componentes sem props (14 sections + 0 site) sem contradição interna; (5) memory-bank/CURRENT-STATE.md reflete consistentemente 001–040 VERIFIED, sem resíduos de copy-paste, com contagens 13/9/32/2/56, 24 rotas, suíte Playwright 65 testes / 130 execuções (124 passed + 6 skipped), QLT-005 em 14 abertos (12 migrados em 7 evoluções) e próxima execução 041; (6) memory-bank/CHANGELOG.md documenta apenas o estado técnico e documental final da Evolução 040, sem menções a retries, reviews, BLOCKED ou correction prompts; (7) DEC-012 preservada no código de FooterCta, docs/DESIGN-SYSTEM.md e memory-bank/DECISIONS.md inalterados, e zero dependências novas (package.json/package-lock.json intocados); (8) todos os quality gates reportados no pacote (lint, tsc, build, playwright completo e git diff --check) finalizaram com exit 0 e escopo Git íntegro sem stage indevido.",
         "findings": [],
         "tests": [
           {
-            "evidence": "Output literal na seção 9.1 (exit 0): eslint executado sem erros e sem warnings.",
+            "evidence": "Output literal na seção 9.1 do pacote: eslint concluído com exit 0 (0 errors / 0 warnings).",
             "name": "npm run lint",
             "status": "passed"
           },
           {
-            "evidence": "Output literal na seção 9.2 (exit 0): verificação de tipos concluída sem saída de erro.",
+            "evidence": "Output literal na seção 9.2 do pacote: npx tsc --noEmit concluído sem erros com exit 0.",
             "name": "npx tsc --noEmit",
             "status": "passed"
           },
           {
-            "evidence": "Output literal completo na seção 9.3 (exit 0): Next.js 16.0.3 compilou e gerou 24/24 páginas/rotas (23 page.tsx + /_not-found), confirmando zero rota nova.",
+            "evidence": "Output literal completo na seção 9.3 do pacote: next build (Next.js 16.0.3 Turbopack) compilado e pré-renderizado com sucesso (24/24 rotas, nenhuma rota nova), exit 0.",
             "name": "npm run build",
             "status": "passed"
           },
           {
-            "evidence": "Output literal na seção 9.4 (exit 0): 116 passed + 6 skipped em 41.6s (61 testes dual-project / 122 execuções), incluindo as 4 specs da Evolução 039 em tests/smoke.spec.ts (linhas 164, 215, 280 e 298).",
-            "name": "npm run test:e2e",
+            "evidence": "Output literal na seção 9.4 do pacote: npx playwright test executou 130 testes (65 testes dual-project) com 124 passed e 6 skipped em 1.1m, exit 0.",
+            "name": "npx playwright test",
             "status": "passed"
           },
           {
-            "evidence": "Output literal na seção 9.5 (exit 0): saída vazia, sem problemas de whitespace ou conflito.",
+            "evidence": "Output literal na seção 9.5 do pacote: git diff --check global sem erros de whitespace ou marcadores, exit 0.",
             "name": "git diff --check",
             "status": "passed"
           }
         ],
         "correction_prompt": "",
         "source": "independent-antigravity-cli",
-        "recorded_at": "2026-12-07T23:21:16.174393+00:00"
+        "recorded_at": "2026-12-08T01:46:16.127503+00:00"
       },
-      "completed_at": "2026-12-07T23:21:16.337461+00:00"
+      "completed_at": "2026-12-08T01:46:16.357221+00:00"
     }
   ],
-  "created_at": "2026-11-19T19:09:58.566537+00:00",
-  "finished_at": "2026-12-07T23:21:16.337473+00:00"
+  "created_at": "2026-12-08T00:59:31.426731+00:00",
+  "finished_at": "2026-12-08T01:46:16.357246+00:00"
 }

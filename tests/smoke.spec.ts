@@ -59,6 +59,139 @@ test('library footers exibe a categoria com previews', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
 });
 
+// Evolução 040 — os 3 Footers são data-driven via consumer (T2/T3/T4).
+// Estes testes provam a lacuna real da auditoria T1: conteúdo vindo dos dados
+// do consumer (copy específica, ordem, links reais). A cobertura de consent já
+// existe (testes "consent:*", incluindo reabertura pelo footer) — não duplicada.
+test('footers: FooterColumns renderiza a partir dos dados do consumer (library)', async ({ page }) => {
+  await page.goto('/library/footers');
+
+  // Escopo: preview do FooterColumns (entry "footer-columns").
+  const columnsPreview = page
+    .locator('div.overflow-hidden.rounded-xl.border.bg-background')
+    .filter({ hasText: 'Navegação' })
+    .first();
+
+  // Conteúdo configurável vindo dos dados do consumer (copy 1:1 do template).
+  await expect(columnsPreview.getByRole('heading', { name: 'Sobre' })).toBeVisible();
+  await expect(
+    columnsPreview.getByText(
+      'Use este espaço para uma breve descrição da empresa: área de atuação, principais serviços, valores e diferenciais no atendimento aos clientes.',
+    ),
+  ).toBeVisible();
+
+  // Grupo de navegação com ordem e links reais (destinos da 026 preservados).
+  const navGroup = columnsPreview.locator('div').filter({ hasText: 'Navegação' }).first();
+  const navLinks = navGroup.getByRole('link');
+  await expect(navLinks).toHaveCount(4);
+  await expect(navLinks.nth(0)).toHaveAttribute('href', '/');
+  await expect(navLinks.nth(1)).toHaveAttribute('href', '/#services');
+  await expect(navLinks.nth(2)).toHaveAttribute('href', '/blog');
+  await expect(navLinks.nth(3)).toHaveAttribute('href', '/#contact');
+
+  // Contato permanece texto puro (não links — zero redesign).
+  await expect(columnsPreview.getByText('WhatsApp: (00) 00000-0000')).toBeVisible();
+  await expect(columnsPreview.getByText('E-mail: contato@suaempresa.com')).toBeVisible();
+
+  // Copyright e note vindos do consumer.
+  await expect(
+    columnsPreview.getByText('© 2026 Sua Empresa. Todos os direitos reservados.'),
+  ).toBeVisible();
+  await expect(
+    columnsPreview.getByText(
+      'Este site pode ser adaptado para diferentes áreas: escritórios, clínicas, consultorias e outros negócios de serviços.',
+    ),
+  ).toBeVisible();
+});
+
+test('footers: FooterCta renderiza a partir dos dados do consumer com consent trigger intacto', async ({ page }) => {
+  await page.goto('/library/footers');
+
+  // Escopo: preview do FooterCta (entry "footer-cta").
+  const ctaPreview = page
+    .locator('div.overflow-hidden.rounded-xl.border.bg-background')
+    .filter({ hasText: 'Pronto para o próximo passo?' })
+    .first();
+
+  // Conteúdo configurável vindo dos dados do consumer (copy 1:1).
+  await expect(ctaPreview.getByText('Pronto para o próximo passo?')).toBeVisible();
+  await expect(
+    ctaPreview.getByRole('heading', {
+      name: 'Entre em contato e veja qual solução faz mais sentido para a sua necessidade.',
+    }),
+  ).toBeVisible();
+  await expect(
+    ctaPreview.getByText(
+      'Com algumas informações básicas, já é possível entender o seu cenário e indicar caminhos, prazos e formas de atendimento.',
+    ),
+  ).toBeVisible();
+
+  // CTA como link real (destino da 026 preservado).
+  await expect(
+    ctaPreview.getByRole('link', { name: /Falar com a equipe/ }),
+  ).toHaveAttribute('href', '/#contact');
+
+  // Consent trigger intacto (DEC-012): botão real presente no preview.
+  await expect(
+    ctaPreview.getByRole('button', { name: 'Preferências de privacidade' }),
+  ).toBeVisible();
+
+  // Copyright e note vindos do consumer.
+  await expect(
+    ctaPreview.getByText('© 2026 Sua Empresa. Todos os direitos reservados.'),
+  ).toBeVisible();
+  await expect(
+    ctaPreview.getByText(
+      'Este rodapé pode ser adaptado para escritórios, clínicas, consultorias e outros negócios de serviços.',
+    ),
+  ).toBeVisible();
+});
+
+test('footers: FooterSimple renderiza a partir dos dados do consumer (library)', async ({ page }) => {
+  await page.goto('/library/footers');
+
+  // Escopo: preview do FooterSimple (entry "footer-simple" — linha única).
+  const simplePreview = page
+    .locator('div.overflow-hidden.rounded-xl.border.bg-background')
+    .filter({ hasText: 'Este site pode ser adaptado para diferentes áreas de atuação.' })
+    .first();
+
+  // Conteúdo configurável vindo dos dados do consumer (copy 1:1).
+  await expect(
+    simplePreview.getByText('© 2026 Sua Empresa. Todos os direitos reservados.'),
+  ).toBeVisible();
+  await expect(
+    simplePreview.getByText('Este site pode ser adaptado para diferentes áreas de atuação.'),
+  ).toBeVisible();
+});
+
+test('footers: regressao integrada — home, landing e library com zero overflow', async ({ page }) => {
+  // Home: FooterCta real do layout (site) renderiza a partir dos dados do consumer.
+  await page.goto('/');
+  await expect(
+    page.locator('footer').filter({ hasText: 'Pronto para o próximo passo?' }),
+  ).toBeVisible();
+  await expect(
+    page.locator('footer').filter({ hasText: '© 2026 Sua Empresa. Todos os direitos reservados.' }),
+  ).toBeVisible();
+
+  // Landing: FooterColumns renderiza a partir dos dados do consumer.
+  await page.goto('/library/landing');
+  await expect(
+    page.locator('footer').filter({ hasText: 'Navegação' }),
+  ).toBeVisible();
+  await expect(
+    page.locator('footer').getByRole('link', { name: 'Serviços' }),
+  ).toHaveAttribute('href', '/#services');
+
+  // Library footers: os 3 previews renderizam sem overflow horizontal.
+  await page.goto('/library/footers');
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
+
 test('navegacao home -> blog pelo header', async ({ page }) => {
   await page.goto('/');
 

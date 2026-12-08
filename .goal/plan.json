@@ -1,72 +1,70 @@
 {
-  "goal": "Evolucao 039 - Criar DropdownMenu primitive (Radix) + Header data-driven com dropdown como consumer real imediato (regra anti-inflacao: primitive so existe porque o Header o consome nesta evolucao). Zero rota nova, zero segundo Header, nao iniciar 040. Baseline real pos-038: components 54 (UI 12, site 8, sections 32, wrappers 2), rotas 24, Playwright 57 testes (114 execucoes, 111 passed + 3 skipped). QLT-005 = 17 ABERTO e nao deve aumentar; QLT-006/007 VERIFIED preservados; QLT-011 preservado.",
+  "version": 1,
+  "goal": "Evolucao 040 - Migrar os 3 Footers (FooterColumns, FooterCta, FooterSimple) para contratos data-driven + consumers donos dos dados. QLT-005 incremental 17 -> 14 (permanece ABERTO). Zero component novo, zero rota nova, zero dependência nova. Consent Preferences (DEC-012) preservado: trigger leaf client isolado no FooterCta continua intacto; nenhum Footer inteiro vira Client. Preservar QLT-003/006/007 VERIFIED e QLT-011. Nao iniciar 041.",
   "tasks": [
     {
       "id": "T1",
       "task_type": "audit-only",
-      "description": "Auditoria pura (audit-only): dependencias Radix, primitives atuais, headers pos-038, API minima do DropdownMenu, contrato do novo Header, mobile strategy, consumer Library, contagens previstas",
+      "description": "Auditoria dos 3 Footers + proposta de contratos (sem alterar codigo de producao)",
       "acceptance": [
-        "dependency audit real em package.json e package-lock",
-        "padroes dos primitives auditados (use client, React.ComponentProps, data-slot, cn, tokens, focus)",
-        "3 headers pos-038 confirmados data-driven e MobileNav intocado",
-        "API minima do DropdownMenu com consumer real imediato e sem exports sem consumer",
-        "contrato do novo Header derivado da realidade sem Record<string,unknown>",
-        "mobile strategy decidida sem inflar MobileNav",
-        "destinos reais sem dead links",
-        "QLT-005 17 sem aumento",
-        "contagens previstas UI 13 site 9 total 56 rotas 24",
-        "arquivos previstos listados"
+        "todos os Footers mapeados (components/site/footers/**) com path, consumers, hardcoded, data-driven, entra na 040",
+        "consumers globais mapeados (home, library, landing, layout) — nenhum pode permanecer na API antiga",
+        "inventario do hardcode separado em conteudo configuravel vs estrutura interna (nao transformar Tailwind em props)",
+        "Consent Preferences auditado: onde existe hoje, trigger real, custom event, accessibility, boundary, DEC-012 — comportamento nao pode ser perdido",
+        "contratos minimos propostos na linguagem dos contratos existentes (FooterLink/FooterLinkGroup ou equivalente derivado do codigo real)",
+        "brand, copyright (hardcoded/dinamico/editorial — sem new Date() automatico), links reais (zero href=#), external links, Server/Client por Footer",
+        "QLT-005 previsto (baseline 17; se os 3 Footers estao na divida: 17 -> 14) confirmado pela lista real",
+        "cobertura atual de testes em tests/smoke.spec.ts auditada (Footer, Preferências de privacidade) — sem duplicar",
+        "evidence_reviewed preenchido; zero testes inventados; production_code_changed: false"
       ]
     },
     {
       "id": "T2",
-      "description": "Implementar components/ui/dropdown-menu.tsx com os exports minimos aprovados na T1 + dependencia Radix se confirmada",
+      "description": "Migrar Footer A (FooterColumns) para contrato data-driven",
       "acceptance": [
-        "versao verificada no registry antes de instalar",
-        "exports exatamente os aprovados",
-        "padroes consolidados (use client quando exigido, React.ComponentProps, data-slot, cn, tokens existentes, focus-visible)",
-        "sem tokens globais novos",
-        "gates lint+build+diff-check verdes com outputs reais e exit codes"
+        "somente Footer A migrado; conteudo configuravel via props; zero defaults mascarando hardcode",
+        "markup estrutural, links, copy, ordem, responsive, tokens e Server/Client preservados",
+        "todos os consumers reais de Footer A atualizados (dono dos dados, copy 1:1)",
+        "gates: npm run lint, npm run build, git diff --check (exit 0); teste focado se houver cobertura relevante",
+        "evidencia: diff real, outputs, exit codes, arquivos alterados"
       ]
     },
     {
       "id": "T3",
-      "description": "Implementar o novo Header data-driven consumindo o primitive + preview na /library/headers",
+      "description": "Migrar Footer B (FooterCta) para contrato data-driven + consent regression",
       "acceptance": [
-        "exatamente 1 Header novo",
-        "todo conteudo configuravel via props sem hardcode",
-        "consome o primitive e nao o Radix direto",
-        "links reais via next/link",
-        "mobile exatamente conforme T1",
-        "consumer na rota existente sem rota nova",
-        "outros 3 headers e MobileNav intactos",
-        "gates lint+build+diff-check verdes com outputs reais"
+        "somente Footer B migrado; Footer A aprovado nao reestruturado",
+        "contrato aprovado na T1 aplicado; consumer ownership; links reais; sem defaults; visual intacto",
+        "Consent Preferences: trigger real continua visivel, acionavel, disparando o mecanismo existente (custom event), Footer nao vira Client inteiro; DEC-012 preservado",
+        "todos os consumers reais de Footer B atualizados",
+        "gates: npm run lint, npm run build, git diff --check (exit 0)",
+        "evidencia auditavel completa: diff, outputs, exit codes"
       ]
     },
     {
       "id": "T4",
-      "description": "Regressao integrada + Playwright/a11y do novo Header",
+      "description": "Migrar Footer C (FooterSimple) + regressao integrada dos 3 Footers",
       "acceptance": [
-        "cobertura nova apenas para lacunas reais (render, brand, nav landmark, trigger, clique abre, links corretos, navegacao, Escape, foco retorna, teclado, mobile com mesmos destinos, zero overflow)",
-        "headers da 038 sem regressao sem duplicar cobertura",
-        "QLT-006/007 VERIFIED",
-        "gates completos lint+build+test:e2e+diff-check com outputs reais e exit codes",
-        "contagens reais registradas"
+        "Footer C migrado com o contrato aprovado; consumers atualizados",
+        "regressao integrada dos 3: library, landing/home, mobile, desktop, zero overflow, navegacao, privacy preferences intactas",
+        "testes Playwright cobrindo apenas lacunas reais: Footer A (brand/grupos/links/destinations), Footer B (conteudo/links/consent trigger), Footer C (conteudo/links/CTA quando aplicavel)",
+        "acessibilidade: links reais, headings/grupos coerentes, landmarks quando existentes, labels acessiveis; sem ARIA desnecessaria",
+        "contagens inalteradas: UI 13, site 9, sections 32, wrappers 2, total 56; rotas 24; zero component novo",
+        "full gates: npm run lint, npm run build, npm run test:e2e, git diff --check (exit 0)",
+        "evidencia: diff de testes, outputs reais, exit codes, route count, test count"
       ]
     },
     {
       "id": "T5",
-      "description": "Documentacao: catalogo, roadmap, current-state, changelog e preservacao de findings",
+      "description": "Documentacao: QLT-005 17 -> 14, catalogo, roadmap, current-state, changelog",
       "acceptance": [
-        "catalogo com +2 entradas (DropdownMenu na UI, novo Header no site) com paths/API/status/consumer/dependencia/mobile behavior",
-        "contagens 13/9/32/2/56 e rotas 24",
-        "roadmap 039 VERIFIED e proxima 040 nao iniciada",
-        "CURRENT-STATE 001-039",
-        "CHANGELOG so estado final",
-        "QLT-005 17 ABERTO sem nova divida",
-        "QLT-006/007 VERIFIED",
-        "QLT-011 preservado",
-        "DESIGN-SYSTEM/DECISIONS so se convencao ou decisao nova real",
+        "QUALITY-REVIEW: QLT-005 com contagem real 17 -> 14, continua ABERTO (nunca VERIFIED), os 3 Footers removidos registrados",
+        "QLT-003/006/007 VERIFIED preservados; QLT-011 preservado",
+        "catalogo: as 3 entries existentes atualizadas (data-driven, contratos, consent integration quando aplicavel, Server/Client); contagens permanecem 13/9/32/2/56",
+        "roadmap: 040 VERIFIED, proxima 041 nao iniciada",
+        "CURRENT-STATE: 001-040, QLT-005, 3 Footers data-driven, counts, routes, Playwright, proxima 041",
+        "CHANGELOG: somente estado final (sem retries/reviews/BLOCKED/debugging/correction prompts)",
+        "DEC-012 preservada; DESIGN-SYSTEM/DECISIONS inalterados; zero dependências novas",
         "gates verdes"
       ]
     }

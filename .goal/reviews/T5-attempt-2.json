@@ -1,33 +1,33 @@
 {
   "task_id": "T5",
-  "fingerprint": "ac513903d87e8acc982d6618a416598592a9a49622ce83b8d45a4af42c33166d",
+  "fingerprint": "5ec76f705d8781297b3ec9cfbb557a8797354cd7a216f5b513683909adaae8e2",
   "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
   "verdict": "APPROVED",
-  "summary": "Auditoria independente da T5 (attempt 2 — Documentação da Evolução 039) concluída com veredito PASS com base exclusivamente nas evidências literais incorporadas no pacote. Todos os 10 critérios de aceite foram verificados: (1) docs/COMPONENT-CATALOG.md adiciona DropdownMenu (UI, 7 exports comprovados em dropdown-menu.tsx, dependência @radix-ui/react-dropdown-menu ^2.2.4 comprovada em package.json, consumer imediato HeaderWithDropdown, comportamento mobile delegado) e HeaderWithDropdown (site/headers, contrato local data-driven comprovado em header-with-dropdown.tsx, consumer /library/headers, consumo do primitive sem Radix direto, destinos flattened no MobileNav) e atualiza a linha do MobileNav; (2) contagens 13 UI / 9 site / 32 sections / 2 wrappers = 56 componentes e 24 rotas conferidas contra as listagens literais de diretórios e a tabela completa de rotas do next build; (3) docs/ROADMAP-1000-EVOLUTIONS.md marca 038 e 039 como VERIFIED com paths reais e mantém 040 não iniciada (footers intocados no git status); (4) memory-bank/CURRENT-STATE.md cobre 001–039 com parêntese fechado, inventário 13/9/32/2/56, build 24 rotas e próxima execução 040; (5) memory-bank/CHANGELOG.md registra apenas o estado técnico final da 039 (bullet de processo/orquestrador removido integralmente); (6) QLT-005 preservado em 17 ABERTO (14 sections + 3 footers, 9 migrações acumuladas documentadas) sem nova dívida em QUALITY-REVIEW.md, CURRENT-STATE.md e CHANGELOG.md; (7) QLT-006 e QLT-007 permanecem VERIFIED (MobileNav intocado e aria-label='Navegação principal'); (8) QLT-011 preservado como parcial / NÃO VERIFIED; (9) docs/DESIGN-SYSTEM.md e memory-bank/DECISIONS.md permanecem inalterados; (10) outputs literais dos 5 gates reportados no pacote (lint, tsc --noEmit, build, test:e2e 116 passed + 6 skipped, git diff --check) estão verdes com exit 0. Observações não-bloqueantes para higiene futura: em CURRENT-STATE.md (linha do Playwright), os 3 skips novos da 039 são descritos como '3 testes desktop-only' embora o output literal do Playwright mostre 2 desktop-only (linhas 215 e 280, skipped em mobile) + 1 mobile-only (linha 298, skipped em desktop), mantendo os totais 61/122 e 116 passed + 6 skipped exatos; e o script auxiliar untracked .goal/gen-t5-evidence.py não deve ser incluído em staging de commit do produto.",
+  "summary": "Auditoria independente concluída com veredito PASS para Goal 040 / T5 (attempt 2), baseada na análise do pacote de evidências incorporado. Todos os 8 critérios de aceite foram integralmente satisfeitos e as pendências da tentativa anterior foram corrigidas: (1) QUALITY-REVIEW.md registra a verificação da Evolução 040 reduzindo QLT-005 de 17 para 14 (14 sections + 0 footers, confirmados contra o código real dos 3 Footers e varredura objetiva), mantendo QLT-005 como ISSUE_CONFIRMED / ABERTO e listando FooterColumns, FooterCta e FooterSimple com formatação Markdown limpa; (2) QLT-003, QLT-006 e QLT-007 permanecem VERIFIED e QLT-011 permanece parcialmente resolvido (não-VERIFIED); (3) docs/COMPONENT-CATALOG.md atualiza exclusivamente as 3 entradas existentes de Footers com contratos reais, ownership do consumer sem defaults nem new Date() interno, integração estrutural interna de ConsentPreferencesTrigger apenas no FooterCta (DEC-012) e preservação de Server Components, mantendo as contagens em 13/9/32/2/56; (4) docs/ROADMAP-1000-EVOLUTIONS.md marca 040 como VERIFIED, mantém 041 não iniciada e alinha o resumo do QLT-005 para 14 componentes sem props (14 sections + 0 site) sem contradição interna; (5) memory-bank/CURRENT-STATE.md reflete consistentemente 001–040 VERIFIED, sem resíduos de copy-paste, com contagens 13/9/32/2/56, 24 rotas, suíte Playwright 65 testes / 130 execuções (124 passed + 6 skipped), QLT-005 em 14 abertos (12 migrados em 7 evoluções) e próxima execução 041; (6) memory-bank/CHANGELOG.md documenta apenas o estado técnico e documental final da Evolução 040, sem menções a retries, reviews, BLOCKED ou correction prompts; (7) DEC-012 preservada no código de FooterCta, docs/DESIGN-SYSTEM.md e memory-bank/DECISIONS.md inalterados, e zero dependências novas (package.json/package-lock.json intocados); (8) todos os quality gates reportados no pacote (lint, tsc, build, playwright completo e git diff --check) finalizaram com exit 0 e escopo Git íntegro sem stage indevido.",
   "findings": [],
   "tests": [
     {
-      "evidence": "Output literal na seção 9.1 (exit 0): eslint executado sem erros e sem warnings.",
+      "evidence": "Output literal na seção 9.1 do pacote: eslint concluído com exit 0 (0 errors / 0 warnings).",
       "name": "npm run lint",
       "status": "passed"
     },
     {
-      "evidence": "Output literal na seção 9.2 (exit 0): verificação de tipos concluída sem saída de erro.",
+      "evidence": "Output literal na seção 9.2 do pacote: npx tsc --noEmit concluído sem erros com exit 0.",
       "name": "npx tsc --noEmit",
       "status": "passed"
     },
     {
-      "evidence": "Output literal completo na seção 9.3 (exit 0): Next.js 16.0.3 compilou e gerou 24/24 páginas/rotas (23 page.tsx + /_not-found), confirmando zero rota nova.",
+      "evidence": "Output literal completo na seção 9.3 do pacote: next build (Next.js 16.0.3 Turbopack) compilado e pré-renderizado com sucesso (24/24 rotas, nenhuma rota nova), exit 0.",
       "name": "npm run build",
       "status": "passed"
     },
     {
-      "evidence": "Output literal na seção 9.4 (exit 0): 116 passed + 6 skipped em 41.6s (61 testes dual-project / 122 execuções), incluindo as 4 specs da Evolução 039 em tests/smoke.spec.ts (linhas 164, 215, 280 e 298).",
-      "name": "npm run test:e2e",
+      "evidence": "Output literal na seção 9.4 do pacote: npx playwright test executou 130 testes (65 testes dual-project) com 124 passed e 6 skipped em 1.1m, exit 0.",
+      "name": "npx playwright test",
       "status": "passed"
     },
     {
-      "evidence": "Output literal na seção 9.5 (exit 0): saída vazia, sem problemas de whitespace ou conflito.",
+      "evidence": "Output literal na seção 9.5 do pacote: git diff --check global sem erros de whitespace ou marcadores, exit 0.",
       "name": "git diff --check",
       "status": "passed"
     }

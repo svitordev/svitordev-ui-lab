@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "goal": "Evolucao 039 - Criar DropdownMenu primitive (Radix) + Header data-driven com dropdown como consumer real imediato (regra anti-inflacao: primitive so existe porque o Header o consome nesta evolucao). Zero rota nova, zero segundo Header, nao iniciar 040. Baseline real pos-038: components 54 (UI 12, site 8, sections 32, wrappers 2), rotas 24, Playwright 57 testes (114 execucoes, 111 passed + 3 skipped). QLT-005 = 17 ABERTO e nao deve aumentar; QLT-006/007 VERIFIED preservados; QLT-011 preservado.",
+  "current": 4,
+  "tasks": [
+    {
+      "id": "T1",
+      "description": "Auditoria pura (audit-only): dependencias Radix, primitives atuais, headers pos-038, API minima do DropdownMenu, contrato do novo Header, mobile strategy, consumer Library, contagens previstas",
+      "acceptance": [
+        "dependency audit real em package.json e package-lock",
+        "padroes dos primitives auditados (use client, React.ComponentProps, data-slot, cn, tokens, focus)",
+        "3 headers pos-038 confirmados data-driven e MobileNav intocado",
+        "API minima do DropdownMenu com consumer real imediato e sem exports sem consumer",
+        "contrato do novo Header derivado da realidade sem Record<string,unknown>",
+        "mobile strategy decidida sem inflar MobileNav",
+        "destinos reais sem dead links",
+        "QLT-005 17 sem aumento",
+        "contagens previstas UI 13 site 9 total 56 rotas 24",
+        "arquivos previstos listados"
+      ],
+      "status": "COMPLETED",
+      "attempts": 5,
+      "fingerprint": "ab821b587cb9d0825142a881b8a63cfd0c887ec459d4c389802363e3a19b8286",
+      "review": {
+        "task_id": "T1",
+        "fingerprint": "ab821b587cb9d0825142a881b8a63cfd0c887ec459d4c389802363e3a19b8286",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Auditoria T1 (task_type: audit-only) da Evolução 039 aprovada com todos os 10 acceptance criteria verificados a partir do pacote de evidências incorporado (zero alteração de código de produção, HEAD == origin/main == 45b3151): (1) dependency audit real em package.json e package-lock.json confirmando ausência de @radix-ui/react-dropdown-menu e presença dos pacotes Radix existentes, com instalação justificada para T2 após consulta ao registry; (2) padrões dos primitives auditados em tabs, accordion, alert, button, breadcrumb e globals.css ('use client', React.ComponentProps, data-slot, cn, tokens bg-popover/accent/border/ring, focus-visible + ring-[3px], motion-safe e asChild); (3) 3 headers pós-038 (HeaderBasic, HeaderCentered, HeaderWithTopbar) confirmados data-driven sem defaults e MobileNav intocado; (4) API mínima do DropdownMenu definida com 7 exports (Root, Trigger, Content, Group, Label, Separator, Item), todos com consumer real imediato no HeaderWithDropdown e zero export órfão; (5) contrato local explícito de HeaderWithDropdown derivado da linguagem pós-038, sem defaults e sem Record<string, unknown>; (6) estratégia mobile decidida via flatten [...navItems, ...dropdown.items] sem alterar MobileNav; (7) destinos reais verificados (/, /#services, /#contact, /blog, /#about) sem dead links (href='#'); (8) QLT-005 mantido em 17 (ABERTO, sem aumento) e QLT-006/007/011 preservados; (9) contagens previstas coerentes com o baseline pós-038 (UI 12->13, site 8->9, sections 32, wrappers 2, total 54->56, rotas 24); (10) arquivos previstos mapeados para T2-T5. Observação técnica não-bloqueante para T3: ao compor DropdownMenuTrigger asChild com Button ghost, manter Button renderizando <button> real (sem asChild duplicado no Button).",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "N/A by design para task_type=audit-only: nenhum código de produção ou dependência foi alterado na T1; validação por lint, build e Playwright pertence às tasks T2-T4.",
+            "name": "runtime-tests (audit-only)",
+            "status": "not_run"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "task_type": "audit-only",
+        "evidence_reviewed": [
+          "package.json",
+          "package-lock.json",
+          "components/ui/tabs.tsx",
+          "components/ui/accordion.tsx",
+          "components/ui/alert.tsx",
+          "components/ui/button.tsx",
+          "components/ui/breadcrumb.tsx",
+          "components/site/headers/header-basic.tsx",
+          "components/site/headers/header-centered.tsx",
+          "components/site/headers/header-with-topbar.tsx",
+          "components/site/headers/mobile-nav.tsx",
+          "app/library/headers/page.tsx",
+          "app/globals.css",
+          "QUALITY-REVIEW.md",
+          "docs/COMPONENT-CATALOG.md",
+          "docs/ROADMAP-1000-EVOLUTIONS.md",
+          "tests/smoke.spec.ts"
+        ],
+        "tests_note": "runtime tests N/A por design (task audit-only)",
+        "recorded_at": "2026-12-07T22:25:41.257897+00:00"
+      },
+      "block_reason": "PASS sem evidências de testes aprovados ou com findings",
+      "unblocked_at": "2026-12-07T22:23:57.428457+00:00",
+      "unblock_reason": "Operador autorizou excepcionalmente a quinta e ultima tentativa da T1 do Goal 039. A attempt 4 foi consumida por incompatibilidade de metadata legado: o plan declarava task_type audit-only, mas o state criado antes do suporte global ainda nao carregava esse campo, fazendo o gate normal rejeitar um PASS. A Skill global esta corrigida e testada 109/109; plan e state agora declaram audit-only; Inspector gemini-4-carbon-high esta validado; attempts 1-4 e ledger permanecem preservados. Nao elevar para 6 sob nenhuma circunstancia.",
+      "unblock_authorized_by_operator": true,
+      "task_type": "audit-only",
+      "completed_at": "2026-12-07T22:25:41.427713+00:00"
+    },
+    {
+      "id": "T2",
+      "description": "Implementar components/ui/dropdown-menu.tsx com os exports minimos aprovados na T1 + dependencia Radix se confirmada",
+      "acceptance": [
+        "versao verificada no registry antes de instalar",
+        "exports exatamente os aprovados",
+        "padroes consolidados (use client quando exigido, React.ComponentProps, data-slot, cn, tokens existentes, focus-visible)",
+        "sem tokens globais novos",
+        "gates lint+build+diff-check verdes com outputs reais e exit codes"
+      ],
+      "status": "COMPLETED",
+      "attempts": 3,
+      "fingerprint": "072e7c69be14b93ac32a685fa7d6a510bb87c3913ace8c835f81546d7f182a5c",
+      "review": {
+        "task_id": "T2",
+        "fingerprint": "072e7c69be14b93ac32a685fa7d6a510bb87c3913ace8c835f81546d7f182a5c",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Auditoria independente da Task T2 (Evolução 039) concluída com veredito PASS, realizada exclusivamente sobre o pacote bruto autocontido incorporado (sem execução de comandos ou leitura externa pelo Inspector). Todos os 5 acceptance criteria foram verificados com evidência primária: (1) versão 2.2.4 de @radix-ui/react-dropdown-menu consultada no registry via npm view antes da instalação explícita (@2.2.4), adicionando apenas 1 linha em package.json; (2) components/ui/dropdown-menu.tsx expõe exatamente os 7 exports mínimos aprovados na T1 (DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuItem) e zero exports proibidos/órfãos; (3) padrões consolidados respeitados ('use client', React.ComponentProps<typeof DropdownMenuPrimitive.*> com desestruturação correta de props customizadas inset/variant e className antes do spread, data-slot nos 7 componentes, cn(), transições protegidas por motion-safe:, tokens semânticos existentes bg-popover/text-popover-foreground/border/bg-border/accent/destructive, e foco acessível com outline-hidden + focus:bg-accent focus:text-accent-foreground preservando forced-colors e foco nativo no Trigger); (4) zero tokens globais novos, com app/globals.css comprovadamente intacto; (5) gates de qualidade npm run lint, npx tsc --noEmit, npm run build (24/24 rotas intactas) e git diff --check (incluindo intent-to-add no arquivo novo) todos verdes com exit 0. Invariantes do Goal 039 preservadas (UI 12->13, zero rota nova, zero alteração em components/site/, QLT-005=17 inalterado, QLT-006/007/011 intactos, sem commit/push). Testes E2E Playwright pertencem à T4 conforme o plano aprovado.",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "Output bruto incorporado: eslint executado sem erros e sem warnings (exit code 0).",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output bruto incorporado: checagem estática TypeScript sem saída de erro (exit code 0).",
+            "name": "npx tsc --noEmit",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output bruto incorporado: Next.js 16.0.3 (Turbopack) compilado com sucesso em 1627.6ms, TypeScript validado e 24/24 rotas geradas sem regressão ou rota nova (exit code 0).",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output bruto incorporado: git diff --check limpo nos arquivos rastreados e no arquivo novo components/ui/dropdown-menu.tsx via intent-to-add revertido em seguida (exit code 0).",
+            "name": "git diff --check",
+            "status": "passed"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "recorded_at": "2026-12-07T22:39:25.416192+00:00"
+      },
+      "block_reason": "PASS sem evidências de testes aprovados ou com findings",
+      "unblocked_at": "2026-12-07T22:37:10.972000+00:00",
+      "unblock_reason": "Operador autoriza retomada da T2 do Goal 039 apos BLOCKED procedural: o Inspector retornou PASS real (veredito gravado no stdout do processo), mas o gate do review_gemini.py aplicou a regra de task NORMAL (exige tests passed) porque o state.json da T2 nao carrega task_type. A T2 e task de implementacao com gates de qualidade (lint/tsc/build/diff-check verdes com exit codes no pacote v2); Playwright pertence a T4 por design do plano. O pacote de evidencia v2 (18.5KB, bruto autocontido) permanece valido; nenhum codigo alterado; fingerprint 072e7c69 preservado; attempts 1-2 preservados.",
+      "unblock_authorized_by_operator": true,
+      "completed_at": "2026-12-07T22:39:25.586101+00:00"
+    },
+    {
+      "id": "T3",
+      "description": "Implementar o novo Header data-driven consumindo o primitive + preview na /library/headers",
+      "acceptance": [
+        "exatamente 1 Header novo",
+        "todo conteudo configuravel via props sem hardcode",
+        "consome o primitive e nao o Radix direto",
+        "links reais via next/link",
+        "mobile exatamente conforme T1",
+        "consumer na rota existente sem rota nova",
+        "outros 3 headers e MobileNav intactos",
+        "gates lint+build+diff-check verdes com outputs reais"
+      ],
+      "status": "COMPLETED",
+      "attempts": 2,
+      "fingerprint": "8e24bc0e5f03298e0ea4f9a441bad2776749bf0eb3da89a3f16076c3ddde6471",
+      "review": {
+        "task_id": "T3",
+        "fingerprint": "8e24bc0e5f03298e0ea4f9a441bad2776749bf0eb3da89a3f16076c3ddde6471",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Auditoria independente da Task T3 (Attempt 2) da Evolução 039 concluída com veredito PASS a partir exclusivamente do pacote de evidências literais incorporado (nenhum comando ou ferramenta de leitura/execução foi invocado pelo Inspector). As 4 pendências documentais do bloqueio anterior foram integralmente sanadas e todos os 8 acceptance criteria estão VERIFIED: (1) exatamente 1 Header novo criado (components/site/headers/header-with-dropdown.tsx, elevando site de 8 para 9 componentes, sem segundo header e sem início da 040); (2) todo conteúdo configurável via props explícitas locais (brand, navItems, dropdown, action opcional com renderização condicional), zero defaults, zero Record<string, unknown> e zero copy/links hardcoded, aderente ao contrato pós-038; (3) consumo exclusivo do primitive local @/components/ui/dropdown-menu utilizando todos os 7 exports aprovados na T1/T2 (DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuItem), sem import direto de @radix-ui/* e sem export órfão, atendendo também à recomendação técnica da T1 (DropdownMenuTrigger asChild envolvendo Button ghost real sem asChild duplicado no Button); (4) navegação integral via next/link (marca, navItems desktop, DropdownMenuItem asChild, CTA Button asChild e MobileNav) com destinos reais (/, /#services, /#contact, /blog, /#about) e zero href='#', preservando QLT-005 = 17, keys estáveis por item.href/id (QLT-006/011), aria-label='Navegação principal' (QLT-007), ChevronDown aria-hidden='true' e classes motion-safe; (5) estratégia mobile exatamente conforme aprovada na T1 via flatten <MobileNav links={[...navItems, ...dropdown.items]} />; (6) preview integrado na rota existente app/library/headers/page.tsx (+25/-0 linhas) mantendo exatamente as 24 rotas do baseline; (7) HeaderBasic, HeaderCentered, HeaderWithTopbar e MobileNav confirmados intactos no git status/diff e no código literal; (8) outputs reais e verbatim dos gates registrados no pacote incorporado com exit code 0 para git diff --check, npx tsc --noEmit, npm run lint e npm run build (suíte Playwright E2E pertence à T4 conforme plano da Evolução 039).",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "Output verbatim incorporado na SECAO 4 (executado no workspace pelo Builder, nao pelo Inspector): stdout vazio, exit code: 0.",
+            "name": "git diff --check",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output verbatim incorporado na SECAO 6 (executado no workspace pelo Builder, nao pelo Inspector): stdout vazio, exit code: 0.",
+            "name": "npx tsc --noEmit",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output verbatim incorporado na SECAO 6 (executado no workspace pelo Builder, nao pelo Inspector): eslint concluido sem erros ou warnings, exit code: 0.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output verbatim incorporado na SECAO 6 (executado no workspace pelo Builder, nao pelo Inspector): Next.js 16.0.3 (Turbopack) compilado com sucesso, TypeScript verificado e 24/24 paginas geradas sem rota nova, exit code: 0.",
+            "name": "npm run build",
+            "status": "passed"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "recorded_at": "2026-12-07T22:47:59.336030+00:00"
+      },
+      "block_reason": "BLOCKED por insuficiência e edição manual de evidências essenciais no pacote incorporado (nenhum comando ou ferramenta de leitura/execução foi invocado pelo Inspector, conforme restrição explícita do ",
+      "unblocked_at": "2026-12-07T22:45:12.386975+00:00",
+      "unblock_reason": "Operador autoriza retomada da T3 do Goal 039 apos BLOCKED por insuficiencia de evidencia (nao por defeito de codigo — o Inspector analisou o componente estaticamente e nao apontou defeito funcional/tipagem/a11y). As 4 exigencias sao exclusivamente de EVIDENCIA: git status global verbatim, codigo completo de app/library/headers/page.tsx, arquivos literais de referencia (mobile-nav, dropdown-menu, review T1) e outputs dos gates verbatim sem anotacao. Pacote v2 sera gerado por script com conteudo bruto literal. Nenhum codigo de producao alterado; fingerprint preservado.",
+      "unblock_authorized_by_operator": true,
+      "completed_at": "2026-12-07T22:47:59.497707+00:00"
+    },
+    {
+      "id": "T4",
+      "description": "Regressao integrada + Playwright/a11y do novo Header",
+      "acceptance": [
+        "cobertura nova apenas para lacunas reais (render, brand, nav landmark, trigger, clique abre, links corretos, navegacao, Escape, foco retorna, teclado, mobile com mesmos destinos, zero overflow)",
+        "headers da 038 sem regressao sem duplicar cobertura",
+        "QLT-006/007 VERIFIED",
+        "gates completos lint+build+test:e2e+diff-check com outputs reais e exit codes",
+        "contagens reais registradas"
+      ],
+      "status": "COMPLETED",
+      "attempts": 2,
+      "fingerprint": "fc98d53ecbeb3d8437df8aaf6895d6e8a819fa07998cca9632a3b072e9e72ab8",
+      "review": {
+        "task_id": "T4",
+        "fingerprint": "fc98d53ecbeb3d8437df8aaf6895d6e8a819fa07998cca9632a3b072e9e72ab8",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Auditoria independente concluída com veredito PASS sobre o pacote de evidências literais incorporado para a Evolução 039 · Task T4 (Attempt 2). (1) Cobertura nova focada em lacunas reais (AC-1 VERIFIED): 4 novos testes em tests/smoke.spec.ts cobrem renderização em /library/headers, marca em dois tons a partir dos dados com link para /, landmark nav com aria-label='Navegação principal' e ordem exata dos links diretos, trigger acessível (button 'Recursos' com aria-expanded='false' e aria-haspopup='menu'), abertura por clique em portal (role='menu'), itens como links reais (Blog -> /blog e Sobre -> /#about), navegação real ao clicar em Blog (/blog + h1), fechamento por Escape com retorno de foco ao trigger, navegação por teclado (Enter abre focando o 1º item, ArrowDown move ao 2º, ArrowUp retorna ao 1º, Escape fecha), menu mobile apresentando os mesmos destinos flattened (['/', '/#services', '/#contact', '/blog', '/#about']) via aria-controls, e zero overflow horizontal validado nos 3 estados (fechado em desktop/mobile, dropdown aberto no portal em desktop e painel mobile aberto em mobile). (2) Sem regressão e sem duplicação nos headers da 038 (AC-2 VERIFIED): diff de tests/smoke.spec.ts apenas adiciona os 4 testes do HeaderWithDropdown sem alterar testes existentes, e todos os smokes anteriores de headers passaram na suíte integrada. (3) QLT-006/007 e invariantes preservados (AC-3 VERIFIED): MobileNav intacto e validado; todos os 7 elementos <nav> do repositório possuem aria-label; QLT-005 permanece em 17 (14 sections + 3 footers) sem aumento; regra anti-inflação respeitada (todos os 7 exports de dropdown-menu.tsx são consumidos por HeaderWithDropdown); zero rota nova e zero segundo Header. (4) Gates completos (AC-4 VERIFIED): outputs literais incorporados com exit code 0 para lint, tsc --noEmit, build (24/24 páginas), test:e2e e git diff --check. (5) Contagens reais registradas (AC-5 VERIFIED): 56 componentes no critério oficial do catálogo (UI 13, site 9, sections 32, wrappers 2), 24 rotas no build e 61 testes / 122 execuções dual-project (116 passed + 6 skipped; nota para a documentação na T5: o delta exato das 8 novas execuções em relação ao baseline 111 passed + 3 skipped é +5 passed e +3 skipped).",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "Output literal incorporado na SECAO 3: Running 122 tests using 2 workers -> 116 passed, 6 skipped (41.8s), exit code 0. Inclui os 4 novos testes de HeaderWithDropdown (#22, #24, #25, #28, #29 passed; #26, #27, #31 skipped por breakpoint desktop/mobile).",
+            "name": "npm run test:e2e",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output literal incorporado na SECAO 4: eslint executado sem erros ou warnings de código, exit code 0.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output literal incorporado na SECAO 4: npx tsc --noEmit sem erros de tipagem, exit code 0.",
+            "name": "npx tsc --noEmit",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output literal incorporado na SECAO 4: next build (Next.js 16.0.3 Turbopack) compilou com sucesso e gerou 24/24 rotas estáticas/dinâmicas (zero rota nova), exit code 0.",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output literal incorporado na SECAO 4: saída vazia, zero erros de whitespace ou marcadores de conflito, exit code 0.",
+            "name": "git diff --check",
+            "status": "passed"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "recorded_at": "2026-12-07T23:08:47.513869+00:00"
+      },
+      "completed_at": "2026-12-07T23:08:47.675035+00:00"
+    },
+    {
+      "id": "T5",
+      "description": "Documentacao: catalogo, roadmap, current-state, changelog e preservacao de findings",
+      "acceptance": [
+        "catalogo com +2 entradas (DropdownMenu na UI, novo Header no site) com paths/API/status/consumer/dependencia/mobile behavior",
+        "contagens 13/9/32/2/56 e rotas 24",
+        "roadmap 039 VERIFIED e proxima 040 nao iniciada",
+        "CURRENT-STATE 001-039",
+        "CHANGELOG so estado final",
+        "QLT-005 17 ABERTO sem nova divida",
+        "QLT-006/007 VERIFIED",
+        "QLT-011 preservado",
+        "DESIGN-SYSTEM/DECISIONS so se convencao ou decisao nova real",
+        "gates verdes"
+      ],
+      "status": "COMPLETED",
+      "attempts": 2,
+      "fingerprint": "ac513903d87e8acc982d6618a416598592a9a49622ce83b8d45a4af42c33166d",
+      "review": {
+        "task_id": "T5",
+        "fingerprint": "ac513903d87e8acc982d6618a416598592a9a49622ce83b8d45a4af42c33166d",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Auditoria independente da T5 (attempt 2 — Documentação da Evolução 039) concluída com veredito PASS com base exclusivamente nas evidências literais incorporadas no pacote. Todos os 10 critérios de aceite foram verificados: (1) docs/COMPONENT-CATALOG.md adiciona DropdownMenu (UI, 7 exports comprovados em dropdown-menu.tsx, dependência @radix-ui/react-dropdown-menu ^2.2.4 comprovada em package.json, consumer imediato HeaderWithDropdown, comportamento mobile delegado) e HeaderWithDropdown (site/headers, contrato local data-driven comprovado em header-with-dropdown.tsx, consumer /library/headers, consumo do primitive sem Radix direto, destinos flattened no MobileNav) e atualiza a linha do MobileNav; (2) contagens 13 UI / 9 site / 32 sections / 2 wrappers = 56 componentes e 24 rotas conferidas contra as listagens literais de diretórios e a tabela completa de rotas do next build; (3) docs/ROADMAP-1000-EVOLUTIONS.md marca 038 e 039 como VERIFIED com paths reais e mantém 040 não iniciada (footers intocados no git status); (4) memory-bank/CURRENT-STATE.md cobre 001–039 com parêntese fechado, inventário 13/9/32/2/56, build 24 rotas e próxima execução 040; (5) memory-bank/CHANGELOG.md registra apenas o estado técnico final da 039 (bullet de processo/orquestrador removido integralmente); (6) QLT-005 preservado em 17 ABERTO (14 sections + 3 footers, 9 migrações acumuladas documentadas) sem nova dívida em QUALITY-REVIEW.md, CURRENT-STATE.md e CHANGELOG.md; (7) QLT-006 e QLT-007 permanecem VERIFIED (MobileNav intocado e aria-label='Navegação principal'); (8) QLT-011 preservado como parcial / NÃO VERIFIED; (9) docs/DESIGN-SYSTEM.md e memory-bank/DECISIONS.md permanecem inalterados; (10) outputs literais dos 5 gates reportados no pacote (lint, tsc --noEmit, build, test:e2e 116 passed + 6 skipped, git diff --check) estão verdes com exit 0. Observações não-bloqueantes para higiene futura: em CURRENT-STATE.md (linha do Playwright), os 3 skips novos da 039 são descritos como '3 testes desktop-only' embora o output literal do Playwright mostre 2 desktop-only (linhas 215 e 280, skipped em mobile) + 1 mobile-only (linha 298, skipped em desktop), mantendo os totais 61/122 e 116 passed + 6 skipped exatos; e o script auxiliar untracked .goal/gen-t5-evidence.py não deve ser incluído em staging de commit do produto.",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "Output literal na seção 9.1 (exit 0): eslint executado sem erros e sem warnings.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output literal na seção 9.2 (exit 0): verificação de tipos concluída sem saída de erro.",
+            "name": "npx tsc --noEmit",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output literal completo na seção 9.3 (exit 0): Next.js 16.0.3 compilou e gerou 24/24 páginas/rotas (23 page.tsx + /_not-found), confirmando zero rota nova.",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output literal na seção 9.4 (exit 0): 116 passed + 6 skipped em 41.6s (61 testes dual-project / 122 execuções), incluindo as 4 specs da Evolução 039 em tests/smoke.spec.ts (linhas 164, 215, 280 e 298).",
+            "name": "npm run test:e2e",
+            "status": "passed"
+          },
+          {
+            "evidence": "Output literal na seção 9.5 (exit 0): saída vazia, sem problemas de whitespace ou conflito.",
+            "name": "git diff --check",
+            "status": "passed"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "recorded_at": "2026-12-07T23:21:16.174393+00:00"
+      },
+      "completed_at": "2026-12-07T23:21:16.337461+00:00"
+    }
+  ],
+  "created_at": "2026-11-19T19:09:58.566537+00:00",
+  "finished_at": "2026-12-07T23:21:16.337473+00:00"
+}

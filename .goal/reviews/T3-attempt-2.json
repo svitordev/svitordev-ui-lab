@@ -1,29 +1,34 @@
 {
   "task_id": "T3",
-  "fingerprint": "8e24bc0e5f03298e0ea4f9a441bad2776749bf0eb3da89a3f16076c3ddde6471",
+  "fingerprint": "c4a6adc09db2f73516180567e421b0414210b8348fef165e8c9b9ab048a3f7eb",
   "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
   "verdict": "APPROVED",
-  "summary": "Auditoria independente da Task T3 (Attempt 2) da Evolução 039 concluída com veredito PASS a partir exclusivamente do pacote de evidências literais incorporado (nenhum comando ou ferramenta de leitura/execução foi invocado pelo Inspector). As 4 pendências documentais do bloqueio anterior foram integralmente sanadas e todos os 8 acceptance criteria estão VERIFIED: (1) exatamente 1 Header novo criado (components/site/headers/header-with-dropdown.tsx, elevando site de 8 para 9 componentes, sem segundo header e sem início da 040); (2) todo conteúdo configurável via props explícitas locais (brand, navItems, dropdown, action opcional com renderização condicional), zero defaults, zero Record<string, unknown> e zero copy/links hardcoded, aderente ao contrato pós-038; (3) consumo exclusivo do primitive local @/components/ui/dropdown-menu utilizando todos os 7 exports aprovados na T1/T2 (DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuItem), sem import direto de @radix-ui/* e sem export órfão, atendendo também à recomendação técnica da T1 (DropdownMenuTrigger asChild envolvendo Button ghost real sem asChild duplicado no Button); (4) navegação integral via next/link (marca, navItems desktop, DropdownMenuItem asChild, CTA Button asChild e MobileNav) com destinos reais (/, /#services, /#contact, /blog, /#about) e zero href='#', preservando QLT-005 = 17, keys estáveis por item.href/id (QLT-006/011), aria-label='Navegação principal' (QLT-007), ChevronDown aria-hidden='true' e classes motion-safe; (5) estratégia mobile exatamente conforme aprovada na T1 via flatten <MobileNav links={[...navItems, ...dropdown.items]} />; (6) preview integrado na rota existente app/library/headers/page.tsx (+25/-0 linhas) mantendo exatamente as 24 rotas do baseline; (7) HeaderBasic, HeaderCentered, HeaderWithTopbar e MobileNav confirmados intactos no git status/diff e no código literal; (8) outputs reais e verbatim dos gates registrados no pacote incorporado com exit code 0 para git diff --check, npx tsc --noEmit, npm run lint e npm run build (suíte Playwright E2E pertence à T4 conforme plano da Evolução 039).",
+  "summary": "Auditoria independente da T3 (attempt 2) da Evolução 040 concluída com veredito PASS com base exclusivamente no pacote de evidências incorporado (sem execução direta de comandos pelo Inspector). Todos os 6 critérios de aceite foram verificados: (1) Escopo isolado no Footer B (FooterCta) — FooterColumns permanece byte a byte idêntico ao estado aprovado na T2 (mesmo blob Git 7402648..9de97c1) e FooterSimple permanece intocado para a T4; zero componente novo, zero rota nova, zero dependência nova. (2) Contrato FooterCtaProps aprovado na T1 aplicado integralmente (cta.{eyebrow,title,description,action:{label,href}}, copyright, note), sem props opcionais ou defaults internos, copy 1:1 transferida aos consumers, link real '/#contact' via Button asChild + next/link preservado e estrutura/classes visuais intactas. (3) DEC-012 preservado: FooterCta permanece Server Component (sem 'use client'), renderizando ConsentPreferencesTrigger como client leaf isolado estrutural (não exposto como prop), com regressão E2E de consentimento reportada com 12/12 testes aprovados (desktop e mobile, incluindo reabertura via teclado no botão 'Preferências de privacidade' do footer). (4) Todos os consumers reais de FooterCta (app/(site)/layout.tsx e app/library/footers/page.tsx) foram atualizados, confirmado pela busca literal em app/ e components/ e pela checagem estática. (5 e 6) Evidências auditáveis completas presentes, incluindo correções da attempt 1 (git diff --check global com exit 0 sem trailing whitespace, stdout completo do npm run build com todas as 24 rotas, npm run lint exit 0 e tsc --noEmit exit 0).",
   "findings": [],
   "tests": [
     {
-      "evidence": "Output verbatim incorporado na SECAO 4 (executado no workspace pelo Builder, nao pelo Inspector): stdout vazio, exit code: 0.",
-      "name": "git diff --check",
-      "status": "passed"
-    },
-    {
-      "evidence": "Output verbatim incorporado na SECAO 6 (executado no workspace pelo Builder, nao pelo Inspector): stdout vazio, exit code: 0.",
-      "name": "npx tsc --noEmit",
-      "status": "passed"
-    },
-    {
-      "evidence": "Output verbatim incorporado na SECAO 6 (executado no workspace pelo Builder, nao pelo Inspector): eslint concluido sem erros ou warnings, exit code: 0.",
+      "evidence": "Output literal na seção 8.1 do pacote incorporado: eslint executado sem erros ou warnings de código (exit 0).",
       "name": "npm run lint",
       "status": "passed"
     },
     {
-      "evidence": "Output verbatim incorporado na SECAO 6 (executado no workspace pelo Builder, nao pelo Inspector): Next.js 16.0.3 (Turbopack) compilado com sucesso, TypeScript verificado e 24/24 paginas geradas sem rota nova, exit code: 0.",
+      "evidence": "Output literal na seção 8.2 do pacote incorporado: checagem estática TypeScript concluída com stdout limpo (exit 0).",
+      "name": "npx tsc --noEmit",
+      "status": "passed"
+    },
+    {
+      "evidence": "Stdout completo na seção 8.3 do pacote incorporado: Next.js 16.0.3 (Turbopack) compilou com sucesso, validou TypeScript e gerou 24/24 páginas estáticas/dinâmicas sem novas rotas (exit 0).",
       "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Output literal na seção 8.4 do pacote incorporado: git diff --check global (sem exclusão de paths) retornou vazio após higienização de trailing whitespaces nos artefatos .goal/evidence (exit 0).",
+      "name": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "evidence": "Output literal na seção 8.5 do pacote incorporado: 12 passed (9.9s) em desktop e mobile, incluindo 'consent: reabertura pelo footer carrega estado anterior e nova decisao sobrescreve' em tests/smoke.spec.ts:1765 (exit 0).",
+      "name": "npx playwright test --grep 'consent'",
       "status": "passed"
     }
   ],
