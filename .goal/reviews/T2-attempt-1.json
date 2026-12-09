@@ -1,37 +1,73 @@
 {
   "task_id": "T2",
-  "fingerprint": "6488a46cea8a152b9f6071582275118a80801c2e143ae7f64490e2a891a87ade",
+  "fingerprint": "dfbcb73bb017e0bb249bac7582b8493cfcbfcdf0b415c93d6963d2f600323044",
   "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
-  "verdict": "APPROVED",
-  "summary": "Auditoria independente concluída com veredito PASS sobre o pacote de evidências incorporado para Goal 040 / T2 (migração do FooterColumns para contrato data-driven). Todos os 5 critérios de aceite foram verificados: (1) apenas FooterColumns foi migrado, expondo contrato tipado obrigatório (about, navGroups, contact, copyright, note) sem defaults internos mascarando hardcode, enquanto FooterSimple e FooterCta permanecem intocados para T4/T3; (2) markup estrutural, hierarquia semântica, classes responsivas (md:grid-cols-[2fr_1fr_1fr] e barra inferior flex), tokens do design system, destinos de links (/, /#services, /blog, /#contact), ordem, copy 1:1 e fronteira Server Component (sem 'use client') foram integralmente preservados; (3) todos os consumers reais (app/library/footers/page.tsx via preview React.ReactNode + footerColumnsDemo e app/library/landing/page.tsx via footerColumnsLanding) assumiram a posse dos dados com copy 1:1, sem chamadas residuais na API antiga; (4) e (5) evidências completas com diff, arquivos finais, git status e gates reportados no pacote (lint, tsc --noEmit, build, Playwright focado em mobile/desktop e git diff --check) todos com exit 0.",
-  "findings": [],
-  "tests": [
+  "verdict": "PENDING_GATE",
+  "inspector_verdict": "BLOCKED",
+  "summary": "BLOCKED por insuficiência de evidência verificável no material incorporado (revisão restrita exclusivamente às evidências fornecidas, sem solicitação de ferramentas de leitura/execução e sem assumir execução própria de comandos relatados pelo Builder). Embora o resumo narrativo do Builder indique criação apenas de app/library/pricing-page/page.tsx com 7 componentes existentes, faltam evidências essenciais exigidas pelos critérios AC-1 a AC-7 e pelo Master Review Protocol: (1) código-fonte integral/diff real das 218 linhas de app/library/pricing-page/page.tsx (apenas 11 linhas parciais foram incluídas) e do precedente /library/landing; (2) artefato aprovado da T1 e contratos reais de props dos 7 componentes + alvos externos; (3) preflight Git sem filtro de diretórios; (4) verificação efetiva de whitespace no arquivo novo untracked (pois git diff --check padrão ignora arquivos '??'); e (5) outputs brutos literais de npm run lint e npm run build com a tabela completa das 25 rotas.",
+  "findings": [
     {
-      "evidence": "Evidência incorporada (seção 6.1): eslint reportado com exit 0, sem erros ou warnings de lint.",
-      "name": "npm run lint",
-      "status": "passed"
+      "evidence": "Na seção 'Arquivos alterados (diff real)', consta apenas '?? app/library/pricing-page/page.tsx (novo, 218 linhas)', seguido por 7 linhas de import (sem sequer o import de Metadata) e 4 linhas de export const metadata; cerca de 207 linhas de dados tipados, JSX, wrappers id='...' e hrefs não foram incluídas.",
+      "file": "app/library/pricing-page/page.tsx",
+      "id": "EVD-001",
+      "location": "linhas 1-218",
+      "problem": "Ausência do código-fonte integral / diff real do arquivo criado nas evidências incorporadas. Com apenas 11 de 218 linhas exibidas, é impossível verificar por evidência direta: implementação como page direta sem abstração/wrapper fora do precedente (AC-1), ausência de markup copiado ou fork local (AC-2), tipagem real dos dados locais (AC-3), ordem real de renderização no JSX sem section extra (AC-4) e ausência literal de href='#' com consumidores/âncoras reais (AC-5).",
+      "required_fix": "Incorporar o conteúdo completo das 218 linhas de app/library/pricing-page/page.tsx (ou diff --no-index completo) e o código do precedente app/library/landing/page.tsx.",
+      "severity": "HIGH"
     },
     {
-      "evidence": "Evidência incorporada (seção 6.2): checagem de tipos TypeScript reportada com saída limpa e exit 0, comprovando compatibilidade total do contrato obrigatório FooterColumnsProps em todos os consumers.",
-      "name": "npx tsc --noEmit",
-      "status": "passed"
+      "evidence": "O relato referencia '.goal/reviews/T1-attempt-3.json', 'Seção 5 do pacote T1', 'Seção 9', 'AUD-003 opção A' e resume tipos em prosa (HeaderBasicProps, HeroPrimaryProps, FaqItem[], FooterColumnsProps), sem transcrever a especificação aprovada da T1, as interfaces reais dos componentes nem os alvos em app/page.tsx e app/blog/page.tsx.",
+      "file": ".goal/reviews/T1-attempt-3.json",
+      "id": "EVD-002",
+      "location": "Especificação T1 (Seções 5, 9, 14) e contratos dos 7 componentes reutilizados",
+      "problem": "Falta nas evidências incorporadas a especificação arquitetural aprovada na T1, as interfaces exportadas pelos 7 componentes reutilizados e a comprovação de existência das rotas/âncoras externas (/blog, /#services, /#contact), impedindo auditoria independente de conformidade com a T1 (AC-1, AC-4), contratos de props (AC-3) e integridade de destinos (AC-5).",
+      "required_fix": "Incorporar os trechos aprovados da T1 (rota, ordem de seções e mapa de âncoras), as definições TypeScript das props dos 7 componentes utilizados e evidência de existência de app/blog/page.tsx e dos ids 'services' e 'contact' em app/page.tsx.",
+      "severity": "HIGH"
     },
     {
-      "evidence": "Evidência incorporada (seção 6.3): build de produção reportado com exit 0.",
-      "name": "npm run build",
-      "status": "passed"
+      "evidence": "O relato informa 'git status --short -- app components lib tests -> somente ?? app/library/pricing-page/' e reporta 'git diff --check | sem whitespace errors | 0' enquanto o único arquivo novo permanece untracked ('??').",
+      "file": "app/library/pricing-page/page.tsx",
+      "id": "GIT-001",
+      "location": "Preflight Git e gate git diff --check",
+      "problem": "(1) O comando git status foi restrito aos diretórios 'app components lib tests', não comprovando integridade do working tree/stage em package.json, package-lock.json (zero novas dependências), docs/, memory-bank/ e arquivos raiz. (2) O comando 'git diff --check' padrão não avalia arquivos untracked ('??'), tornando o exit code 0 ineficaz para validar whitespace em app/library/pricing-page/page.tsx (AC-6).",
+      "required_fix": "Incorporar outputs literais sem filtro de caminho de 'git status --short --untracked-files=all', 'git diff --cached --name-status', 'git diff --name-only' e 'git log -5 --oneline', além de checagem efetiva de whitespace sobre o arquivo novo (ex.: 'git diff --no-index --check -- NUL app/library/pricing-page/page.tsx').",
+      "severity": "HIGH"
     },
     {
-      "evidence": "Evidência incorporada (seção 6.4): 2 passed (4.9s) nos projetos [mobile] e [desktop] para tests/smoke.spec.ts:53:5 ('library footers exibe a categoria com previews'), exit 0.",
-      "name": "npx playwright test --grep 'library footers'",
-      "status": "passed"
-    },
-    {
-      "evidence": "Evidência incorporada (seção 6.5): saída vazia com exit 0, sem problemas de whitespace ou conflitos.",
-      "name": "git diff --check",
-      "status": "passed"
+      "evidence": "A seção 'Gates (outputs reais, exit codes)' traz apenas células resumidas ('sem erros/warnings' para lint e 3 frases resumidas para build), e a seção 'Route count' apenas descreve em prosa que '/library/pricing-page' aparece entre '/library/pricing' e '/library/services'.",
+      "file": "app/library/pricing-page/page.tsx",
+      "id": "EVD-003",
+      "location": "Outputs de npm run lint e npm run build",
+      "problem": "AC-6 e AC-7 exigem evidência verificável contendo output literal, exit codes e route count. O resumo narrativo omite o stdout real de 'npm run lint' e a tabela real de rotas gerada pelo 'next build' comprovando 24 -> 25 rotas e preservação de '/library/pricing'.",
+      "required_fix": "Incorporar o stdout/stderr literal completo e exit codes reais de 'npm run lint' e 'npm run build', incluindo a tabela completa das 25 rotas emitida pelo Next.js.",
+      "severity": "MEDIUM"
     }
   ],
-  "correction_prompt": "",
-  "source": "independent-antigravity-cli"
+  "tests": [
+    {
+      "evidence": "Não executado pelo Inspector (restrição de não executar comandos). O Builder reportou exit code 0 em tabela resumida ('sem erros/warnings'), mas não incorporou o stdout literal do comando.",
+      "name": "npm run lint",
+      "status": "not_run"
+    },
+    {
+      "evidence": "Não executado pelo Inspector (restrição de não executar comandos). O Builder reportou exit code 0 e trechos resumidos ('Generating static pages (25/25)'), mas omitiu o stdout integral contendo a tabela completa das 25 rotas do Next.js.",
+      "name": "npm run build",
+      "status": "not_run"
+    },
+    {
+      "evidence": "Não executado pelo Inspector (restrição de não executar comandos). O Builder reportou exit code 0, porém app/library/pricing-page/page.tsx está untracked ('??') e 'git diff --check' padrão não inspeciona arquivos untracked.",
+      "name": "git diff --check",
+      "status": "not_run"
+    }
+  ],
+  "correction_prompt": "Para desbloquear e permitir a auditoria independente completa da T2 (Goal 041) sem violar o escopo (sem alterar componentes existentes, sem novas dependências e sem commit/push), forneça nas evidências incorporadas os seguintes artefatos literais e verificáveis:\n\n1. Código-fonte integral / diff real de `app/library/pricing-page/page.tsx` (todas as 218 linhas, ou saída literal de `git diff --no-index -- /dev/null app/library/pricing-page/page.tsx`), além do código de `app/library/landing/page.tsx` para comprovar aderência ao precedente estrutural (page direta, landmarks `<main>`, wrappers de âncora, ausência de fork de markup e ausência literal de `href=\"#\"`).\n2. Evidência da arquitetura aprovada na T1 (trechos normativos de `.goal/reviews/T1-attempt-3.json` / pacote T1: rota aprovada, Seção 5 de ordem das seções, Seção 9 de mapa de âncoras/consumers e decisão AUD-003), assinaturas/tipos reais de props exportados pelos 7 componentes reutilizados (`HeaderBasic`, `FooterColumns`, `HeroPrimary`, `PricingThreeTiers`, `FeatureComparison`, `FaqAccordion`, `CtaSplitActions`) e comprovação de que os destinos externos `/blog` (`app/blog/page.tsx`) e `/#services`, `/#contact` (`app/page.tsx`) existem no código real.\n3. Preflight Git completo e SEM filtro de diretório: outputs literais de `git status --short --untracked-files=all`, `git diff --cached --name-status`, `git diff --name-only`, `git branch --show-current` e `git log -5 --oneline` (comprovando que `package.json`, `package-lock.json`, `docs/`, `memory-bank/` e componentes existentes permanecem intactos).\n4. Validação efetiva de whitespace sobre o arquivo novo: como `git diff --check` padrão ignora arquivos untracked (`??`), execute e incorpore a saída e o exit code de `git diff --no-index --check -- NUL app/library/pricing-page/page.tsx` (ou equivalente compatível com o ambiente sem realizar commit).\n5. Outputs literais completos (stdout/stderr) e exit codes reais de `npm run lint` e `npm run build`, incluindo obrigatoriamente a tabela completa de rotas do Next.js comprovando a evolução 24 -> 25 rotas e a coexistência de `/library/pricing` e `/library/pricing-page`.",
+  "source": "independent-antigravity-cli",
+  "task_type": null,
+  "evidence_reviewed": [
+    "Relatório incorporado do Builder para a tarefa T2 (Goal 041 — Pricing composition)",
+    "Trechos parciais de app/library/pricing-page/page.tsx presentes nas evidências (7 linhas de import e 4 linhas de metadata, totalizando 11 de 218 linhas)",
+    "Resumo declarativo do Builder sobre git status filtrado (-- app components lib tests), ordem de seções, âncoras, destinos e tabela resumida de gates (lint, build, git diff --check)",
+    "Critérios de aceite da TASK ATUAL (T2), regras de AGENTS.md e MASTER REVIEW PROTOCOL fornecidos no prompt"
+  ],
+  "persisted_by": "gate-blocked-payload-preservation"
 }

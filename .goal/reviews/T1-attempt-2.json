@@ -1,0 +1,49 @@
+{
+  "task_id": "T1",
+  "fingerprint": "9f9341f183fb831bbc222cb6541fe452e8803b48b7cf34261724e9fae9829d0d",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "PENDING_GATE",
+  "inspector_verdict": "FAIL",
+  "summary": "Auditoria T1 (audit-only, sem alteracao de codigo de producao) reprovada (FAIL) por 3 findings corrigiveis no pacote de auditoria/arquitetura: (1) AUD-001 (HIGH): os componentes de Header em components/site/** nao foram auditados e o Header foi omitido com base em comentario da Evolucao 022 (anterior a Evolucao 038), violando diretamente o Goal ('Header/Footer data-driven pos-038/040 reutilizados sem modificar contratos') e os criterios AC-03, AC-10 e AC-14; (2) AUD-002 (MEDIUM): a auditoria de precedentes de rotas com multiplas sections (AC-01) afirmou existir apenas /library/landing, omitindo app/page.tsx (home), que o proprio pacote cita nas Secoes 2 e 8 como consumidora de sections e anchors; (3) AUD-003 (MEDIUM): a arquitetura proposta na Secao 5 inclui id=\"faq\" sem nenhum consumer listado na Secao 8, postergando a decisao na Secao 9 em desacordo com AC-08/AC-09. Os demais pontos (mapeamento das 3 variants de pricing com escolha de PricingThreeTiers, sections complementares data-driven sem migracao QLT-005 14->14, contagem de componentes inalterada em 56, estrategia de rota /library/pricing-page sem colisao com /library/pricing, responsividade 375x667 e 1280x720, motion existente e production_code_changed: false) estao bem fundamentados.",
+  "findings": [
+    {
+      "evidence": "Na Secao 3, a linha de Header registra apenas: 'Header | Omitido (precedente da landing) | — | Headers existentes têm links root+fragment (/#...) que navegam para a home — enganosos em rota de composition', repetindo o comentario da Evolucao 022 de app/library/landing/page.tsx (Secao 1) sem listar ou inspecionar nenhum componente de Header em components/site/** pos-038. Nas Secoes 5, 7, 8, 10 e 16, o Header e omitido da arquitetura da composition e do plano de testes (que verifica apenas Footer).",
+      "file": "components/site/** (ausente no pacote T1)",
+      "id": "AUD-001",
+      "location": "Secoes 1, 3, 5, 7, 8, 10, 16 e 17 do pacote de evidencias T1",
+      "problem": "Os componentes de Header em components/site/** nao foram auditados quanto ao estado data-driven pos-038 e divida QLT-005, e o Header foi omitido da composition com base em comentario pre-038 (Evolucao 022), contrariando o Goal ('Header/Footer data-driven pos-038/040 reutilizados sem modificar contratos'), AC-03 (auditar Header), AC-10 (preferir Header/Footer data-driven pos-038/040) e AC-14 (plano de teste cobrindo header/footer).",
+      "required_fix": "Mapear todos os Headers (e Footers) de components/site/** com path, contrato de props, status data-driven pos-038/040 e status QLT-005; selecionar um Header data-driven pos-038 sem alterar seu contrato e integra-lo nas Secoes 5, 7, 8, 9, 10 e 16 (ou, se nenhum header pos-038 permitir links do consumer sem mudanca de contrato, comprovar com os contratos literais de todos os headers e registrar bloqueio real conforme AC-04).",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "A Secao 1 afirma: 'Único precedente concreto: /library/landing (app/library/landing/page.tsx, Evolução 022). Nenhuma outra rota compõe múltiplas sections em página completa (grep por rotas com múltiplos imports de components/sections/**: apenas landing)'. Porem, a propria Secao 2 lista 'home' como consumer atual de PricingThreeTiers ('/library/pricing (Variação 01) + home + /library/landing') e a Secao 8 cita anchors de sections na home ('/#services', '/#contact').",
+      "file": "app/page.tsx (omitido na auditoria de precedentes)",
+      "id": "AUD-002",
+      "location": "Secoes 1, 2 e 8 do pacote de evidencias T1",
+      "problem": "A auditoria de precedentes (AC-01: '/library/landing e qualquer rota que componha multiplas sections') omitiu a rota home (app/page.tsx), contradizendo as Secoes 2 e 8 do proprio pacote e deixando de auditar como a home compoe multiplas sections, anchors e Header/Footer data-driven pos-038/040.",
+      "required_fix": "Incluir app/page.tsx (e confirmar varredura em todo app/**/page.tsx, nao apenas app/library/**) na tabela comparativa da Secao 1 com todos os aspectos exigidos no AC-01, distinguindo a convencao de rota da Library (/library/landing -> /library/pricing-page) do uso de Header/Footer data-driven pos-038/040.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "A Secao 5 declara explicitamente 'FaqAccordion (dúvidas de contratação — id=\"faq\")' na estrutura proposta, mas a Secao 8 lista todos os destinos de Hero, Pricing, CTA e Footer sem nenhum link apontando para '#faq', e a Secao 9 deixa o consumer em aberto ('id=\"faq\" — consumer: action da HeroPrimary ou CTA (a definir na implementação; se nenhum consumer real, o anchor NÃO é criado)').",
+      "file": "Pacote de auditoria T1 (arquitetura de anchors e destinos)",
+      "id": "AUD-003",
+      "location": "Secoes 5, 8 e 9 do pacote de evidencias T1",
+      "problem": "Inconsistencia arquitetural entre Secao 5 (que declara id=\"faq\") e Secoes 8/9 (sem consumer definido para #faq, postergando a decisao para a implementacao), violando a determinacao de destinos e anchors sem IDs mortos na arquitetura (AC-08 e AC-09).",
+      "required_fix": "Definir de forma deterministica na T1 todos os anchors da pagina e seus respectivos consumers entre as Secoes 5, 8 e 9 (por exemplo, consumindo #pricing, #faq e #contact nos links do Header data-driven pos-038, ou removendo id=\"faq\" da Secao 5 caso nao haja link apontando para ele), garantindo zero IDs mortos na arquitetura aprovada.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "tests": [],
+  "correction_prompt": "Corrija o pacote de auditoria da T1 (mantendo estritamente task_type: audit-only e production_code_changed: false — NAO altere arquivos de producao ou testes):\n\n1. [AUD-001 — HIGH] Audite de fato todos os componentes de Header (e Footer) existentes em components/site/** (nome do componente, path real, status data-driven pos-038/040, status QLT-005 e resumo literal do contrato de props). Nao descarte o Header com base no comentario obsoleto da Evolucao 022 em app/library/landing/page.tsx (anterior a Evolucao 038). Selecione um Header data-driven maduro pos-038 sem modificar seu contrato (atendendo ao Goal, AC-03 e AC-10) e inclua-o de forma coerente na arquitetura da pagina (Secao 5), nas constantes locais tipadas do consumer (Secao 7), nos destinos reais sem href=\"#\" (Secao 8), no mapeamento de anchors (Secao 9), na estrategia de Header/Footer (Secao 10) e no plano de testes da T4 cobrindo header/footer sem duplicar testes unitarios internos (Secao 16, atendendo ao AC-14). Somente caso a inspecao literal de todos os headers em components/site/** comprove que nenhum header pos-038 aceita links definidos pelo consumer sem alterar contrato, demonstre isso com os contratos literais de cada arquivo e trate como bloqueio real conforme AC-04.\n\n2. [AUD-002 — MEDIUM] Complete a auditoria de precedentes de composition na Secao 1 (AC-01) incluindo app/page.tsx (home — ja citada na Secao 2 como consumer de PricingThreeTiers e na Secao 8 com anchors /#services e /#contact) e confirmando se existe qualquer outra rota em app/**/page.tsx fora de app/library/ que componha multiplas sections. Registre para app/page.tsx os mesmos criterios (naming, path, metadata, wrappers, spacing, anchors, Header/Footer pos-038/040, dados no consumer, page direta vs component separado), explicitando o que a nova rota /library/pricing-page herda de /library/landing (convencao da Library) e de app/page.tsx (uso de Header/Footer data-driven).\n\n3. [AUD-003 — MEDIUM] Elimine a ambiguidade/ID morto de id=\"faq\" entre as Secoes 5, 8 e 9 (AC-08 e AC-09): nao deixe anchors \"a definir na implementacao\" enquanto declarados no diagrama da Secao 5 sem link correspondente na Secao 8. Com a inclusao do Header data-driven pos-038 (e/ou links locais coerentes), defina deterministicamente na T1 quais anchors existirao na pagina (ex.: #pricing, #faq, #contact) garantindo que cada id listado na Secao 5 possua ao menos um consumer explicito na Secao 8 e na Secao 9, com zero IDs mortos e zero href=\"#\".",
+  "source": "independent-antigravity-cli",
+  "task_type": "audit-only",
+  "evidence_reviewed": [
+    "Pacote de evidencias T1 fornecido pelo Builder (Secoes 1 a 18 e checklist evidence_reviewed)",
+    "app/library/landing/page.tsx (conforme reportado no pacote de evidencias — Secao 1)",
+    "components/sections/pricing/** — PricingThreeTiers, PricingHighlight, PricingSimpleCards (conforme reportado no pacote de evidencias — Secao 2)",
+    "components/sections/hero/hero-primary.tsx, components/sections/features/feature-comparison.tsx, components/sections/faq/faq-accordion.tsx, components/sections/cta/cta-split-actions.tsx e FooterColumns em components/site/** (conforme reportado no pacote de evidencias — Secoes 3 e 10)",
+    "docs/COMPONENT-CATALOG.md, components/sections/library-shell.tsx e tests/smoke.spec.ts (conforme reportado no pacote de evidencias — Secoes 14, 15, 16 e 18)"
+  ],
+  "persisted_by": "gate-blocked-payload-preservation"
+}

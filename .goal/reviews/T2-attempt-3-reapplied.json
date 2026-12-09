@@ -1,0 +1,46 @@
+{
+ "task_id": "T2",
+ "fingerprint": "dfbcb73bb017e0bb249bac7582b8493cfcbfcdf0b415c93d6963d2f600323044",
+ "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+ "verdict": "APPROVED",
+ "inspector_verdict": "PASS",
+ "summary": "Auditoria independente concluída com base exclusiva no pacote de evidências v3 incorporado: todos os 7 acceptance criteria da T2 (Goal 041) estão VERIFIED. A rota /library/pricing-page (app/library/pricing-page/page.tsx, 231 linhas) foi implementada como Server Component em page direta seguindo o precedente de /library/landing e exatamente a arquitetura fechada da T1 (HeaderBasic → HeroPrimary → PricingThreeTiers#pricing → FeatureComparison → FaqAccordion#faq → CtaSplitActions#contact → FooterColumns). Os 7 componentes existentes são importados sem forks nem cópia de markup interno; os dados locais respeitam integralmente os contratos TypeScript reais e mantêm coerência semântica entre planos e tabela comparativa; todas as âncoras locais (#pricing, #faq, #contact) possuem consumers reais na própria página, os destinos externos (/, /#services, /#contact, /blog, mailto:) são válidos e há zero ocorrência de href=\"#\". O preflight Git sem filtro comprova escopo íntegro (nenhum componente, dependência, documento ou rota existente como /library/pricing foi alterado; QLT-005 permanece 14). Os gates exigidos na T2 (npm run lint, npm run build com 25 rotas e git diff --check complementado por varredura de whitespace no arquivo untracked) apresentam outputs literais com exit 0; testes Playwright permanecem N/A por design nesta task por pertencerem à T4 do plano.",
+ "findings": [],
+ "tests": [
+  {
+   "evidence": "Output literal revisado na Seção 8 do pacote incorporado: eslint executado sem erros e sem warnings, com LINT_EXIT=0.",
+   "name": "npm run lint (ESLint)",
+   "status": "passed"
+  },
+  {
+   "evidence": "Output literal revisado na Seção 8 do pacote incorporado: Next.js 16.0.3 (Turbopack) compilou com sucesso, validou TypeScript e gerou 25/25 páginas estáticas, incluindo ○ /library/pricing-page coexistindo com ○ /library/pricing, com BUILD_EXIT=0.",
+   "name": "npm run build (TypeScript + geração estática Next.js)",
+   "status": "passed"
+  },
+  {
+   "evidence": "Outputs literais revisados nas Seções 2 e 8 do pacote incorporado: git diff --check vazio (DIFFCHECK_EXIT=0) e varredura literal das 231 linhas do arquivo untracked app/library/pricing-page/page.tsx com trailing=0 e tabs=0.",
+   "name": "git diff --check + verificação de whitespace (untracked)",
+   "status": "passed"
+  },
+  {
+   "evidence": "N/A por design na T2: conforme AC-6 e estrutura do Goal 041, os gates desta etapa são lint, build e git diff --check; a cobertura Playwright e regressão da nova composition pertencem à T4.",
+   "name": "Playwright E2E da composition (escopo T4)",
+   "status": "not_run"
+  }
+ ],
+ "correction_prompt": "",
+ "source": "independent-antigravity-cli",
+ "task_type": null,
+ "evidence_reviewed": [
+  "Seção 1 (Preflight Git sem filtro): outputs literais de git status --short --untracked-files=all, git diff --cached --name-status, git diff --name-only, git branch --show-current (main) e git log -5 --oneline (HEAD e origin/main em 2d0e7ac), comprovando app/library/pricing-page/page.tsx como único arquivo de produção novo e integridade total de components/, package.json, docs/, memory-bank/ e tests/.",
+  "Seção 2 (Whitespace em arquivo untracked): varredura literal das 231 linhas de app/library/pricing-page/page.tsx (trailing=0, tabs=0, crlf=1) e comparação de controle via git diff --no-index --check com o precedente app/library/landing/page.tsx.",
+  "Seção 3 (Arquitetura normativa aprovada na T1 — Seções 5, 9 e 10): sequência fechada de 7 componentes, tabela fechada de âncoras (#pricing, #faq, #contact) com consumers reais e regras de reutilização de HeaderBasic e FooterColumns data-driven pós-038/040.",
+  "Seção 4 (Contratos TypeScript reais): tipos de props de HeaderBasic, FooterColumns, HeroPrimary, PricingThreeTiers, FeatureComparison, FaqAccordion e CtaSplitActions confrontados campo a campo com os dados locais declarados na page.",
+  "Seção 5 (Existência dos destinos externos): comprovação no código/build de /blog (app/(site)/blog/page.tsx), /#services (app/(site)/page.tsx L137) e /#contact (components/sections/contact/contact-split.tsx L19).",
+  "Seções 6 e 7 (Código-fonte integral): auditoria linha a linha das 231 linhas de app/library/pricing-page/page.tsx em comparação direta com o precedente integral app/library/landing/page.tsx (Server Component, metadata, fragment direto, wrappers de âncora, zero href=\"#\", zero fork de markup).",
+  "Seção 8 (Gates de qualidade): outputs literais reportados de npm run lint (LINT_EXIT=0), npm run build (BUILD_EXIT=0, TypeScript validado, 25/25 páginas estáticas geradas com /library/pricing-page coexistindo com /library/pricing) e git diff --check (DIFFCHECK_EXIT=0)."
+ ],
+ "persisted_by": "gate-blocked-payload-preservation",
+ "reapplied_from": "T2-attempt-3.json (PENDING_GATE, inspector_verdict PASS)",
+ "reapplied_reason": "gate corrigido: test_policy=deferred sincronizado do plan (testes pertencem a T4); reaplicacao autorizada pelo operador sem nova chamada ao provedor"
+}

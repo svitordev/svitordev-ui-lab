@@ -1,0 +1,37 @@
+{
+  "task_id": "T4",
+  "fingerprint": "3f54250ef43ff2558ba7af5f54dbac0d4e5896d3425f129f9ec83942cb3f2f86",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "APPROVED",
+  "summary": "Auditoria independente da T4 (Evolução 040 — migração de FooterSimple + regressão integrada dos 3 Footers) aprovada com base no pacote de evidências incorporado (sem execução direta de comandos pelo Inspector): (1) FooterSimple migrado para contrato data-driven estrito ({ copyright: string; note: string }), sem defaults internos, sem new Date() interno e preservado como Server Component puro; consumer app/library/footers/page.tsx atualizado com copy 1:1 (footerSimpleDemo) e zero chamadas legadas sem props; (2) regressão integrada validada no output incorporado do Playwright em projetos [desktop] e [mobile] (124 passed, 6 skipped, exit 0), cobrindo /library/footers, / (FooterCta), /library/landing (FooterColumns), zero overflow horizontal, navegação e preservação do fluxo de preferências de privacidade (DEC-012); (3) 4 novos testes em tests/smoke.spec.ts (total 65 specs) cobrindo exclusivamente as lacunas reais dos 3 Footers (FooterColumns: sobre/grupos/4 links com destinos reais/contato texto puro/copyright/note; FooterCta: eyebrow/heading/descrição/link CTA/botão Preferências de privacidade/copyright/note; FooterSimple: copyright/note; regressão integrada home+landing+library+zero overflow); (4) acessibilidade preservada com landmarks <footer>, headings e links/botão semânticos reais, sem ARIA desnecessária; (5) contagens inalteradas confirmadas (UI 13, site 9, sections 32, wrappers 2 = 56; 24 rotas no manifesto do next build; zero componente/rota/dependência nova no git status --short); (6-7) diffs, contagens e outputs literais dos gates (lint, tsc, build, test:e2e, git diff --check) presentes com exit 0.",
+  "findings": [],
+  "tests": [
+    {
+      "evidence": "Output literal incorporado na seção 8.1: eslint executado sem erros ou warnings de código (exit 0).",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Output literal incorporado na seção 8.2: checagem de tipos concluída sem erros (exit 0).",
+      "name": "npx tsc --noEmit",
+      "status": "passed"
+    },
+    {
+      "evidence": "Output literal completo incorporado na seção 8.3: Next.js 16.0.3 (Turbopack) compilou com sucesso e gerou 24/24 rotas (exit 0).",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Output literal incorporado na seção 8.4: 65 testes em tests/smoke.spec.ts executados em [desktop] e [mobile], incluindo as 4 novas specs da 040 e reabertura de consent pelo footer — 124 passed, 6 skipped em 58.3s (exit 0).",
+      "name": "npm run test:e2e",
+      "status": "passed"
+    },
+    {
+      "evidence": "Output literal incorporado na seção 8.5: saída vazia sem erros de whitespace/conflito (exit 0).",
+      "name": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "",
+  "source": "independent-antigravity-cli"
+}

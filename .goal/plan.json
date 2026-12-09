@@ -1,72 +1,86 @@
 {
   "version": 1,
-  "goal": "Evolucao 040 - Migrar os 3 Footers (FooterColumns, FooterCta, FooterSimple) para contratos data-driven + consumers donos dos dados. QLT-005 incremental 17 -> 14 (permanece ABERTO). Zero component novo, zero rota nova, zero dependência nova. Consent Preferences (DEC-012) preservado: trigger leaf client isolado no FooterCta continua intacto; nenhum Footer inteiro vira Client. Preservar QLT-003/006/007 VERIFIED e QLT-011. Nao iniciar 041.",
+  "goal": "Evolucao 041 - Composition Pricing page reutilizando exclusivamente componentes existentes e maduros (precedente: /library/landing). Zero primitive novo, zero section nova, zero refatoracao fora do escopo, zero migracao QLT-005 (14 permanece). Header/Footer data-driven pos-038/040 reutilizados sem modificar contratos. Rota nova representando composition (nao substitui showcase /library/pricing). Zero novas dependências. Nao iniciar 042.",
   "tasks": [
     {
       "id": "T1",
       "task_type": "audit-only",
-      "description": "Auditoria dos 3 Footers + proposta de contratos (sem alterar codigo de producao)",
+      "description": "Auditoria de composition/pricing + arquitetura da pagina (sem alterar codigo de producao)",
       "acceptance": [
-        "todos os Footers mapeados (components/site/footers/**) com path, consumers, hardcoded, data-driven, entra na 040",
-        "consumers globais mapeados (home, library, landing, layout) — nenhum pode permanecer na API antiga",
-        "inventario do hardcode separado em conteudo configuravel vs estrutura interna (nao transformar Tailwind em props)",
-        "Consent Preferences auditado: onde existe hoje, trigger real, custom event, accessibility, boundary, DEC-012 — comportamento nao pode ser perdido",
-        "contratos minimos propostos na linguagem dos contratos existentes (FooterLink/FooterLinkGroup ou equivalente derivado do codigo real)",
-        "brand, copyright (hardcoded/dinamico/editorial — sem new Date() automatico), links reais (zero href=#), external links, Server/Client por Footer",
-        "QLT-005 previsto (baseline 17; se os 3 Footers estao na divida: 17 -> 14) confirmado pela lista real",
-        "cobertura atual de testes em tests/smoke.spec.ts auditada (Footer, Preferências de privacidade) — sem duplicar",
-        "evidence_reviewed preenchido; zero testes inventados; production_code_changed: false"
-      ]
+        "precedentes de composition auditados (/library/landing e qualquer rota que componha multiplas sections): naming, path, metadata, wrappers, spacing, anchors, Header/Footer, dados no consumer, page direta vs component separado",
+        "todas as variants de pricing mapeadas (components/sections/pricing/**) com data-driven, interativo, consumer atual, adequacao para composition",
+        "componentes complementares auditados (Header, Hero, comparison/features, FAQ, CTA, Footer) — preferir data-driven/estaveis/sem divida QLT-005; nao usar a 041 para migrar component hardcoded",
+        "regra de composition registrada: REUTILIZAR existentes, nao criar primitives/sections, nao refatorar fora do escopo; blocker real registrado (BLOCKED) em vez de expandir escopo",
+        "objetivo da pagina derivado dos componentes reais (ordem nao obrigatoria); evitar sections redundantes",
+        "pricing principal definido (variant mais madura/adequada; sem multiplas tabelas concorrentes sem motivo)",
+        "dados: constantes locais tipadas no consumer; sem CMS/fixture global; sem duplicacao",
+        "destinos: CTAs com destinos reais existentes (anchors reais da composition ou consolidados como /#contact); nunca href=#",
+        "anchors: cada anchor precisa de consumer real; sem IDs mortos",
+        "Header/Footer: preferir data-driven pos-038/040; nao modificar contratos",
+        "responsividade planejada (375x667 e 1280x720, zero overflow); motion somente existente (sem Motion/GSAP)",
+        "QLT-005 previsto 14 -> 14 (nao e migracao; sem nova divida); component count previsto inalterado (composition via page nao conta como component novo salvo convencao documental real)",
+        "route strategy determinada pela convencao real (sem colisao com showcase /library/pricing; representa composition)",
+        "test strategy: cobertura existente auditada; plano de teste de alto valor (rota, sequencia, pricing principal, CTA, FAQ, header/footer, zero overflow) sem duplicar testes internos",
+        "evidence_reviewed preenchido; production_code_changed: false; zero testes inventados"
+      ],
+      "test_policy": "not-applicable"
     },
     {
       "id": "T2",
-      "description": "Migrar Footer A (FooterColumns) para contrato data-driven",
+      "description": "Implementar Pricing composition exatamente conforme arquitetura aprovada na T1",
       "acceptance": [
-        "somente Footer A migrado; conteudo configuravel via props; zero defaults mascarando hardcode",
-        "markup estrutural, links, copy, ordem, responsive, tokens e Server/Client preservados",
-        "todos os consumers reais de Footer A atualizados (dono dos dados, copy 1:1)",
-        "gates: npm run lint, npm run build, git diff --check (exit 0); teste focado se houver cobertura relevante",
-        "evidencia: diff real, outputs, exit codes, arquivos alterados"
-      ]
+        "composition implementada conforme arquitetura aprovada (page direta se o projeto usa esse padrao; sem wrapper/abstracao nova sem precedente concreto)",
+        "sections existentes importadas (sem copiar markup interno, sem forks locais)",
+        "dados locais tipados por section conforme API real; copy interna de components fora do escopo nao alterada",
+        "ordem aprovada pela T1 preservada; sem section extra por preferencia estetica",
+        "destinos reais (CTAs/anchors com consumer real); zero href=#",
+        "gates: npm run lint, npm run build, git diff --check (exit 0)",
+        "evidencia: diff real, imports/componentes reutilizados, output, exit codes, route count"
+      ],
+      "test_policy": "deferred"
     },
     {
       "id": "T3",
-      "description": "Migrar Footer B (FooterCta) para contrato data-driven + consent regression",
+      "description": "Integrar rota na Library (shell, metadata, navegacao) preservando showcases individuais",
       "acceptance": [
-        "somente Footer B migrado; Footer A aprovado nao reestruturado",
-        "contrato aprovado na T1 aplicado; consumer ownership; links reais; sem defaults; visual intacto",
-        "Consent Preferences: trigger real continua visivel, acionavel, disparando o mecanismo existente (custom event), Footer nao vira Client inteiro; DEC-012 preservado",
-        "todos os consumers reais de Footer B atualizados",
+        "composition adicionada a navegacao da Library conforme convencao atual (precedente da Landing; sem reorganizar categorias sem necessidade)",
+        "metadata coerente com as demais paginas",
+        "showcase /library/pricing (e equivalentes) preservado — a nova rota nao substitui",
+        "rota navegavel pelo shell; nenhuma navegacao morta",
+        "route count real confirmado (esperado conceitualmente 24 -> 25, usar realidade)",
         "gates: npm run lint, npm run build, git diff --check (exit 0)",
-        "evidencia auditavel completa: diff, outputs, exit codes"
-      ]
+        "evidencia: diff, outputs, exit codes, route count"
+      ],
+      "test_policy": "required"
     },
     {
       "id": "T4",
-      "description": "Migrar Footer C (FooterSimple) + regressao integrada dos 3 Footers",
+      "description": "Regressao + Playwright da composition (cobertura somente da composition)",
       "acceptance": [
-        "Footer C migrado com o contrato aprovado; consumers atualizados",
-        "regressao integrada dos 3: library, landing/home, mobile, desktop, zero overflow, navegacao, privacy preferences intactas",
-        "testes Playwright cobrindo apenas lacunas reais: Footer A (brand/grupos/links/destinations), Footer B (conteudo/links/consent trigger), Footer C (conteudo/links/CTA quando aplicavel)",
-        "acessibilidade: links reais, headings/grupos coerentes, landmarks quando existentes, labels acessiveis; sem ARIA desnecessaria",
-        "contagens inalteradas: UI 13, site 9, sections 32, wrappers 2, total 56; rotas 24; zero component novo",
+        "1 teste abrangente dual-project (ou minimo necessario) provando: rota abre diretamente, Header presente, Hero/intro correto, pricing principal presente, planos/precos esperados, CTA principal com destino real, FAQ funciona se interativo, Footer presente, sections na ordem aprovada, anchors usados existem, zero overflow horizontal, desktop + mobile",
+        "sem duplicar testes profundos de Accordion/PricingToggle/Header/Footer (cobertura propria ja existe) — testar integracao/composicao",
+        "rota nao gera pageerror (padrao atual da suite)",
         "full gates: npm run lint, npm run build, npm run test:e2e, git diff --check (exit 0)",
-        "evidencia: diff de testes, outputs reais, exit codes, route count, test count"
-      ]
+        "registrar: test count, execution count, passed/skipped, route count, exit codes",
+        "evidencia: diff de testes, outputs reais, exit codes"
+      ],
+      "test_policy": "required"
     },
     {
       "id": "T5",
-      "description": "Documentacao: QLT-005 17 -> 14, catalogo, roadmap, current-state, changelog",
+      "description": "Documentacao: roadmap 041 VERIFIED, catalog, current-state, changelog, quality-review",
       "acceptance": [
-        "QUALITY-REVIEW: QLT-005 com contagem real 17 -> 14, continua ABERTO (nunca VERIFIED), os 3 Footers removidos registrados",
-        "QLT-003/006/007 VERIFIED preservados; QLT-011 preservado",
-        "catalogo: as 3 entries existentes atualizadas (data-driven, contratos, consent integration quando aplicavel, Server/Client); contagens permanecem 13/9/32/2/56",
-        "roadmap: 040 VERIFIED, proxima 041 nao iniciada",
-        "CURRENT-STATE: 001-040, QLT-005, 3 Footers data-driven, counts, routes, Playwright, proxima 041",
-        "CHANGELOG: somente estado final (sem retries/reviews/BLOCKED/debugging/correction prompts)",
-        "DEC-012 preservada; DESIGN-SYSTEM/DECISIONS inalterados; zero dependências novas",
+        "roadmap: 041 VERIFIED, proxima 042 nao iniciada",
+        "catalog: sem entrada de componente se composition for apenas route/page e o catalogo nao contabiliza pages; se ha secao de compositions, atualizar conforme padrao existente; contagens UI/site/sections inalteradas sem razao",
+        "CURRENT-STATE: 001-041, rota nova, composition, Playwright, counts, proxima 042",
+        "CHANGELOG: somente estado final (sem retries/reviews/debugging/BLOCKED/correction prompts)",
+        "QUALITY-REVIEW: QLT-005 = 14 ABERTO sem alteracao de contagem; demais findings preservados; sem divida nova",
+        "DESIGN-SYSTEM/DECISIONS inalterados salvo convencao duradoura real (composition com padroes existentes provavelmente nao precisa de DEC)",
+        "zero novas dependências",
+        "contagens: UI 13, site 9, sections 32, wrappers 2, total 56 (route count pode subir em 1)",
         "gates verdes"
-      ]
+      ],
+      "test_policy": "required"
     }
   ]
 }

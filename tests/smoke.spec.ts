@@ -2060,3 +2060,101 @@ test('about: página da Library prova o contrato do AboutTimeline via consumer (
     ),
   ).toBe(true);
 });
+
+// Evolução 041 — composition Pricing page (/library/pricing-page): 1 teste abrangente
+// dual-project provando a integração (rota, Header/Footer presentes, ordem das
+// sections, pricing principal, CTA com destino real, FAQ interativo, anchors com
+// consumers reais, zero overflow, sem pageerror). NÃO duplica os testes profundos
+// de Accordion/toggle/Header/Footer (cobertura própria já existe) — prova apenas
+// composição/integração, conforme plano da T4.
+test('pricing-page: composition integra header, pricing, faq, cta e footer na ordem aprovada', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  await page.goto('/library/pricing-page');
+
+  // Rota abre diretamente com metadata própria.
+  await expect(page).toHaveTitle('Library · Pricing Page | Svitordev UI Lab');
+
+  // Header presente (HeaderBasic data-driven pos-038) com nav local e action real.
+  // O nav desktop do HeaderBasic é hidden abaixo de md (MobileNav assume no mobile) —
+  // os destinos são provados por atributo (querySelectorAll), sem depender de
+  // visibilidade/role por viewport. Names com { exact: true } para não colidir com
+  // "Ver planos" (substring) nem com os links da shell.
+  const headerHrefs = await page.evaluate(() =>
+    [...document.querySelectorAll('header a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')]),
+  );
+  expect(headerHrefs).toContainEqual(['Planos', '#pricing']);
+  expect(headerHrefs).toContainEqual(['Dúvidas', '#faq']);
+  expect(headerHrefs).toContainEqual(['Contato', '#contact']);
+  expect(headerHrefs).toContainEqual(['Ver planos', '#pricing']);
+  // Marca do header presente (link "SuaEmpresa" — prefix+suffix do HeaderBasic).
+  await expect(page.getByRole('link', { name: 'SuaEmpresa' }).first()).toBeVisible();
+
+  // Hero/intro (h1 da composition).
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Escolha o formato de atendimento ideal para o seu momento.' }),
+  ).toBeVisible();
+
+  // Ordem relativa das sections principais por heading único (bounding box).
+  const headings = [
+    'Planos para cada fase do negócio',
+    'Compare os recursos disponíveis em cada plano',
+    'Perguntas frequentes',
+    'Pronto para simplificar sua operação?',
+  ];
+  const ys: number[] = [];
+  for (const name of headings) {
+    const heading = page.getByRole('heading', { level: 2, name });
+    await expect(heading).toBeVisible();
+    const box = await heading.boundingBox();
+    expect(box).not.toBeNull();
+    ys.push(box!.y);
+  }
+  for (let i = 1; i < ys.length; i++) {
+    expect(ys[i]).toBeGreaterThan(ys[i - 1]);
+  }
+
+  // Pricing principal presente com planos/preços esperados (dados do consumer).
+  await expect(page.getByText('R$ 99/mês')).toBeVisible();
+  await expect(page.getByText('R$ 249/mês')).toBeVisible();
+  await expect(page.getByText('R$ 499/mês')).toBeVisible();
+
+  // CTA principal com destino real (protocolo + rota existente).
+  await expect(page.getByRole('link', { name: 'Falar com um especialista' })).toHaveAttribute(
+    'href',
+    'mailto:contato@suaempresa.com',
+  );
+  await expect(page.getByRole('link', { name: 'Ver o blog' })).toHaveAttribute('href', '/blog');
+
+  // FAQ funciona (interativo) — integração, sem re-testar o Accordion em profundidade.
+  const trigger = page.getByRole('button', { name: 'Posso adaptar a plataforma ao meu negócio?' });
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+  // Footer presente (FooterColumns data-driven 040).
+  await expect(page.locator('footer').filter({ hasText: '©' })).toBeVisible();
+
+  // Anchors usados existem no DOM (arquitetura fechada da T1: sem IDs mortos).
+  for (const sel of ['#pricing', '#faq', '#contact']) {
+    const found = await page.evaluate((s) => document.querySelector(s) !== null, sel);
+    expect(found, `âncora local ${sel} inexistente`).toBe(true);
+  }
+
+  // Zero href="#" na página (destinos reais).
+  const deadLinks = await page.evaluate(() =>
+    [...document.querySelectorAll('a')].filter((a) => a.getAttribute('href') === '#').length,
+  );
+  expect(deadLinks).toBe(0);
+
+  // Zero overflow horizontal.
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth === document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+
+  // Rota não gera pageerror (padrão atual da suíte).
+  expect(pageErrors).toEqual([]);
+});

@@ -386,7 +386,7 @@ Working tree limpo em `main` (HEAD = origin/main), roadmap aprovado, nenhuma dep
 
 # Lote 02 — Evoluções 026–050
 
-**Status:** **EM EXECUÇÃO** — planejado na repriorização ao fim do Lote 01 (2026-11-09). **026 ✅ VERIFIED (2026-11-09)**; **027 ✅ VERIFIED (2026-11-09)**; **028 ✅ VERIFIED (2026-11-10)**; **029 ✅ VERIFIED (2026-11-10)**; **030 ✅ VERIFIED (2026-11-10)**; **031 ✅ VERIFIED (2026-11-11)**; **032 ✅ VERIFIED (2026-11-11)**; **033 ✅ VERIFIED (2026-11-12)**; **034 ✅ VERIFIED (2026-11-12)**; **035 ✅ VERIFIED (2026-11-12)**; **036 ✅ VERIFIED (2026-11-16)**; **037 ✅ VERIFIED (2026-11-19)**; **038 ✅ VERIFIED (2026-11-19)**; **039 ✅ VERIFIED (2026-11-20)**; **040 ✅ VERIFIED (2026-12-07)**; 041–050 planejadas e não iniciadas. Próxima execução: **041**.
+**Status:** **EM EXECUÇÃO** — planejado na repriorização ao fim do Lote 01 (2026-11-09). **026 ✅ VERIFIED (2026-11-09)**; **027 ✅ VERIFIED (2026-11-09)**; **028 ✅ VERIFIED (2026-11-10)**; **029 ✅ VERIFIED (2026-11-10)**; **030 ✅ VERIFIED (2026-11-10)**; **031 ✅ VERIFIED (2026-11-11)**; **032 ✅ VERIFIED (2026-11-11)**; **033 ✅ VERIFIED (2026-11-12)**; **034 ✅ VERIFIED (2026-11-12)**; **035 ✅ VERIFIED (2026-11-12)**; **036 ✅ VERIFIED (2026-11-16)**; **037 ✅ VERIFIED (2026-11-19)**; **038 ✅ VERIFIED (2026-11-19)**; **039 ✅ VERIFIED (2026-11-20)**; **040 ✅ VERIFIED (2026-12-07)**; **041 ✅ VERIFIED (2026-12-08)**; 042–050 planejadas e não iniciadas. Próxima execução: **042**.
 
 ## Visão geral
 
@@ -411,7 +411,7 @@ O lote abre com a dívida real de confiança do template (026 — QLT-003) e com
 | 038 | Migrar headers×3 para API data-driven ✅ VERIFIED | refactor | Links/actions via props; consolidar padrão da 026; preservar MobileNav e acessibilidade (3 componentes pequenos — cabem numa evolução) | 3 contratos + demos | QLT-005 | 026 | Médio |
 | 039 | DropdownMenu + Header with dropdown navigation ✅ VERIFIED | UI | Primitive com consumer real imediato: 4º header funcionalmente distinto | `components/ui/dropdown-menu.tsx` + `components/site/headers/header-with-dropdown.tsx` + demo + teste (paths reais, aprovados na auditoria T1) | — | 038 | Médio |
 | 040 | Migrar footers×3 para contrato ✅ VERIFIED | refactor | QLT-005 incremental (17 → 14 — os 3 footers saem da dívida) | 3 contratos + demos | QLT-005 (17→14, aberto) | 026 | Médio |
-| 041 | Composition: Pricing page | composition | Página completa com peças existentes (billing toggle já próprio — sem Tabs) | rota dedicada + teste | — | 040 | Médio |
+| 041 | Composition: Pricing page ✅ VERIFIED | composition | Página completa com peças existentes (billing toggle já próprio — sem Tabs); Header/Footer data-driven pos-038/040 reutilizados sem modificar contratos | `/library/pricing-page` + teste | — | 040 | Médio |
 | 042 | Composition: Contact page | composition | Página completa: forms corrigidos + Alert + footer + peças existentes | rota dedicada + teste | — | 027, 028, 040 | Médio |
 | 043 | Composition: About page | composition | Página completa com AboutTimeline migrada | rota dedicada | — | 037, 040 | Médio |
 | 044 | Composition: Services page | composition | Valida as migrações com consumer real: services migrados + Gallery + testimonials + FAQ + CTA + footer | rota dedicada + teste | — | 034, 036, 040 | Médio |

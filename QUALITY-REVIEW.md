@@ -259,6 +259,12 @@ Command exited with code 1
 - **Contagem real no código: 17 → 14** (14 sections + 0 footers — os 3 footers saem da dívida). **QLT-005 permanece ISSUE_CONFIRMED / ABERTO** — falta migrar 14. **Sem nova dívida criada** (migração de contrato, não criação).
 - Gate: +4 testes Playwright dual-project (FooterColumns — conteúdo dos dados do consumer, grupo de navegação com ordem + 4 links reais, contato texto puro, copyright/note; FooterCta — conteúdo dos dados, CTA link real `/#contact`, consent trigger intacto, copyright/note; FooterSimple — copyright/note dos dados; regressão integrada — home/landing/library com zero overflow). Suíte 65 testes / 130 execuções — 124 passed + 6 skipped; lint 0/0; build PASS (24 rotas); `git diff --check` limpo. **QLT-003/006/007 VERIFIED preservados. QLT-011 preservado. DEC-012 preservada.**
 
+**Verificação (Evolução 041, 2026-12-08):**
+
+- **Nenhuma migração nesta evolução** — a 041 é composition (page direta `/library/pricing-page` montada exclusivamente com peças existentes: `HeaderBasic` 038, `HeroPrimary` 031, `PricingThreeTiers` 016, `FeatureComparison` 011, `FaqAccordion` 018, `CtaSplitActions` 001, `FooterColumns` 040 — todos já data-driven). Nenhum componente novo, nenhum contrato modificado, nenhuma refatoração fora do escopo.
+- **Contagem real no código: 14 inalterada** (14 sections). **QLT-005 permanece ISSUE_CONFIRMED / ABERTO** — falta migrar 14. **Sem nova dívida criada.**
+- Gate: +1 teste Playwright dual-project abrangente da composition (rota/metadata, header com destinos por atributo, h1, ordem por bounding box, preços, CTA com destino real, FAQ interativo, footer, anchors no DOM, zero `href="#"`, zero overflow, sem pageerror). Suíte 66 testes / 132 execuções — 126 passed + 6 skipped; lint 0/0; build PASS (25 rotas); `git diff --check` limpo. **QLT-003/006/007 VERIFIED preservados. QLT-011 preservado.**
+
 **Arquivo(s):** `components/site/**`, `components/sections/**`
 
 **Comportamento atual:** Conteúdo fixo; personalização exige editar o componente.

@@ -1,74 +1,79 @@
 {
   "task_id": "T3",
-  "fingerprint": "8396435d91c2fbacb8b283f161ae0472895afbe315dcf97d29ed57794805784b",
+  "fingerprint": "d9df21762be83d1c478e9b4bc236acdad99744ed53687c0e6b4702b6b3036832",
   "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
-  "verdict": "REJECTED",
-  "summary": "Auditoria independente realizada exclusivamente sobre o pacote de evidencias incorporado (nenhum comando ou leitura externa foi executado pelo Inspector). A implementacao de codigo mostrada em `components/site/footers/footer-cta.tsx`, `app/(site)/layout.tsx` e `app/library/footers/page.tsx` migra `FooterCta` para props obrigatorias sem defaults, preserva copy 1:1 e link real (`/#contact`), mantem `FooterCta` como Server Component com `ConsentPreferencesTrigger` isolado como client leaf interno (DEC-012) e apresenta `npm run lint`, `npx tsc --noEmit` e 12 execucoes Playwright de regressao de consent com `exit 0` nos outputs incorporados. Contudo, o veredito e FAIL por defeitos concretos e corrigiveis nos criterios AC-5 e AC-6: (1) `git diff --check` global falhou com `exit 2` devido a trailing whitespace em arquivo rastreado (`.goal/evidence/T2-attempt-1.md`); (2) o output incorporado de `npm run build` omitiu/truncou 100% do `stdout` do `next build`, exibindo apenas warnings de `stderr`; (3) o pacote omitiu artefatos literais necessarios para auditoria autossuficiente de AC-1, AC-2, AC-3 e AC-4 (trecho do contrato de `FooterCta` em `T1-audit.md`, verificacao de `footer-columns.tsx` contra a T2, listagem literal de todos os imports de `FooterCta` no repo e trecho do custom event em `consent-preferences.tsx`); e (4) restou comentario desatualizado em `app/library/footers/page.tsx`.",
+  "verdict": "PENDING_GATE",
+  "inspector_verdict": "BLOCKED",
+  "summary": "Revisão independente realizada exclusivamente sobre o material incorporado pelo Builder (sem execução de ferramentas de leitura ou terminal, conforme restrição explícita da sessão). O diff de 1 linha em `components/sections/library-shell.tsx` e a tabela de rotas do build (25 rotas estáticas com coexistência de `/library/pricing` e `/library/pricing-page`, atendendo AC-3 e AC-5) estão presentes, sem defeito comprovado no trecho exibido. Contudo, o veredito é BLOCKED porque faltam evidências essenciais no pacote autocontido para verificar critérios obrigatórios sem confiar apenas no relato textual do Builder: (1) o código real de `app/library/pricing-page/page.tsx` (untracked `??`, ausente do diff) e de `app/library/landing/page.tsx` não foi incluído para auditar `metadata` (AC-2), uso do shell e ausência de navegação morta (AC-4); (2) não foram incluídos `app/library/page.tsx`, o arquivo completo `components/sections/library-shell.tsx` nem busca por `/library/landing` para comprovar que toda a convenção de navegação do precedente da Landing foi coberta (AC-1/AC-4); (3) faltam outputs brutos de `npm run lint` e do Preflight Git sem edições/filtros manuais (AC-6/AC-7 e Protocolo §5); e (4) diante de `test_policy: \"required\"` e da existência de `tests/`, não há output de regressão da suíte existente ao alterar `LibraryShell` nem trecho literal do plano aprovado dispensando testes em T3.",
   "findings": [
     {
-      "evidence": "Secao 7.5 mostra `git diff --check` global retornando `exit 2` com 8 ocorrencias de trailing whitespace (`.goal/evidence/T2-attempt-1.md:110, 125, 163, 176, 180, 220, 265, 283`).",
-      "file": ".goal/evidence/T2-attempt-1.md",
-      "id": "QLT-T3-001",
-      "location": "linhas 110, 125, 163, 176, 180, 220, 265, 283",
-      "problem": "O gate obrigatorio `git diff --check` (AC-5 exige `exit 0`) falhou com `exit 2` na arvore Git real devido a trailing whitespace em arquivo rastreado pelo Git (`.goal/evidence/T2-attempt-1.md`).",
-      "required_fix": "Remover os trailing whitespaces das linhas de contexto vazias em `.goal/evidence/T2-attempt-1.md` e ajustar o gerador de evidencias para nao gravar trailing whitespace em arquivos `.goal/evidence/*.md` rastreados, garantindo `git diff --check` global com `exit 0`.",
+      "evidence": "A Seção 2 mostra `?? app/library/pricing-page/page.tsx` (não rastreado, logo ausente do `git diff` da Seção 1) e a Seção 3 apenas afirma em texto que `export const metadata: Metadata = { title: \"Library · Pricing Page\", ... }` foi implementada na T2, sem anexar o código real do arquivo nem o de `app/library/landing/page.tsx`.",
+      "file": "app/library/pricing-page/page.tsx",
+      "id": "QLT-001",
+      "location": "arquivo completo / export const metadata e estrutura de navegação",
+      "problem": "Falta o código real de `app/library/pricing-page/page.tsx` e de páginas de referência no pacote incorporado, impossibilitando verificar por evidência direta o AC-2 (metadata coerente com as demais páginas) e o AC-4 (integração da rota com o shell e ausência de navegação morta na página).",
+      "required_fix": "Anexar o conteúdo completo de `app/library/pricing-page/page.tsx` e o código/metadata de referência de `app/library/landing/page.tsx` (e `app/layout.tsx`, se aplicável).",
       "severity": "HIGH"
     },
     {
-      "evidence": "Secao 7.3 (`### 7.3 npm run build — exit 0`) exibe exclusivamente 16 linhas repetidas de `[baseline-browser-mapping] The data in this module is over two months old...` (stderr), sem nenhuma linha do `stdout` do Next.js (`next build`, compilacao, geracao de paginas estaticas ou tabela de rotas).",
-      "file": ".goal/gen-t3-evidence.py",
-      "id": "DOC-T3-002",
-      "location": "Secao 7.3 do pacote de evidencia",
-      "problem": "O output literal do `npm run build` teve o `stdout` do `next build` completamente omitido/truncado no pacote de evidencia, violando AC-6 (`evidencia auditavel completa: diff, outputs, exit codes`) e impedindo a verificacao independente do build exigido em AC-5.",
-      "required_fix": "Corrigir a captura de `npm run build` em `.goal/gen-t3-evidence.py` para preservar e exibir o `stdout` completo do `next build` (etapas de compilacao, TypeScript, geracao estatica e tabela de rotas) junto ao exit code `0`.",
+      "evidence": "A Seção 1 apresenta apenas um hunk de 7 linhas (`@@ -25,6 +25,7 @@`) de `components/sections/library-shell.tsx`; não há conteúdo completo do shell, nem `app/library/page.tsx`, nem busca de ocorrências de `/library/landing` no repositório.",
+      "file": "components/sections/library-shell.tsx",
+      "id": "QLT-002",
+      "location": "sectionLinks e demais pontos de navegação da Library (ex.: app/library/page.tsx)",
+      "problem": "Não há evidência suficiente para confirmar se o precedente `/library/landing` existe apenas em `sectionLinks` de `components/sections/library-shell.tsx` ou também no catálogo/índice `app/library/page.tsx` (ou em contadores/categorias do shell), deixando AC-1 e AC-4 parcialmente sem comprovação.",
+      "required_fix": "Incluir busca completa por `/library/landing` em `app/` e `components/`, além do código completo de `components/sections/library-shell.tsx` e `app/library/page.tsx` (integrando `/library/pricing-page` caso o precedente da Landing também conste lá).",
       "severity": "HIGH"
     },
     {
-      "evidence": "Ausencia do trecho de `.goal/evidence/T1-audit.md` no pacote; Secao 3 contem apenas `1 file changed, 48 insertions(+), 43 deletions(-)` contra HEAD; Secao 5 exibe apenas `(sem output — nenhum consumer na API antiga)` sem comando nem inventario de imports; ausencia do trecho de `consent-preferences.tsx` com o custom event.",
-      "file": ".goal/gen-t3-evidence.py",
-      "id": "DOC-T3-003",
-      "location": "Secoes 2, 3, 5 e 6b do pacote de evidencia",
-      "problem": "Faltam evidencias literais no pacote autossuficiente para auditoria independente sem leitura externa (AC-6): (1) especificacao do contrato aprovado na T1 (`.goal/evidence/T1-audit.md`) para confrontar `FooterCtaProps` (AC-2); (2) prova de integridade de `footer-columns.tsx` em relacao ao estado aprovado na T2, ja que `--stat` contra HEAD nao distingue mudancas da T2 vs T3 (AC-1); (3) comando e listagem literal de todos os imports/usos de `FooterCta`/`footer-cta` no repositorio (AC-4); (4) trecho literal de `ConsentPreferencesTrigger` e do teste na linha ~1765 de `tests/smoke.spec.ts` comprovando o disparo do custom event (AC-3).",
-      "required_fix": "Incluir no pacote de evidencia: trecho literal do contrato de `FooterCta` em `.goal/evidence/T1-audit.md`; conteudo/hash de `footer-columns.tsx` confrontado com a T2 aprovada; output literal de busca por `FooterCta` e `footer-cta` em todo `app/` e `components/`; e trechos literais de `consent-preferences.tsx` e `tests/smoke.spec.ts:1765`.",
+      "evidence": "A Seção 2 intitula `git status de produção (sem filtro de path relevante)` com comentário manual inline `(da T2 — inalterado nesta task)` e omite `git branch --show-current`, `git diff --cached --name-status` e `git log -5 --oneline`; a Seção 5 resume `npm run lint` como `eslint concluído sem erros/warnings` sem stdout bruto.",
+      "file": "components/sections/library-shell.tsx",
+      "id": "QLT-003",
+      "location": "evidências de gates e preflight Git (Seções 2 e 5)",
+      "problem": "Outputs brutos obrigatórios pelo AC-7 (`diff, outputs, exit codes, route count`) e pelo Preflight Git (§5) foram omitidos ou substituídos por resumos textuais/filtrados.",
+      "required_fix": "Fornecer transcrição bruta sem edição de `git status --short --untracked-files=all`, `git diff --cached --name-status`, `git branch --show-current`, `git log -5 --oneline`, `npm run lint`, `npm run build` e `git diff --check` com respectivos exit codes.",
       "severity": "MEDIUM"
     },
     {
-      "evidence": "Diff da Secao 1 em `app/library/footers/page.tsx`: `// FooterColumns (T2) já data-driven; FooterSimple/FooterCta permanecem sem props até suas migrações (T4/T3) — preview ReactNode cobre os dois casos.` seguido abaixo de `<FooterCta {...footerCtaDemo} />`.",
-      "file": "app/library/footers/page.tsx",
-      "id": "QLT-T3-004",
-      "location": "linhas 14-15",
-      "problem": "Comentario introduzido na T2 permaneceu desatualizado afirmando que `FooterCta` continua sem props, contradizendo a migracao realizada na propria T3.",
-      "required_fix": "Atualizar o comentario nas linhas 14-15 de `app/library/footers/page.tsx` indicando que `FooterColumns` (T2) e `FooterCta` (T3) ja sao data-driven e apenas `FooterSimple` aguarda a T4.",
-      "severity": "LOW"
+      "evidence": "`TASK ATUAL` define `\"test_policy\": \"required\"`, a Seção 2 confirma a existência de `tests/`, e a Seção 6 afirma apenas em prosa que a suíte Playwright pertence à T4, sem output de regressão dos testes já existentes nem trecho literal do plano aprovado.",
+      "file": "tests/",
+      "id": "QLT-004",
+      "location": "suíte de testes existente / test_policy: required",
+      "problem": "Ausência de evidência de não-regressão dos testes existentes após alteração em `components/sections/library-shell.tsx` (componente compartilhado pelas rotas `/library/*`) e ausência do trecho real do plano que justifique diferir testes na T3 apesar de `test_policy: \"required\"`.",
+      "required_fix": "Executar a suíte existente relevante em `tests/` anexando stdout bruto e exit code (e incluir o trecho literal do plano aprovado da Goal 041 sobre a divisão T3/T4).",
+      "severity": "MEDIUM"
     }
   ],
   "tests": [
     {
-      "evidence": "Conforme output literal incorporado na Secao 7.1 (`> eslint`, sem erros/warnings, exit 0 reportado). Comando nao executado pelo Inspector.",
+      "evidence": "Não executado pelo Inspector; Builder reportou exit code 0 em tabela resumo ('eslint concluído sem erros/warnings'), sem anexar a transcrição bruta do stdout do comando.",
       "name": "npm run lint",
-      "status": "passed"
-    },
-    {
-      "evidence": "Conforme output literal incorporado na Secao 7.2 (saida vazia, exit 0 reportado). Comando nao executado pelo Inspector.",
-      "name": "npx tsc --noEmit",
-      "status": "passed"
-    },
-    {
-      "evidence": "Secao 7.3 reporta exit 0 no cabecalho, mas o bloco de output contem apenas 16 linhas de stderr (`[baseline-browser-mapping]`) sem o stdout do `next build`, tornando a compilacao e geracao de rotas nao auditaveis pelo material incorporado.",
-      "name": "npm run build",
       "status": "not_run"
     },
     {
-      "evidence": "Conforme output literal incorporado na Secao 7.5, `git diff --check` global falhou com `exit 2` por 8 ocorrencias de trailing whitespace em `.goal/evidence/T2-attempt-1.md` (Secao 7.4 com exclusao de `.goal` reportou exit 0).",
-      "name": "git diff --check",
-      "status": "failed"
+      "evidence": "Não executado pelo Inspector; evidência incorporada pelo Builder contém linhas de compilação (25/25 páginas estáticas), árvore completa com 25 rotas (incluindo /library/pricing e /library/pricing-page) e exit code 0 reportado.",
+      "name": "npm run build",
+      "status": "passed"
     },
     {
-      "evidence": "Conforme output literal incorporado na Secao 7.6: `12 passed (10.2s)` (exit 0 reportado) cobrindo mobile e desktop, incluindo `tests\\smoke.spec.ts:1765:5 › consent: reabertura pelo footer carrega estado anterior e nova decisao sobrescreve`. Comando nao executado pelo Inspector.",
-      "name": "npx playwright test --grep 'consent'",
+      "evidence": "Não executado pelo Inspector; Builder reportou saída vazia e exit code 0, compatível com o hunk de diff exibido na Seção 1 sem erros de whitespace.",
+      "name": "git diff --check",
       "status": "passed"
+    },
+    {
+      "evidence": "Não executado pelo Inspector nem reportado pelo Builder na T3; apesar de `test_policy: \"required\"` e da existência de `tests/`, nenhum teste de regressão existente foi anexado e os testes da nova composition foram declarados como escopo da T4 sem trecho literal do plano.",
+      "name": "playwright / regressão existente (test_policy: required)",
+      "status": "not_run"
     }
   ],
-  "correction_prompt": "Corrija os 4 pontos abaixo para a attempt 2 da T3, sem ampliar escopo (nao migrar FooterSimple, nao alterar FooterColumns, nao criar componentes/rotas/dependencias):\n\n1. [HIGH - AC-5] Faca `git diff --check` global (sem exclusao de paths) retornar `exit 0`: remova os trailing whitespaces das linhas de contexto vazias em `.goal/evidence/T2-attempt-1.md` (linhas 110, 125, 163, 176, 180, 220, 265, 283) e ajuste o gerador `.goal/gen-t3-evidence.py` para sanitizar trailing spaces ao gravar pacotes `.goal/evidence/*.md`.\n2. [HIGH - AC-5/AC-6] No gerador de evidencias (`.goal/gen-t3-evidence.py`), nao trunque/descarte o `stdout` de `npm run build`: inclua o output completo do `next build` (compilacao, checagem de tipos, geracao estatica e tabela de rotas) junto com o exit code real `0`.\n3. [MEDIUM - AC-1/AC-2/AC-3/AC-4/AC-6] Torne o pacote de evidencia autossuficiente incluindo literalmente:\n   - o trecho do contrato aprovado para o Footer B (`FooterCta`) em `.goal/evidence/T1-audit.md` (e confirme se `FooterCtaProps` deve ou nao ser exportado conforme T1);\n   - prova verificavel de que `components/site/footers/footer-columns.tsx` nao sofreu alteracao na T3 alem da migracao aprovada na T2 (conteudo literal ou comparacao de hash/diff contra a evidencia aprovada da T2, nao apenas `git diff --stat` contra HEAD);\n   - comando exato e output literal listando todas as ocorrencias/imports de `FooterCta` e `footer-cta` em `app/` e `components/`, provando que `app/(site)/layout.tsx` e `app/library/footers/page.tsx` sao os unicos consumers reais;\n   - trecho literal de `components/site/consent/consent-preferences.tsx` (`ConsentPreferencesTrigger` disparando o custom event) e `tests/smoke.spec.ts` (teste da linha ~1765) comprovando o mecanismo existente exigido no criterio 3.\n4. [LOW] Atualize o comentario desatualizado em `app/library/footers/page.tsx` (linhas 14-15), que ainda afirma que `FooterCta` permanece sem props ate a T3.\n\nReexecute todos os gates (`npm run lint`, `npx tsc --noEmit`, `npm run build`, `git diff --check` global com exit 0 e `npx playwright test --grep \"consent\"`) e regenere o pacote completo.",
-  "source": "independent-antigravity-cli"
+  "correction_prompt": "Para destravar a revisão independente da T3 (atualmente BLOCKED por ausência de evidência verificável no pacote autocontido), verifique e forneça em um novo pacote de evidências completo, sem paráfrases nem filtros manuais:\n\n1. Código real da nova página e precedente de metadata/shell (AC-2 e AC-4):\n   - Conteúdo completo de `app/library/pricing-page/page.tsx` (como o arquivo está untracked `??`, ele não aparece no `git diff`).\n   - Trecho real (ou arquivo completo) de `app/library/landing/page.tsx` (e `app/layout.tsx`, se houver `title.template`) comprovando a convenção exata de `metadata`, o uso/integração do `LibraryShell` e a ausência de links/âncoras mortas.\n\n2. Navegação completa da Library segundo o precedente da Landing (AC-1 e AC-4):\n   - Resultado bruto de busca por `/library/landing` em `app/` e `components/`.\n   - Conteúdo completo de `components/sections/library-shell.tsx` e de `app/library/page.tsx`. Caso `app/library/page.tsx` (ou qualquer outro índice/catálogo da Library) também liste `/library/landing`, adicione `/library/pricing-page` seguindo a mesma convenção antes de revalidar os gates.\n\n3. Preflight Git e outputs brutos dos gates (AC-6, AC-7 e Protocolo §5):\n   - Output bruto (sem edição ou filtro de paths) de: `git status --short --untracked-files=all`, `git diff --cached --name-status`, `git branch --show-current`, `git log -5 --oneline`, `git diff` e `git diff --check` (com exit code).\n   - Output bruto completo (comando + stdout/stderr + exit code) de `npm run lint` e `npm run build`.\n\n4. Comprovação de `test_policy: \"required\"`:\n   - Executar os testes existentes relevantes em `tests/` (ex.: smoke/navegação da Library/`LibraryShell`) anexando output bruto e exit code para provar ausência de regressão ao alterar `components/sections/library-shell.tsx`, além do trecho literal do plano aprovado da Goal 041 caso a suíte nova da composition esteja formalmente alocada apenas na T4.",
+  "source": "independent-antigravity-cli",
+  "task_type": null,
+  "evidence_reviewed": [
+    "Diff incorporado de components/sections/library-shell.tsx (hunk linhas 25-31 adicionando /library/pricing-page após /library/landing)",
+    "Trecho anotado/filtrado de git status reportado pelo Builder na Seção 2 (M components/sections/library-shell.tsx e ?? app/library/pricing-page/page.tsx)",
+    "Tabela de rotas do next build incorporada na Seção 4 listando 25 rotas (incluindo coexistência de /library/pricing e /library/pricing-page)",
+    "Tabela resumo reportada pelo Builder na Seção 5 para npm run lint, npm run build e git diff --check",
+    "Relato textual do Builder nas Seções 3 e 6 sobre metadata de app/library/pricing-page/page.tsx e alocação de Playwright na T4"
+  ],
+  "persisted_by": "gate-blocked-payload-preservation"
 }
