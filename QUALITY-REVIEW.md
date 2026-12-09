@@ -265,6 +265,12 @@ Command exited with code 1
 - **Contagem real no código: 14 inalterada** (14 sections). **QLT-005 permanece ISSUE_CONFIRMED / ABERTO** — falta migrar 14. **Sem nova dívida criada.**
 - Gate: +1 teste Playwright dual-project abrangente da composition (rota/metadata, header com destinos por atributo, h1, ordem por bounding box, preços, CTA com destino real, FAQ interativo, footer, anchors no DOM, zero `href="#"`, zero overflow, sem pageerror). Suíte 66 testes / 132 execuções — 126 passed + 6 skipped; lint 0/0; build PASS (25 rotas); `git diff --check` limpo. **QLT-003/006/007 VERIFIED preservados. QLT-011 preservado.**
 
+**Verificação (Evolução 042, 2026-12-09):**
+
+- **Nenhuma migração nesta evolução** — a 042 é composition (page direta `/library/contact-page` montada exclusivamente com peças existentes: `HeaderBasic` 038, `HeroPrimary` 031, `ContactSplit` 028, `CtaSplitActions` 001, `FooterColumns` 040 — todos já data-driven ou com contrato de demo próprio da 028). Nenhum componente novo, nenhum contrato modificado, nenhuma refatoração fora do escopo (ContactSplit permanece hardcoded por decisão da auditoria T1 — QLT-005 não antecipado).
+- **Contagem real no código: 14 inalterada** (14 sections). **QLT-005 permanece ISSUE_CONFIRMED / ABERTO** — falta migrar 14. **Sem nova dívida criada.**
+- Gate: +1 teste Playwright dual-project abrangente da composition (rota/metadata, header com destinos por atributo, shell com "Contact Page" + "Contacts" preservado, h1, ordem COMPLETA por coordenadas absolutas, form com submit demonstrativo → Alert role="status", `#contact` único no DOM, todas as âncoras `a[href^="#"]` resolvem, CTA com destinos reais, footer, zero `href="#"`, zero overflow, sem pageerror). Suíte 67 testes / 134 execuções — 128 passed + 6 skipped; lint 0/0; build PASS (26 rotas); `git diff --check` limpo. **QLT-003/006/007 VERIFIED preservados. QLT-011 preservado.**
+
 **Arquivo(s):** `components/site/**`, `components/sections/**`
 
 **Comportamento atual:** Conteúdo fixo; personalização exige editar o componente.

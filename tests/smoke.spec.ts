@@ -2158,3 +2158,132 @@ test('pricing-page: composition integra header, pricing, faq, cta e footer na or
   // Rota não gera pageerror (padrão atual da suíte).
   expect(pageErrors).toEqual([]);
 });
+
+// Evolução 042 — composition Contact page (/library/contact-page): 1 teste
+// abrangente dual-project provando a integração (rota, metadata, Header com
+// destinos por atributo, h1, ContactSplit com submit demonstrativo → Alert
+// role="status", CTA com destinos reais, Footer, ordem das sections por
+// bounding box, âncora #contact nativa, link da shell, zero overflow, sem
+// pageerror). NÃO duplica os testes profundos dos forms de contato (cobertura
+// própria já existe) — prova apenas composição/integração, conforme plano T4.
+test('contact-page: composition integra header, hero, contact split, cta e footer na ordem aprovada', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  await page.goto('/library/contact-page');
+
+  // Rota abre diretamente com metadata própria.
+  await expect(page).toHaveTitle('Library · Contact Page | Svitordev UI Lab');
+
+  // Header presente (HeaderBasic data-driven pos-038) com nav local e action real.
+  // O nav desktop do HeaderBasic é hidden abaixo de md (MobileNav assume no mobile) —
+  // os destinos são provados por atributo (querySelectorAll), sem depender de
+  // visibilidade/role por viewport.
+  const headerHrefs = await page.evaluate(() =>
+    [...document.querySelectorAll('header a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')]),
+  );
+  expect(headerHrefs).toContainEqual(['Contato', '#contact']);
+  expect(headerHrefs).toContainEqual(['Falar com a equipe', '#contact']);
+  // Marca do header presente (link "SuaEmpresa" — prefix+suffix do HeaderBasic).
+  await expect(page.getByRole('link', { name: 'SuaEmpresa' }).first()).toBeVisible();
+
+  // Link da shell da Library para a nova rota presente (integração T3).
+  const shellHrefs = await page.evaluate(() =>
+    [...document.querySelectorAll('nav[aria-label="Navegação da biblioteca"] a')].map((a) => [
+      a.textContent?.trim(),
+      a.getAttribute('href'),
+    ]),
+  );
+  expect(shellHrefs).toContainEqual(['Contact Page', '/library/contact-page']);
+  // Showcase "Contacts" preservado (não substituído pela composition).
+  expect(shellHrefs).toContainEqual(['Contacts', '/library/contact']);
+
+  // Hero/intro (h1 da composition).
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Fale com a equipe e conte o que o seu negócio precisa.' }),
+  ).toBeVisible();
+
+  // Ordem COMPLETA da composition (AC-1): Header da composition → Hero (h1 da
+  // composition) → ContactSplit (h2) → CtaSplitActions (h2) → Footer —
+  // coordenadas verticais absolutas no documento (getBoundingClientRect().top
+  // + window.scrollY), ordem estritamente crescente em desktop e mobile.
+  // ATENÇÃO: a shell da Library também renderiza header/h1 (título da
+  // biblioteca) — os seletores devem mirar os elementos da COMPOSITION:
+  // header que contém a marca "SuaEmpresa" e o h1 com o texto da hero.
+  const docYs = await page.evaluate(() => {
+    const absTop = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
+    const header = [...document.querySelectorAll('header')].find((h) =>
+      h.textContent?.includes('SuaEmpresa'),
+    );
+    const h1 = [...document.querySelectorAll('h1')].find((h) =>
+      h.textContent?.includes('Fale com a equipe e conte o que o seu negócio precisa.'),
+    );
+    const h2s = [...document.querySelectorAll('h2')];
+    const contactHeading = h2s.find((h) => h.textContent?.includes('Conte um pouco sobre o que você precisa'));
+    const ctaHeading = h2s.find((h) => h.textContent?.includes('Prefere contato direto?'));
+    const footer = document.querySelector('footer');
+    return {
+      header: header ? absTop(header) : null,
+      h1: h1 ? absTop(h1) : null,
+      contact: contactHeading ? absTop(contactHeading) : null,
+      cta: ctaHeading ? absTop(ctaHeading) : null,
+      footer: footer ? absTop(footer) : null,
+    };
+  });
+  expect(docYs.header).not.toBeNull();
+  expect(docYs.h1).not.toBeNull();
+  expect(docYs.contact).not.toBeNull();
+  expect(docYs.cta).not.toBeNull();
+  expect(docYs.footer).not.toBeNull();
+  const order = [docYs.header!, docYs.h1!, docYs.contact!, docYs.cta!, docYs.footer!];
+  for (let i = 1; i < order.length; i++) {
+    expect(order[i]).toBeGreaterThan(order[i - 1]);
+  }
+
+  // ContactSplit (028) presente: formulário com 4 campos e submit demonstrativo.
+  await expect(page.getByLabel('Nome')).toBeVisible();
+  await expect(page.getByLabel('E-mail ou WhatsApp')).toBeVisible();
+  await expect(page.getByLabel('Assunto')).toBeVisible();
+  await expect(page.getByLabel('Mensagem')).toBeVisible();
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page.getByRole('status')).toContainText('Demonstração concluída');
+
+  // Âncora #contact é NATIVA do ContactSplit (sem wrapper duplicado na page).
+  const contactSections = await page.evaluate(() => document.querySelectorAll('#contact').length);
+  expect(contactSections).toBe(1);
+
+  // Todas as âncoras locais usadas resolvem (AC-1): todo a[href^="#"] tem
+  // alvo existente no DOM (sem IDs mortos — arquitetura fechada da T1).
+  const deadAnchors = await page.evaluate(() =>
+    [...document.querySelectorAll('a[href^="#"]')]
+      .map((a) => a.getAttribute('href') as string)
+      .filter((href) => href.length > 1 && document.getElementById(href.slice(1)) === null),
+  );
+  expect(deadAnchors).toEqual([]);
+
+  // CTA final com destinos reais (protocolo + rota existente).
+  await expect(page.getByRole('link', { name: 'Falar com um especialista' })).toHaveAttribute(
+    'href',
+    'mailto:contato@suaempresa.com',
+  );
+  await expect(page.getByRole('link', { name: 'Ver o blog' }).first()).toHaveAttribute('href', '/blog');
+
+  // Footer presente (FooterColumns data-driven 040).
+  await expect(page.locator('footer').filter({ hasText: '©' })).toBeVisible();
+
+  // Zero href="#" na página (destinos reais).
+  const deadLinks = await page.evaluate(() =>
+    [...document.querySelectorAll('a')].filter((a) => a.getAttribute('href') === '#').length,
+  );
+  expect(deadLinks).toBe(0);
+
+  // Zero overflow horizontal.
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth === document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+
+  // Rota não gera pageerror (padrão atual da suíte).
+  expect(pageErrors).toEqual([]);
+});
