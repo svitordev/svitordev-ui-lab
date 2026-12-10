@@ -277,6 +277,12 @@ Command exited with code 1
 - **Contagem real no código: 14 inalterada** (14 sections). **QLT-005 permanece ISSUE_CONFIRMED / ABERTO** — falta migrar 14. **Sem nova dívida criada.**
 - Gate: +1 teste Playwright dual-project abrangente da composition (rota/metadata, header com destinos por atributo escopados ao header da composition, shell com "About Page" + "Abouts" preservado, h1, ordem COMPLETA por coordenadas absolutas, 3 h3 + supportingText do AboutTimeline, 4 métricas do StatsGrid, `#about` único no DOM, todas as âncoras `a[href^="#"]` resolvem, CTA escopado à section com destinos reais, footer, zero `href="#"`, zero overflow, sem pageerror). Suíte 68 testes / 136 execuções — 130 passed + 6 skipped; lint 0/0; build PASS (27 rotas); `git diff --check` limpo. **QLT-003/006/007 VERIFIED preservados. QLT-011 preservado.**
 
+**Verificação (Evolução 044, 2026-12-10):**
+
+- **Nenhuma migração nesta evolução** — a 044 é composition (page direta `/library/services-page` montada exclusivamente com peças existentes: `HeaderBasic` 038, `HeroPrimary` 031, `ServicesGridSimple` 036, `ServicesWithIcons` 036, `GalleryTabs` 034, `TestimonialsRatingCards` 009, `FaqAccordion` 018, `CtaSplitActions` 001, `FooterColumns` 040 — todos já data-driven). Nenhum componente novo, nenhum contrato modificado, nenhuma refatoração fora do escopo (wrapper `id="services"` criado na page — nenhum component Services/Gallery/Testimonials/FAQ renderiza ID nativo, decisão da auditoria T1).
+- **Contagem real no código: 14 inalterada** (14 sections). **QLT-005 permanece ISSUE_CONFIRMED / ABERTO** — falta migrar 14. **Sem nova dívida criada.**
+- Gate: +1 teste Playwright dual-project abrangente da composition (rota/metadata, header com destinos por atributo escopados ao header da composition, shell com "Services Page" + "Services" preservado, h1, ordem COMPLETA por coordenadas absolutas, 6 headings de services, transição de tabs do GalleryTabs nos dois lados, FAQ com `aria-expanded` + visibilidade da resposta nos dois lados, 3 depoimentos reais visíveis, `#services` único no DOM, todas as âncoras `a[href^="#"]` resolvem, CTA escopado à section com destinos reais, footer, zero `href="#"`, zero overflow, sem pageerror). Suíte 69 testes / 138 execuções — 132 passed + 6 skipped; lint 0/0; build PASS (28 rotas); `git diff --check` limpo. **QLT-003/006/007 VERIFIED preservados. QLT-011 preservado.**
+
 **Arquivo(s):** `components/site/**`, `components/sections/**`
 
 **Comportamento atual:** Conteúdo fixo; personalização exige editar o componente.

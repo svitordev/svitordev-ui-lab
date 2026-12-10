@@ -2451,3 +2451,236 @@ test('about-page: composition integra header, hero, timeline, stats, cta e foote
   // Rota não gera pageerror (padrão atual da suíte).
   expect(pageErrors).toEqual([]);
 });
+
+// Evolução 044 — composition Services page (/library/services-page): 1 teste
+// abrangente dual-project provando a integração (rota, metadata, Header com
+// destinos por atributo, shell com "Services Page" + "Services" preservado,
+// h1, ordem COMPLETA da composition por coordenadas verticais absolutas,
+// ServicesGridSimple + ServicesWithIcons + GalleryTabs + TestimonialsRatingCards
+// + FaqAccordion com dados do consumer, wrapper #services único, todas as
+// âncoras resolvem, CTA com destinos reais, footer, zero overflow, sem
+// pageerror). NÃO duplica os testes profundos dos showcases (services,
+// gallery, testimonials, faq) — prova apenas composição/integração.
+test('services-page: composition integra header, hero, services, gallery, testimonials, faq, cta e footer na ordem aprovada', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  await page.goto('/library/services-page');
+
+  // Rota abre diretamente com metadata própria.
+  await expect(page).toHaveTitle('Library · Services Page | Svitordev UI Lab');
+
+  // Header presente (HeaderBasic data-driven pos-038) com nav local e action real.
+  // O nav desktop do HeaderBasic é hidden abaixo de md (MobileNav assume no mobile) —
+  // os destinos são provados por atributo (querySelectorAll), sem depender de
+  // visibilidade/role por viewport. ESCOPO: apenas o <header> da composition
+  // (o que contém a marca "SuaEmpresa") — o header da LibraryShell não é
+  // misturado. Valida TODOS os destinos de navItems + action do headerData
+  // em app/library/services-page/page.tsx.
+  const headerHrefs = await page.evaluate(() => {
+    const header = [...document.querySelectorAll('header')].find((h) =>
+      h.textContent?.includes('SuaEmpresa'),
+    );
+    return header
+      ? [...header.querySelectorAll('a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')])
+      : [];
+  });
+  expect(headerHrefs).toContainEqual(['Serviços', '#services']);
+  expect(headerHrefs).toContainEqual(['Solicitar orçamento', '#services']);
+  // TODOS os destinos de headerData validados por atributo: href da marca
+  // ("/" — prefix+suffix do HeaderBasic) + navItems + action.
+  expect(headerHrefs).toContainEqual(['SuaEmpresa', '/']);
+  // Marca do header presente (link "SuaEmpresa" — prefix+suffix do HeaderBasic),
+  // ESCOPO: dentro do <header> da composition (sem .first() global).
+  const compositionHeader = page.locator('header').filter({ hasText: 'SuaEmpresa' });
+  await expect(compositionHeader.getByRole('link', { name: 'SuaEmpresa' })).toBeVisible();
+
+  // Link da shell da Library para a nova rota presente (integração T3).
+  const shellHrefs = await page.evaluate(() =>
+    [...document.querySelectorAll('nav[aria-label="Navegação da biblioteca"] a')].map((a) => [
+      a.textContent?.trim(),
+      a.getAttribute('href'),
+    ]),
+  );
+  expect(shellHrefs).toContainEqual(['Services Page', '/library/services-page']);
+  // Showcase "Services" preservado (não substituído pela composition).
+  expect(shellHrefs).toContainEqual(['Services', '/library/services']);
+
+  // Hero/intro (h1 da composition).
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Soluções completas para o crescimento do seu negócio.' }),
+  ).toBeVisible();
+
+  // Ordem COMPLETA da composition: Header da composition → Hero (h1 da
+  // composition) → ServicesGridSimple (h2) → ServicesWithIcons (h2) →
+  // GalleryTabs (h2) → TestimonialsRatingCards (h2) → FaqAccordion (h2) →
+  // CtaSplitActions (h2) → Footer — coordenadas verticais absolutas no
+  // documento (getBoundingClientRect().top + window.scrollY), ordem
+  // estritamente crescente em desktop e mobile. ATENÇÃO: a shell da Library
+  // também renderiza header/h1 (título da biblioteca) — os seletores miram
+  // os elementos da COMPOSITION: header que contém a marca "SuaEmpresa" e o
+  // h1 com o texto da hero.
+  const docYs = await page.evaluate(() => {
+    const absTop = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
+    const header = [...document.querySelectorAll('header')].find((h) =>
+      h.textContent?.includes('SuaEmpresa'),
+    );
+    const h1 = [...document.querySelectorAll('h1')].find((h) =>
+      h.textContent?.includes('Soluções completas para o crescimento do seu negócio.'),
+    );
+    const h2s = [...document.querySelectorAll('h2')];
+    const gridHeading = h2s.find((h) => h.textContent?.includes('Como sua empresa ajuda os clientes'));
+    const iconsHeading = h2s.find((h) => h.textContent?.includes('Serviços que geram resultado para o seu negócio'));
+    const galleryHeading = h2s.find((h) => h.textContent?.includes('Conheça alguns dos nossos trabalhos'));
+    const testimonialsHeading = h2s.find((h) => h.textContent?.includes('O que os clientes dizem, em estrelas.'));
+    const faqHeading = h2s.find((h) => h.textContent?.includes('Perguntas frequentes'));
+    const ctaHeading = h2s.find((h) => h.textContent?.includes('Quer saber como podemos ajudar o seu negócio?'));
+    // Footer da COMPOSITION (contém "©" do copyright) — consistente com o
+    // filtro de header/h1/h2 e com a asserção de visibilidade do footer.
+    const footer = [...document.querySelectorAll('footer')].find((f) => f.textContent?.includes('©'));
+    return {
+      header: header ? absTop(header) : null,
+      h1: h1 ? absTop(h1) : null,
+      grid: gridHeading ? absTop(gridHeading) : null,
+      icons: iconsHeading ? absTop(iconsHeading) : null,
+      gallery: galleryHeading ? absTop(galleryHeading) : null,
+      testimonials: testimonialsHeading ? absTop(testimonialsHeading) : null,
+      faq: faqHeading ? absTop(faqHeading) : null,
+      cta: ctaHeading ? absTop(ctaHeading) : null,
+      footer: footer ? absTop(footer) : null,
+    };
+  });
+  expect(docYs.header).not.toBeNull();
+  expect(docYs.h1).not.toBeNull();
+  expect(docYs.grid).not.toBeNull();
+  expect(docYs.icons).not.toBeNull();
+  expect(docYs.gallery).not.toBeNull();
+  expect(docYs.testimonials).not.toBeNull();
+  expect(docYs.faq).not.toBeNull();
+  expect(docYs.cta).not.toBeNull();
+  expect(docYs.footer).not.toBeNull();
+  const order = [
+    docYs.header!,
+    docYs.h1!,
+    docYs.grid!,
+    docYs.icons!,
+    docYs.gallery!,
+    docYs.testimonials!,
+    docYs.faq!,
+    docYs.cta!,
+    docYs.footer!,
+  ];
+  for (let i = 1; i < order.length; i++) {
+    expect(order[i]).toBeGreaterThan(order[i - 1]);
+  }
+
+  // ServicesGridSimple (036) presente com os dados do consumer
+  // (servicesGridSimpleData em app/library/services-page/page.tsx). Leve —
+  // não duplica os testes profundos do showcase /library/services.
+  await expect(page.getByRole('heading', { name: 'Serviços principais' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Atendimento personalizado' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Suporte e acompanhamento' })).toBeVisible();
+
+  // ServicesWithIcons (036) presente com os dados do consumer
+  // (servicesWithIconsData em app/library/services-page/page.tsx).
+  await expect(page.getByRole('heading', { name: 'Atendimento especializado' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Gestão e organização' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Otimização de processos' })).toBeVisible();
+
+  // GalleryTabs (034) presente com as abas do consumer (gallerySets). O
+  // primitive Tabs é uncontrolled (defaultValue = primeiro conjunto) — só o
+  // conteúdo da aba ativa é visível. Transição REAL provada nos dois lados:
+  // antes do clique o conteúdo do Conjunto B NÃO está visível; após clicar
+  // em "Conjunto B" o conteúdo dele aparece E o do Conjunto A some.
+  await expect(page.getByRole('tab', { name: 'Conjunto A' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Conjunto B' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Conjunto C' })).toBeVisible();
+  await expect(page.getByText('Peça de destaque')).toBeVisible();
+  await expect(page.getByText('Outro conjunto, mesmos dados de contrato')).toBeHidden();
+  await page.getByRole('tab', { name: 'Conjunto B' }).click();
+  await expect(page.getByText('Outro conjunto, mesmos dados de contrato')).toBeVisible();
+  await expect(page.getByText('Peça de destaque')).toBeHidden();
+
+  // TestimonialsRatingCards presente com os dados do consumer
+  // (testimonialsItems em app/library/services-page/page.tsx): quotes
+  // reais, autores, cargos e fallbacks de avatar.
+  await expect(
+    page.getByText('“Resumo direto: organizou a rotina e melhorou o atendimento.”'),
+  ).toBeVisible();
+  await expect(
+    page.getByText('“A implantação foi tranquila, o time acompanhou cada etapa com clareza, e o resultado apareceu já nas primeiras semanas de uso no dia a dia da equipe.”'),
+  ).toBeVisible();
+  await expect(page.getByText('“Suporte atencioso do começo ao fim do projeto.”')).toBeVisible();
+  await expect(page.getByText('Ana Souza')).toBeVisible();
+  await expect(page.getByText('Consultora')).toBeVisible();
+  await expect(page.getByText('Ricardo Almeida Albuquerque')).toBeVisible();
+  await expect(page.getByText('Diretor de Operações')).toBeVisible();
+  await expect(page.getByText('Beatriz Lima')).toBeVisible();
+  await expect(page.getByText('RA', { exact: true })).toBeVisible();
+  await expect(page.getByText('BL', { exact: true })).toBeVisible();
+
+  // FaqAccordion presente com as perguntas do consumer (faqData). A
+  // expansibilidade REAL é provada nos dois estados: antes do clique o
+  // botão está com aria-expanded="false" e a resposta oculta; após o
+  // clique aria-expanded="true" e a resposta visível.
+  const firstFaqButton = page.getByRole('button', { name: 'Como funciona o atendimento inicial?' });
+  await expect(firstFaqButton).toBeVisible();
+  await expect(firstFaqButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(
+    page.getByText('Fazemos uma conversa diagnóstico para entender as suas necessidades e propor o formato de atendimento mais adequado.'),
+  ).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Os serviços podem ser personalizados?' })).toBeVisible();
+  await firstFaqButton.click();
+  await expect(firstFaqButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(
+    page.getByText('Fazemos uma conversa diagnóstico para entender as suas necessidades e propor o formato de atendimento mais adequado.'),
+  ).toBeVisible();
+
+  // Wrapper #services é o ÚNICO na rota (nenhum component Services/Gallery/
+  // Testimonials/FAQ renderiza ID nativo).
+  const servicesSections = await page.evaluate(() => document.querySelectorAll('#services').length);
+  expect(servicesSections).toBe(1);
+
+  // Todas as âncoras locais usadas resolvem: todo a[href^="#"] tem alvo
+  // existente no DOM (sem IDs mortos — arquitetura fechada da T1).
+  const deadAnchors = await page.evaluate(() =>
+    [...document.querySelectorAll('a[href^="#"]')]
+      .map((a) => a.getAttribute('href') as string)
+      .filter((href) => href.length > 1 && document.getElementById(href.slice(1)) === null),
+  );
+  expect(deadAnchors).toEqual([]);
+
+  // CTA final com destinos reais (protocolo + rota existente). ESCOPO: as
+  // asserções miram a section do CtaSplitActions (ancestral <section> do h2
+  // da CTA) — sem .first() global, validando visibilidade + href exato
+  // dentro do próprio CTA.
+  const ctaSection = page
+    .getByRole('heading', { level: 2, name: 'Quer saber como podemos ajudar o seu negócio?' })
+    .locator('xpath=ancestor::section[1]');
+  await expect(ctaSection.getByRole('link', { name: 'Falar com um especialista' })).toBeVisible();
+  await expect(ctaSection.getByRole('link', { name: 'Falar com um especialista' })).toHaveAttribute(
+    'href',
+    'mailto:contato@suaempresa.com',
+  );
+  await expect(ctaSection.getByRole('link', { name: 'Ver o blog' })).toBeVisible();
+  await expect(ctaSection.getByRole('link', { name: 'Ver o blog' })).toHaveAttribute('href', '/blog');
+
+  // Footer presente (FooterColumns data-driven 040).
+  await expect(page.locator('footer').filter({ hasText: '©' })).toBeVisible();
+
+  // Zero href="#" na página (destinos reais).
+  const deadLinks = await page.evaluate(() =>
+    [...document.querySelectorAll('a')].filter((a) => a.getAttribute('href') === '#').length,
+  );
+  expect(deadLinks).toBe(0);
+
+  // Zero overflow horizontal.
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth === document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+
+  // Rota não gera pageerror (padrão atual da suíte).
+  expect(pageErrors).toEqual([]);
+});

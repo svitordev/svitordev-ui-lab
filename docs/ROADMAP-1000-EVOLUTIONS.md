@@ -386,7 +386,7 @@ Working tree limpo em `main` (HEAD = origin/main), roadmap aprovado, nenhuma dep
 
 # Lote 02 — Evoluções 026–050
 
-**Status:** **EM EXECUÇÃO** — planejado na repriorização ao fim do Lote 01 (2026-11-09). **026 ✅ VERIFIED (2026-11-09)**; **027 ✅ VERIFIED (2026-11-09)**; **028 ✅ VERIFIED (2026-11-10)**; **029 ✅ VERIFIED (2026-11-10)**; **030 ✅ VERIFIED (2026-11-10)**; **031 ✅ VERIFIED (2026-11-11)**; **032 ✅ VERIFIED (2026-11-11)**; **033 ✅ VERIFIED (2026-11-12)**; **034 ✅ VERIFIED (2026-11-12)**; **035 ✅ VERIFIED (2026-11-12)**; **036 ✅ VERIFIED (2026-11-16)**; **037 ✅ VERIFIED (2026-11-19)**; **038 ✅ VERIFIED (2026-11-19)**; **039 ✅ VERIFIED (2026-11-20)**; **040 ✅ VERIFIED (2026-12-07)**; **041 ✅ VERIFIED (2026-12-08)**; **042 ✅ VERIFIED (2026-12-09)**; **043 ✅ VERIFIED (2026-12-09)**; 044–050 planejadas e não iniciadas. Próxima execução: **044**.
+**Status:** **EM EXECUÇÃO** — planejado na repriorização ao fim do Lote 01 (2026-11-09). **026 ✅ VERIFIED (2026-11-09)**; **027 ✅ VERIFIED (2026-11-09)**; **028 ✅ VERIFIED (2026-11-10)**; **029 ✅ VERIFIED (2026-11-10)**; **030 ✅ VERIFIED (2026-11-10)**; **031 ✅ VERIFIED (2026-11-11)**; **032 ✅ VERIFIED (2026-11-11)**; **033 ✅ VERIFIED (2026-11-12)**; **034 ✅ VERIFIED (2026-11-12)**; **035 ✅ VERIFIED (2026-11-12)**; **036 ✅ VERIFIED (2026-11-16)**; **037 ✅ VERIFIED (2026-11-19)**; **038 ✅ VERIFIED (2026-11-19)**; **039 ✅ VERIFIED (2026-11-20)**; **040 ✅ VERIFIED (2026-12-07)**; **041 ✅ VERIFIED (2026-12-08)**; **042 ✅ VERIFIED (2026-12-09)**; **043 ✅ VERIFIED (2026-12-09)**; **044 ✅ VERIFIED (2026-12-10)**; 045–050 planejadas e não iniciadas. Próxima execução: **045**.
 
 ## Visão geral
 
@@ -414,7 +414,7 @@ O lote abre com a dívida real de confiança do template (026 — QLT-003) e com
 | 041 | Composition: Pricing page ✅ VERIFIED | composition | Página completa com peças existentes (billing toggle já próprio — sem Tabs); Header/Footer data-driven pos-038/040 reutilizados sem modificar contratos | `/library/pricing-page` + teste | — | 040 | Médio |
 | 042 | Composition: Contact page ✅ VERIFIED | composition | Página completa: forms corrigidos + Alert + footer + peças existentes | `/library/contact-page` + teste | — | 027, 028, 040 | Médio |
 | 043 | Composition: About page ✅ VERIFIED | composition | Página completa com AboutTimeline migrada | rota dedicada | — | 037, 040 | Médio |
-| 044 | Composition: Services page | composition | Valida as migrações com consumer real: services migrados + Gallery + testimonials + FAQ + CTA + footer | rota dedicada + teste | — | 034, 036, 040 | Médio |
+| 044 | Composition: Services page ✅ VERIFIED | composition | Valida as migrações com consumer real: services migrados + Gallery + testimonials + FAQ + CTA + footer | rota dedicada + teste | — | 034, 036, 040 | Médio |
 | 045 | Blog: article layout | composition | Breadcrumbs + Avatar + post relacionado real + semântica de artigo; sem paginação artificial; sem author/schema sem contrato | evolução blog + teste | — | 033 | Médio |
 | 046 | Composition: SaaS landing | composition | 2ª landing completa; peças novas só quando semanticamente adequadas; **consumer do Consent banner** e do Header with dropdown navigation | rota dedicada + teste | — | 035, 039, 040 | Médio |
 | 047 | Loading states com Skeleton | quality | Skeleton ganha consumidores reais: `loading.tsx` em `/blog` e `/blog/[slug]` (valor real para projetos derivados com dados; não criar loading só para marcar uso) | 2 loading.tsx + teste | — | 045 | Pequeno |
@@ -461,12 +461,12 @@ Aplicada estritamente: cada primitive novo tem consumer real nomeado dentro do l
 
 | Component novo | Evolução | Consumer real | Evolução consumer |
 |---|---|---|---|
-| Alert | 027 | Contact forms (feedback demo) | 028, 042 |
-| Tabs | 029 | Gallery (alternar conjuntos) | 034 |
+| Alert | 027 | Contact forms (feedback demo) | 028 ✅, 042 ✅ |
+| Tabs | 029 | Gallery (alternar conjuntos) | 034 ✅ |
 | Breadcrumbs | 033 | Blog article layout | 045 |
 | Consent preferences banner | 035 | SaaS landing | 046 |
 | DropdownMenu | 039 ✅ | HeaderWithDropdown (`components/site/headers/header-with-dropdown.tsx`) | 039 ✅ (mesma evolução) |
-| Gallery | 034 | Composition: Services page | 044 |
+| Gallery | 034 | Composition: Services page | 044 ✅ |
 
 ## Findings no lote
 

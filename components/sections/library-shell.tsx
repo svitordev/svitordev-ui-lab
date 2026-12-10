@@ -28,6 +28,7 @@ const sectionLinks = [
   { href: "/library/pricing-page", label: "Pricing Page" },
   { href: "/library/contact-page", label: "Contact Page" },
   { href: "/library/about-page", label: "About Page" },
+  { href: "/library/services-page", label: "Services Page" },
 ];
 
 export function SectionsShell({ children }: { children: React.ReactNode }) {
