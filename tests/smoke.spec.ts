@@ -2287,3 +2287,167 @@ test('contact-page: composition integra header, hero, contact split, cta e foote
   // Rota não gera pageerror (padrão atual da suíte).
   expect(pageErrors).toEqual([]);
 });
+
+// Evolução 043 — composition About page (/library/about-page): 1 teste
+// abrangente dual-project provando a integração (rota, metadata, Header com
+// destinos por atributo, shell com "About Page" + "Abouts" preservado, h1,
+// ordem COMPLETA da composition por coordenadas verticais absolutas,
+// AboutTimeline + StatsGrid com dados do consumer, wrapper #about único,
+// todas as âncoras resolvem, CTA com destinos reais, footer, zero
+// overflow, sem pageerror). NÃO duplica os testes profundos de AboutTimeline
+// (cobertura própria já existe) — prova apenas composição/integração.
+test('about-page: composition integra header, hero, timeline, stats, cta e footer na ordem aprovada', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  await page.goto('/library/about-page');
+
+  // Rota abre diretamente com metadata própria.
+  await expect(page).toHaveTitle('Library · About Page | Svitordev UI Lab');
+
+  // Header presente (HeaderBasic data-driven pos-038) com nav local e action real.
+  // O nav desktop do HeaderBasic é hidden abaixo de md (MobileNav assume no mobile) —
+  // os destinos são provados por atributo (querySelectorAll), sem depender de
+  // visibilidade/role por viewport. ESCOPO: apenas o <header> da composition
+  // (o que contém a marca "SuaEmpresa") — o header da LibraryShell não é
+  // misturado. Valida TODOS os destinos de navItems + action do headerData
+  // em app/library/about-page/page.tsx.
+  const headerHrefs = await page.evaluate(() => {
+    const header = [...document.querySelectorAll('header')].find((h) =>
+      h.textContent?.includes('SuaEmpresa'),
+    );
+    return header
+      ? [...header.querySelectorAll('a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')])
+      : [];
+  });
+  expect(headerHrefs).toContainEqual(['Sobre', '#about']);
+  expect(headerHrefs).toContainEqual(['Falar com a equipe', '#about']);
+  // Marca do header presente (link "SuaEmpresa" — prefix+suffix do HeaderBasic).
+  await expect(page.getByRole('link', { name: 'SuaEmpresa' }).first()).toBeVisible();
+
+  // Link da shell da Library para a nova rota presente (integração T3).
+  const shellHrefs = await page.evaluate(() =>
+    [...document.querySelectorAll('nav[aria-label="Navegação da biblioteca"] a')].map((a) => [
+      a.textContent?.trim(),
+      a.getAttribute('href'),
+    ]),
+  );
+  expect(shellHrefs).toContainEqual(['About Page', '/library/about-page']);
+  // Showcase "Abouts" preservado (não substituído pela composition).
+  expect(shellHrefs).toContainEqual(['Abouts', '/library/about']);
+
+  // Hero/intro (h1 da composition).
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Conheça a história e os números por trás do nosso trabalho.' }),
+  ).toBeVisible();
+
+  // Ordem COMPLETA da composition: Header da composition → Hero (h1 da
+  // composition) → AboutTimeline (h2) → StatsGrid (h2) → CtaSplitActions
+  // (h2) → Footer — coordenadas verticais absolutas no documento
+  // (getBoundingClientRect().top + window.scrollY), ordem estritamente
+  // crescente em desktop e mobile. ATENÇÃO: a shell da Library também
+  // renderiza header/h1 (título da biblioteca) — os seletores miram os
+  // elementos da COMPOSITION: header que contém a marca "SuaEmpresa" e o h1
+  // com o texto da hero.
+  const docYs = await page.evaluate(() => {
+    const absTop = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
+    const header = [...document.querySelectorAll('header')].find((h) =>
+      h.textContent?.includes('SuaEmpresa'),
+    );
+    const h1 = [...document.querySelectorAll('h1')].find((h) =>
+      h.textContent?.includes('Conheça a história e os números por trás do nosso trabalho.'),
+    );
+    const h2s = [...document.querySelectorAll('h2')];
+    const timelineHeading = h2s.find((h) => h.textContent?.includes('Um pouco da nossa trajetória'));
+    const statsHeading = h2s.find((h) => h.textContent?.includes('Resultados que falam pelo nosso trabalho'));
+    const ctaHeading = h2s.find((h) => h.textContent?.includes('Quer saber como podemos ajudar o seu negócio?'));
+    // Footer da COMPOSITION (contém "©" do copyright) — consistente com o
+    // filtro de header/h1/h2 e com a asserção de visibilidade do footer.
+    const footer = [...document.querySelectorAll('footer')].find((f) => f.textContent?.includes('©'));
+    return {
+      header: header ? absTop(header) : null,
+      h1: h1 ? absTop(h1) : null,
+      timeline: timelineHeading ? absTop(timelineHeading) : null,
+      stats: statsHeading ? absTop(statsHeading) : null,
+      cta: ctaHeading ? absTop(ctaHeading) : null,
+      footer: footer ? absTop(footer) : null,
+    };
+  });
+  expect(docYs.header).not.toBeNull();
+  expect(docYs.h1).not.toBeNull();
+  expect(docYs.timeline).not.toBeNull();
+  expect(docYs.stats).not.toBeNull();
+  expect(docYs.cta).not.toBeNull();
+  expect(docYs.footer).not.toBeNull();
+  const order = [docYs.header!, docYs.h1!, docYs.timeline!, docYs.stats!, docYs.cta!, docYs.footer!];
+  for (let i = 1; i < order.length; i++) {
+    expect(order[i]).toBeGreaterThan(order[i - 1]);
+  }
+
+  // AboutTimeline (037) presente com TODOS os dados do consumer
+  // (aboutTimelineData em app/library/about-page/page.tsx): 3 headings h3 +
+  // supportingText. Leve — não duplica os testes profundos do showcase.
+  await expect(page.getByRole('heading', { level: 3, name: 'Início das atividades' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'Crescimento e consolidação' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'Atuação atual' })).toBeVisible();
+  await expect(page.getByText('Você pode adaptar os textos dessa linha do tempo')).toBeVisible();
+
+  // StatsGrid (005) presente com TODOS os 4 valores de métricas do consumer
+  // (statsData em app/library/about-page/page.tsx). Leve — não duplica o
+  // teste profundo do showcase /library/stats.
+  await expect(page.getByText('120+')).toBeVisible();
+  await expect(page.getByText('Clientes atendidos')).toBeVisible();
+  await expect(page.getByText('8', { exact: true })).toBeVisible();
+  await expect(page.getByText('Anos de atuação')).toBeVisible();
+  await expect(page.getByText('98%')).toBeVisible();
+  await expect(page.getByText('Satisfação')).toBeVisible();
+  await expect(page.getByText('15', { exact: true })).toBeVisible();
+  await expect(page.getByText('Especialidades')).toBeVisible();
+
+  // Wrapper #about é o ÚNICO na rota (nenhum component About/Stats renderiza ID).
+  const aboutSections = await page.evaluate(() => document.querySelectorAll('#about').length);
+  expect(aboutSections).toBe(1);
+
+  // Todas as âncoras locais usadas resolvem: todo a[href^="#"] tem alvo
+  // existente no DOM (sem IDs mortos — arquitetura fechada da T1).
+  const deadAnchors = await page.evaluate(() =>
+    [...document.querySelectorAll('a[href^="#"]')]
+      .map((a) => a.getAttribute('href') as string)
+      .filter((href) => href.length > 1 && document.getElementById(href.slice(1)) === null),
+  );
+  expect(deadAnchors).toEqual([]);
+
+  // CTA final com destinos reais (protocolo + rota existente). ESCOPO: as
+  // asserções miram a section do CtaSplitActions (ancestral <section> do h2
+  // da CTA) — sem .first() global, validando visibilidade + href exato
+  // dentro do próprio CTA.
+  const ctaSection = page
+    .getByRole('heading', { level: 2, name: 'Quer saber como podemos ajudar o seu negócio?' })
+    .locator('xpath=ancestor::section[1]');
+  await expect(ctaSection.getByRole('link', { name: 'Falar com um especialista' })).toBeVisible();
+  await expect(ctaSection.getByRole('link', { name: 'Falar com um especialista' })).toHaveAttribute(
+    'href',
+    'mailto:contato@suaempresa.com',
+  );
+  await expect(ctaSection.getByRole('link', { name: 'Ver o blog' })).toBeVisible();
+  await expect(ctaSection.getByRole('link', { name: 'Ver o blog' })).toHaveAttribute('href', '/blog');
+
+  // Footer presente (FooterColumns data-driven 040).
+  await expect(page.locator('footer').filter({ hasText: '©' })).toBeVisible();
+
+  // Zero href="#" na página (destinos reais).
+  const deadLinks = await page.evaluate(() =>
+    [...document.querySelectorAll('a')].filter((a) => a.getAttribute('href') === '#').length,
+  );
+  expect(deadLinks).toBe(0);
+
+  // Zero overflow horizontal.
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth === document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+
+  // Rota não gera pageerror (padrão atual da suíte).
+  expect(pageErrors).toEqual([]);
+});

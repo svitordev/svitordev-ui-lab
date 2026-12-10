@@ -386,7 +386,7 @@ Working tree limpo em `main` (HEAD = origin/main), roadmap aprovado, nenhuma dep
 
 # Lote 02 — Evoluções 026–050
 
-**Status:** **EM EXECUÇÃO** — planejado na repriorização ao fim do Lote 01 (2026-11-09). **026 ✅ VERIFIED (2026-11-09)**; **027 ✅ VERIFIED (2026-11-09)**; **028 ✅ VERIFIED (2026-11-10)**; **029 ✅ VERIFIED (2026-11-10)**; **030 ✅ VERIFIED (2026-11-10)**; **031 ✅ VERIFIED (2026-11-11)**; **032 ✅ VERIFIED (2026-11-11)**; **033 ✅ VERIFIED (2026-11-12)**; **034 ✅ VERIFIED (2026-11-12)**; **035 ✅ VERIFIED (2026-11-12)**; **036 ✅ VERIFIED (2026-11-16)**; **037 ✅ VERIFIED (2026-11-19)**; **038 ✅ VERIFIED (2026-11-19)**; **039 ✅ VERIFIED (2026-11-20)**; **040 ✅ VERIFIED (2026-12-07)**; **041 ✅ VERIFIED (2026-12-08)**; **042 ✅ VERIFIED (2026-12-09)**; 043–050 planejadas e não iniciadas. Próxima execução: **043**.
+**Status:** **EM EXECUÇÃO** — planejado na repriorização ao fim do Lote 01 (2026-11-09). **026 ✅ VERIFIED (2026-11-09)**; **027 ✅ VERIFIED (2026-11-09)**; **028 ✅ VERIFIED (2026-11-10)**; **029 ✅ VERIFIED (2026-11-10)**; **030 ✅ VERIFIED (2026-11-10)**; **031 ✅ VERIFIED (2026-11-11)**; **032 ✅ VERIFIED (2026-11-11)**; **033 ✅ VERIFIED (2026-11-12)**; **034 ✅ VERIFIED (2026-11-12)**; **035 ✅ VERIFIED (2026-11-12)**; **036 ✅ VERIFIED (2026-11-16)**; **037 ✅ VERIFIED (2026-11-19)**; **038 ✅ VERIFIED (2026-11-19)**; **039 ✅ VERIFIED (2026-11-20)**; **040 ✅ VERIFIED (2026-12-07)**; **041 ✅ VERIFIED (2026-12-08)**; **042 ✅ VERIFIED (2026-12-09)**; **043 ✅ VERIFIED (2026-12-09)**; 044–050 planejadas e não iniciadas. Próxima execução: **044**.
 
 ## Visão geral
 
@@ -413,7 +413,7 @@ O lote abre com a dívida real de confiança do template (026 — QLT-003) e com
 | 040 | Migrar footers×3 para contrato ✅ VERIFIED | refactor | QLT-005 incremental (17 → 14 — os 3 footers saem da dívida) | 3 contratos + demos | QLT-005 (17→14, aberto) | 026 | Médio |
 | 041 | Composition: Pricing page ✅ VERIFIED | composition | Página completa com peças existentes (billing toggle já próprio — sem Tabs); Header/Footer data-driven pos-038/040 reutilizados sem modificar contratos | `/library/pricing-page` + teste | — | 040 | Médio |
 | 042 | Composition: Contact page ✅ VERIFIED | composition | Página completa: forms corrigidos + Alert + footer + peças existentes | `/library/contact-page` + teste | — | 027, 028, 040 | Médio |
-| 043 | Composition: About page | composition | Página completa com AboutTimeline migrada | rota dedicada | — | 037, 040 | Médio |
+| 043 | Composition: About page ✅ VERIFIED | composition | Página completa com AboutTimeline migrada | rota dedicada | — | 037, 040 | Médio |
 | 044 | Composition: Services page | composition | Valida as migrações com consumer real: services migrados + Gallery + testimonials + FAQ + CTA + footer | rota dedicada + teste | — | 034, 036, 040 | Médio |
 | 045 | Blog: article layout | composition | Breadcrumbs + Avatar + post relacionado real + semântica de artigo; sem paginação artificial; sem author/schema sem contrato | evolução blog + teste | — | 033 | Médio |
 | 046 | Composition: SaaS landing | composition | 2ª landing completa; peças novas só quando semanticamente adequadas; **consumer do Consent banner** e do Header with dropdown navigation | rota dedicada + teste | — | 035, 039, 040 | Médio |
