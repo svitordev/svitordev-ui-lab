@@ -35,6 +35,46 @@ test('blog retorna 404 para slug inexistente', async ({ page }) => {
   expect(response?.status()).toBe(404);
 });
 
+// Evolução 045 — article layout: breadcrumbs, semântica de artigo, Avatar editorial, post relacionado.
+test('blog article layout: breadcrumbs, artigo, avatar e relacionados', async ({ page }) => {
+  await page.goto('/blog/por-que-sua-empresa-precisa-de-um-site-hoje');
+
+  // Breadcrumbs (033): landmark nav com 3 níveis + aria-current no título.
+  const breadcrumb = page.getByRole('navigation', { name: 'breadcrumb' });
+  await expect(breadcrumb).toBeVisible();
+  await expect(breadcrumb.getByRole('link', { name: 'Home' })).toBeVisible();
+  await expect(breadcrumb.getByRole('link', { name: 'Blog' })).toBeVisible();
+  // BreadcrumbPage renderiza <span aria-current="page"> (não é link).
+  await expect(
+    breadcrumb.getByRole('link', { name: 'Por que sua empresa precisa de um site hoje' }),
+  ).not.toBeVisible();
+  await expect(
+    breadcrumb.locator('[aria-current="page"]'),
+  ).toHaveText('Por que sua empresa precisa de um site hoje');
+
+  // Semântica de artigo: article > header > time + h1.
+  const article = page.getByRole('article').first();
+  await expect(article).toBeVisible();
+  await expect(article.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(article.locator('time')).toBeVisible();
+
+  // Avatar editorial neutra (008): fallback "SL" + rótulo institucional visível.
+  await expect(page.getByText('SL')).toBeVisible();
+  await expect(page.getByText('Svitordev UI Lab')).toBeVisible();
+
+  // Post relacionado: seção com h2 + link real ao outro post.
+  await expect(page.getByRole('heading', { level: 2, name: 'Posts relacionados' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Quando é hora de sair da planilha e ir para um sistema web' }),
+  ).toBeVisible();
+
+  // Zero overflow horizontal.
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
+
 test('library redireciona para /library/headers', async ({ page }) => {
   await page.goto('/library');
 

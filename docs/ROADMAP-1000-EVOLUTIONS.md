@@ -386,7 +386,7 @@ Working tree limpo em `main` (HEAD = origin/main), roadmap aprovado, nenhuma dep
 
 # Lote 02 — Evoluções 026–050
 
-**Status:** **EM EXECUÇÃO** — planejado na repriorização ao fim do Lote 01 (2026-11-09). **026 ✅ VERIFIED (2026-11-09)**; **027 ✅ VERIFIED (2026-11-09)**; **028 ✅ VERIFIED (2026-11-10)**; **029 ✅ VERIFIED (2026-11-10)**; **030 ✅ VERIFIED (2026-11-10)**; **031 ✅ VERIFIED (2026-11-11)**; **032 ✅ VERIFIED (2026-11-11)**; **033 ✅ VERIFIED (2026-11-12)**; **034 ✅ VERIFIED (2026-11-12)**; **035 ✅ VERIFIED (2026-11-12)**; **036 ✅ VERIFIED (2026-11-16)**; **037 ✅ VERIFIED (2026-11-19)**; **038 ✅ VERIFIED (2026-11-19)**; **039 ✅ VERIFIED (2026-11-20)**; **040 ✅ VERIFIED (2026-12-07)**; **041 ✅ VERIFIED (2026-12-08)**; **042 ✅ VERIFIED (2026-12-09)**; **043 ✅ VERIFIED (2026-12-09)**; **044 ✅ VERIFIED (2026-12-10)**; 045–050 planejadas e não iniciadas. Próxima execução: **045**.
+**Status:** **EM EXECUÇÃO** — planejado na repriorização ao fim do Lote 01 (2026-11-09). **026 ✅ VERIFIED (2026-11-09)**; **027 ✅ VERIFIED (2026-11-09)**; **028 ✅ VERIFIED (2026-11-10)**; **029 ✅ VERIFIED (2026-11-10)**; **030 ✅ VERIFIED (2026-11-10)**; **031 ✅ VERIFIED (2026-11-11)**; **032 ✅ VERIFIED (2026-11-11)**; **033 ✅ VERIFIED (2026-11-12)**; **034 ✅ VERIFIED (2026-11-12)**; **035 ✅ VERIFIED (2026-11-12)**; **036 ✅ VERIFIED (2026-11-16)**; **037 ✅ VERIFIED (2026-11-19)**; **038 ✅ VERIFIED (2026-11-19)**; **039 ✅ VERIFIED (2026-11-20)**; **040 ✅ VERIFIED (2026-12-07)**; **041 ✅ VERIFIED (2026-12-08)**; **042 ✅ VERIFIED (2026-12-09)**; **043 ✅ VERIFIED (2026-12-09)**; **044 ✅ VERIFIED (2026-12-10)**; **045 ✅ VERIFIED (2026-12-10)**; 046–050 planejadas e não iniciadas. Próxima execução: **046**.
 
 ## Visão geral
 
@@ -415,7 +415,7 @@ O lote abre com a dívida real de confiança do template (026 — QLT-003) e com
 | 042 | Composition: Contact page ✅ VERIFIED | composition | Página completa: forms corrigidos + Alert + footer + peças existentes | `/library/contact-page` + teste | — | 027, 028, 040 | Médio |
 | 043 | Composition: About page ✅ VERIFIED | composition | Página completa com AboutTimeline migrada | rota dedicada | — | 037, 040 | Médio |
 | 044 | Composition: Services page ✅ VERIFIED | composition | Valida as migrações com consumer real: services migrados + Gallery + testimonials + FAQ + CTA + footer | rota dedicada + teste | — | 034, 036, 040 | Médio |
-| 045 | Blog: article layout | composition | Breadcrumbs + Avatar + post relacionado real + semântica de artigo; sem paginação artificial; sem author/schema sem contrato | evolução blog + teste | — | 033 | Médio |
+| 045 | Blog: article layout ✅ VERIFIED | composition | Breadcrumbs + Avatar + post relacionado real + semântica de artigo; sem paginação artificial; sem author/schema sem contrato | evolução blog + teste | — | 033 | Médio |
 | 046 | Composition: SaaS landing | composition | 2ª landing completa; peças novas só quando semanticamente adequadas; **consumer do Consent banner** e do Header with dropdown navigation | rota dedicada + teste | — | 035, 039, 040 | Médio |
 | 047 | Loading states com Skeleton | quality | Skeleton ganha consumidores reais: `loading.tsx` em `/blog` e `/blog/[slug]` (valor real para projetos derivados com dados; não criar loading só para marcar uso) | 2 loading.tsx + teste | — | 045 | Pequeno |
 | 048 | Skip link + focus audit | accessibility | Skip-to-content + auditoria de focus dos primitivos | skip link + teste | — | — | Pequeno |
