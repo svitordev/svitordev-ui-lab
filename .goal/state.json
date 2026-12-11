@@ -1,306 +1,256 @@
 {
   "version": 1,
-  "goal": "Evolucao 041 - Composition Pricing page reutilizando exclusivamente componentes existentes e maduros (precedente: /library/landing). Zero primitive novo, zero section nova, zero refatoracao fora do escopo, zero migracao QLT-005 (14 permanece). Header/Footer data-driven pos-038/040 reutilizados sem modificar contratos. Rota nova representando composition (nao substitui showcase /library/pricing). Zero novas dependências. Nao iniciar 042.",
+  "goal": "Evolucao 045 - Blog: article layout. Breadcrumbs (033) + Avatar (008) consumidos com consumer real: semantica de artigo no blog (/blog/[slug]); post relacionado real; sem paginacao artificial; sem author/schema sem contrato. Zero primitive novo, zero section nova, zero refatoracao fora do escopo, zero migracao QLT-005 (14 permanece). Zero novas dependencias. Nao iniciar 046.",
   "current": 4,
   "tasks": [
     {
       "id": "T1",
-      "description": "Auditoria de composition/pricing + arquitetura da pagina (sem alterar codigo de producao)",
+      "description": "Auditoria do blog atual (audit-only)",
       "acceptance": [
-        "precedentes de composition auditados (/library/landing e qualquer rota que componha multiplas sections): naming, path, metadata, wrappers, spacing, anchors, Header/Footer, dados no consumer, page direta vs component separado",
-        "todas as variants de pricing mapeadas (components/sections/pricing/**) com data-driven, interativo, consumer atual, adequacao para composition",
-        "componentes complementares auditados (Header, Hero, comparison/features, FAQ, CTA, Footer) — preferir data-driven/estaveis/sem divida QLT-005; nao usar a 041 para migrar component hardcoded",
-        "regra de composition registrada: REUTILIZAR existentes, nao criar primitives/sections, nao refatorar fora do escopo; blocker real registrado (BLOCKED) em vez de expandir escopo",
-        "objetivo da pagina derivado dos componentes reais (ordem nao obrigatoria); evitar sections redundantes",
-        "pricing principal definido (variant mais madura/adequada; sem multiplas tabelas concorrentes sem motivo)",
-        "dados: constantes locais tipadas no consumer; sem CMS/fixture global; sem duplicacao",
-        "destinos: CTAs com destinos reais existentes (anchors reais da composition ou consolidados como /#contact); nunca href=#",
-        "anchors: cada anchor precisa de consumer real; sem IDs mortos",
-        "Header/Footer: preferir data-driven pos-038/040; nao modificar contratos",
-        "responsividade planejada (375x667 e 1280x720, zero overflow); motion somente existente (sem Motion/GSAP)",
-        "QLT-005 previsto 14 -> 14 (nao e migracao; sem nova divida); component count previsto inalterado (composition via page nao conta como component novo salvo convencao documental real)",
-        "route strategy determinada pela convencao real (sem colisao com showcase /library/pricing; representa composition)",
-        "test strategy: cobertura existente auditada; plano de teste de alto valor (rota, sequencia, pricing principal, CTA, FAQ, header/footer, zero overflow) sem duplicar testes internos",
-        "evidence_reviewed preenchido; production_code_changed: false; zero testes inventados"
+        "Inventario integral de app/(site)/blog/** e lib/blog.ts mapeado",
+        "contrato real de Breadcrumbs (033) e Avatar (008) verificado no codigo",
+        "plano de integracao proposto com paths e criterios",
+        "nenhuma alteracao de codigo"
       ],
-      "task_type": "audit-only",
+      "task_type": null,
+      "test_policy": "required",
       "status": "COMPLETED",
       "attempts": 3,
-      "fingerprint": "9f9341f183fb831bbc222cb6541fe452e8803b48b7cf34261724e9fae9829d0d",
+      "fingerprint": "e07d404a83050bd8a11a8afc73bb0f18455aa853acd20cac9bd7d964f8586eb8",
       "review": {
         "task_id": "T1",
-        "fingerprint": "9f9341f183fb831bbc222cb6541fe452e8803b48b7cf34261724e9fae9829d0d",
+        "fingerprint": "e07d404a83050bd8a11a8afc73bb0f18455aa853acd20cac9bd7d964f8586eb8",
         "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
         "verdict": "APPROVED",
-        "summary": "Auditoria T1 (Goal 041, task_type: audit-only, production_code_changed: false) aprovada com todos os 15 critérios de aceite verificados no pacote de evidências incorporado. As pendências anteriores (AUD-001, AUD-002 e AUD-003) foram integralmente resolvidas: (1) os dois precedentes reais de composition (app/(site)/page.tsx e app/library/landing/page.tsx) foram mapeados e comparados em todas as dimensões exigidas; (2) todos os 4 headers pós-038/039 e 3 footers pós-040 foram auditados com seus contratos reais, refutando o comentário pré-038 da landing e selecionando HeaderBasic e FooterColumns sem modificação de contrato; (3) a arquitetura da rota /library/pricing-page está fechada e determinística (HeaderBasic -> HeroPrimary -> PricingThreeTiers#pricing -> FeatureComparison -> FaqAccordion#faq -> CtaSplitActions#contact -> FooterColumns), reutilizando exclusivamente componentes data-driven maduros sem dívida QLT-005 (14 -> 14, component count 56 inalterado), com todos os CTAs apontando para destinos reais e todos os anchors (#pricing, #faq, #contact) com consumers explícitos (zero IDs mortos e zero href=#).",
+        "summary": "Auditoria independente da tarefa T1 (audit-only) da Evolução 045 aprovada (PASS) com base no material incorporado. Todos os 4 critérios de aceite foram verificados com evidência literal: (1) inventário integral de app/(site)/blog/** (app/(site)/blog/page.tsx e app/(site)/blog/[slug]/page.tsx) e lib/blog.ts (2 posts, campos slug/title/excerpt/date sem author/body, getPostBySlug) + baseline de testes em tests/smoke.spec.ts (linhas 12-38); (2) contratos reais completos e verbatim de Breadcrumbs (components/ui/breadcrumb.tsx — 6 exports server-compatible, BreadcrumbLink com asChild via Radix Slot, BreadcrumbPage com aria-current=\"page\", BreadcrumbSeparator aria-hidden) e Avatar (components/ui/avatar.tsx — client component \"use client\" sobre @radix-ui/react-avatar com Avatar, AvatarImage e AvatarFallback); (3) plano de integração fechado com paths exatos (T2 alterando exclusivamente app/(site)/blog/[slug]/page.tsx, T3 sem novos arquivos, T4 em tests/smoke.spec.ts preservando os 3 testes baseline, T5 nos documentos oficiais mantendo QLT-005 em 14), respeitando todas as restrições do goal (semântica article/header/time, excerpt único sem body inventado, Avatar institucional \"SL\" + \"Svitordev UI Lab\" sem author/Schema.org sem contrato, post relacionado real derivado de posts.filter sem paginação artificial, zero novos primitives/sections/dependências, sem iniciar 046); (4) preflight Git em main (HEAD 5a22f81, ahead 3 / behind 0 de origin/main, stage vazio, diff --check limpo) comprovando zero alterações fora de .goal/**. Gates de execução de código (lint/build/e2e) não se aplicam a esta etapa estritamente audit-only e permanecem obrigatórios para T2-T4.",
         "findings": [],
         "tests": [
           {
-            "evidence": "N/A por design: task_type audit-only com production_code_changed: false; cobertura existente em tests/smoke.spec.ts auditada e plano de teste dual-project (1280x720 e 375x667) definido para T4 sem inventar execuções de runtime.",
-            "name": "runtime-tests (audit-only)",
-            "status": "not_run"
+            "evidence": "Evidência incorporada no preflight (git status --short --untracked-files=all restrito a .goal/**, git diff --cached --name-status vazio e git diff --name-only -- app components lib tests docs memory-bank QUALITY-REVIEW.md vazio) comprova ausência total de alterações em código, testes e documentação.",
+            "name": "audit-only-worktree-guard",
+            "status": "passed"
+          },
+          {
+            "evidence": "Evidência incorporada no preflight registra saída vazia e DIFFCHECK_EXIT=0 para git diff --check.",
+            "name": "git-diff-check",
+            "status": "passed"
+          },
+          {
+            "evidence": "Verificação estática das listagens e conteúdos verbatim incorporados confirma mapeamento integral do blog e de lib/blog.ts, contratos fiéis de Breadcrumb (033) e Avatar (008), e plano T2-T5 fechado sem violação de escopo ou arquitetura.",
+            "name": "static-audit-inventory-contracts-and-plan",
+            "status": "passed"
           }
         ],
         "correction_prompt": "",
         "source": "independent-antigravity-cli",
-        "task_type": "audit-only",
-        "evidence_reviewed": [
-          "Pacote de evidências T1-audit.md incorporado (Goal 041, T1, task_type: audit-only, production_code_changed: false)",
-          "Varredura das 23 rotas app/**/page.tsx documentada no pacote (identificação e comparação dos 2 precedentes reais de composition: app/(site)/page.tsx e app/library/landing/page.tsx)",
-          "app/(site)/page.tsx e app/(site)/layout.tsx (precedente de composition da home com 7 sections, HeaderCentered + FooterCta data-driven via layout, anchors locais e dados tipados)",
-          "app/library/landing/page.tsx (precedente de composition na Library com 10 sections + StickyCtaBar + FooterColumns, page direta, metadata, anchors locais e dados tipados no consumer)",
-          "components/sections/pricing/pricing-three-tiers.tsx, pricing-highlight.tsx e pricing-simple-cards.tsx (mapeamento completo das variants de pricing, interatividade, consumers atuais e dívida QLT-005)",
-          "components/site/headers/header-basic.tsx, header-centered.tsx, header-with-topbar.tsx e header-with-dropdown.tsx (contratos pós-038/039 auditados; HeaderBasic selecionado sem alteração de contrato)",
-          "components/site/footers/footer-columns.tsx, footer-cta.tsx e footer-simple.tsx (contratos pós-040 auditados; FooterColumns selecionado sem alteração de contrato)",
-          "components/sections/hero/hero-primary.tsx, components/sections/features/feature-comparison.tsx, components/sections/faq/faq-accordion.tsx e components/sections/cta/cta-split-actions.tsx (componentes complementares data-driven, estáveis e sem dívida QLT-005)",
-          "docs/COMPONENT-CATALOG.md (verificação de component count inalterado 13/9/32/2 = 56 e dívida QLT-005 mantida em 14 -> 14)",
-          "components/sections/library-shell.tsx e tests/smoke.spec.ts (estratégia de rota /library/pricing-page sem colisão com /library/pricing, contagem 24 -> 25 e plano de teste dual-project 1280x720 e 375x667 sem duplicar testes internos)"
-        ],
-        "tests_note": "runtime tests N/A por design (task audit-only)",
-        "recorded_at": "2026-12-08T18:22:41.255081+00:00"
+        "recorded_at": "2026-12-10T20:01:17.415890+00:00"
       },
-      "block_reason": "PASS audit-only com findings blocking: AUD-001",
-      "unblocked_at": "2026-12-08T18:19:22.207040+00:00",
-      "unblock_reason": "Attempt 3/3 autorizada pelo operador: aplicar correction_prompt real persistido em .goal/reviews/T1-attempt-2.json (AUD-001/AUD-002/AUD-003) no pacote T1-audit.md, audit-only, sem alterar codigo de producao",
+      "block_reason": "PASS sem evidências de testes aprovados ou com findings",
+      "unblocked_at": "2026-12-10T19:57:56.251075+00:00",
+      "unblock_reason": "Inspector deu PASS real na auditoria (4 findings corrigidos); gate classificou PENDING_GATE por ausencia de tests em task audit-only. Operador autoriza nova tentativa com pack v3 contendo nota ao protocolo de testes.",
       "unblock_authorized_by_operator": true,
-      "completed_at": "2026-12-08T18:22:41.466619+00:00",
-      "test_policy": "not-applicable"
+      "completed_at": "2026-12-10T20:01:17.589582+00:00"
     },
     {
       "id": "T2",
-      "description": "Implementar Pricing composition exatamente conforme arquitetura aprovada na T1",
+      "description": "Implementar article layout",
       "acceptance": [
-        "composition implementada conforme arquitetura aprovada (page direta se o projeto usa esse padrao; sem wrapper/abstracao nova sem precedente concreto)",
-        "sections existentes importadas (sem copiar markup interno, sem forks locais)",
-        "dados locais tipados por section conforme API real; copy interna de components fora do escopo nao alterada",
-        "ordem aprovada pela T1 preservada; sem section extra por preferencia estetica",
-        "destinos reais (CTAs/anchors com consumer real); zero href=#",
-        "gates: npm run lint, npm run build, git diff --check (exit 0)",
-        "evidencia: diff real, imports/componentes reutilizados, output, exit codes, route count"
+        "Semantica de artigo aplicada em /blog/[slug] com Breadcrumbs + Avatar + post relacionado real",
+        "sem paginacao artificial",
+        "sem author/schema sem contrato",
+        "gates lint+build+e2e verdes"
       ],
       "task_type": null,
+      "test_policy": "required",
       "status": "COMPLETED",
-      "attempts": 4,
-      "fingerprint": "dfbcb73bb017e0bb249bac7582b8493cfcbfcdf0b415c93d6963d2f600323044",
+      "attempts": 2,
+      "fingerprint": "75772da41985b4bbd6410e188c4d68e5fded24b109ed4fca044462a2602f802b",
       "review": {
         "task_id": "T2",
-        "fingerprint": "dfbcb73bb017e0bb249bac7582b8493cfcbfcdf0b415c93d6963d2f600323044",
+        "fingerprint": "75772da41985b4bbd6410e188c4d68e5fded24b109ed4fca044462a2602f802b",
         "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
         "verdict": "APPROVED",
-        "inspector_verdict": "PASS",
-        "summary": "Auditoria independente concluída com base exclusiva no pacote de evidências v3 incorporado: todos os 7 acceptance criteria da T2 (Goal 041) estão VERIFIED. A rota /library/pricing-page (app/library/pricing-page/page.tsx, 231 linhas) foi implementada como Server Component em page direta seguindo o precedente de /library/landing e exatamente a arquitetura fechada da T1 (HeaderBasic → HeroPrimary → PricingThreeTiers#pricing → FeatureComparison → FaqAccordion#faq → CtaSplitActions#contact → FooterColumns). Os 7 componentes existentes são importados sem forks nem cópia de markup interno; os dados locais respeitam integralmente os contratos TypeScript reais e mantêm coerência semântica entre planos e tabela comparativa; todas as âncoras locais (#pricing, #faq, #contact) possuem consumers reais na própria página, os destinos externos (/, /#services, /#contact, /blog, mailto:) são válidos e há zero ocorrência de href=\"#\". O preflight Git sem filtro comprova escopo íntegro (nenhum componente, dependência, documento ou rota existente como /library/pricing foi alterado; QLT-005 permanece 14). Os gates exigidos na T2 (npm run lint, npm run build com 25 rotas e git diff --check complementado por varredura de whitespace no arquivo untracked) apresentam outputs literais com exit 0; testes Playwright permanecem N/A por design nesta task por pertencerem à T4 do plano.",
+        "summary": "Auditoria independente concluída com base nas evidências incorporadas da T2 (v2) — Evolução 045 (Blog: article layout). O finding QLT-001 da tentativa 1 foi devidamente corrigido em app/(site)/blog/[slug]/page.tsx (linhas 97-101) com a adição de role=\"group\" ao container <div role=\"group\" aria-label=\"Publicação Svitordev UI Lab\">, tornando o aria-label válido segundo WAI-ARIA 1.2 e mantendo o rótulo institucional visível. Todos os critérios de aceitação da T2 estão atendidos: (1) semântica de artigo (<article><header><time dateTime={post.date}>, h1 único preservado, excerpt exibido uma única vez sem seção de body artificial), consumo real de Breadcrumbs (033) (Home → Blog → título atual com BreadcrumbPage), consumo real de Avatar (008) (fallback tipográfico \"SL\" + rótulo institucional \"Svitordev UI Lab\") e seção \"Posts relacionados\" (<section aria-labelledby=\"related-posts\"> com h2#related-posts e cards <article> com h3 > Link) derivada da fonte existente (posts.filter); (2) ausência de paginação artificial; (3) ausência de autor pessoal, rel=\"author\", microdata ou Schema.org sem contrato (generateMetadata preservado); (4) gates lint, build e test:e2e reportados verdes nas evidências incorporadas após a correção. Escopo íntegro: app/(site)/blog/[slug]/page.tsx é o único arquivo de produto alterado, sem novos primitives/sections, sem refatorações fora de escopo e sem novas dependências.",
         "findings": [],
         "tests": [
           {
-            "evidence": "Output literal revisado na Seção 8 do pacote incorporado: eslint executado sem erros e sem warnings, com LINT_EXIT=0.",
-            "name": "npm run lint (ESLint)",
+            "evidence": "Evidência incorporada (T2-impl.md v2): eslint executado após a correção com saída limpa e LINT_EXIT=0.",
+            "name": "npm run lint",
             "status": "passed"
           },
           {
-            "evidence": "Output literal revisado na Seção 8 do pacote incorporado: Next.js 16.0.3 (Turbopack) compilou com sucesso, validou TypeScript e gerou 25/25 páginas estáticas, incluindo ○ /library/pricing-page coexistindo com ○ /library/pricing, com BUILD_EXIT=0.",
-            "name": "npm run build (TypeScript + geração estática Next.js)",
+            "evidence": "Evidência incorporada (T2-impl.md v2): next build (Next.js 16.0.3 Turbopack) compilou com sucesso, TypeScript validado em 3.1s e 28 rotas geradas incluindo ƒ /blog/[slug] (BUILD_EXIT=0).",
+            "name": "npm run build",
             "status": "passed"
           },
           {
-            "evidence": "Outputs literais revisados nas Seções 2 e 8 do pacote incorporado: git diff --check vazio (DIFFCHECK_EXIT=0) e varredura literal das 231 linhas do arquivo untracked app/library/pricing-page/page.tsx com trailing=0 e tabs=0.",
-            "name": "git diff --check + verificação de whitespace (untracked)",
+            "evidence": "Evidência incorporada (T2-impl.md v2): Playwright executou 138 testes com 132 passed e 6 skipped em 46.7s (E2E_EXIT=0), incluindo os 3 testes baseline de blog (listagem, slug válido e 404 para slug inexistente) em mobile e desktop.",
+            "name": "npm run test:e2e",
             "status": "passed"
           },
           {
-            "evidence": "N/A por design na T2: conforme AC-6 e estrutura do Goal 041, os gates desta etapa são lint, build e git diff --check; a cobertura Playwright e regressão da nova composition pertencem à T4.",
-            "name": "Playwright E2E da composition (escopo T4)",
-            "status": "not_run"
+            "evidence": "Evidência incorporada (T2-impl.md v2): git diff --check retornou saída vazia com DIFFCHECK_EXIT=0.",
+            "name": "git diff --check",
+            "status": "passed"
           }
         ],
         "correction_prompt": "",
         "source": "independent-antigravity-cli",
-        "task_type": null,
-        "evidence_reviewed": [
-          "Seção 1 (Preflight Git sem filtro): outputs literais de git status --short --untracked-files=all, git diff --cached --name-status, git diff --name-only, git branch --show-current (main) e git log -5 --oneline (HEAD e origin/main em 2d0e7ac), comprovando app/library/pricing-page/page.tsx como único arquivo de produção novo e integridade total de components/, package.json, docs/, memory-bank/ e tests/.",
-          "Seção 2 (Whitespace em arquivo untracked): varredura literal das 231 linhas de app/library/pricing-page/page.tsx (trailing=0, tabs=0, crlf=1) e comparação de controle via git diff --no-index --check com o precedente app/library/landing/page.tsx.",
-          "Seção 3 (Arquitetura normativa aprovada na T1 — Seções 5, 9 e 10): sequência fechada de 7 componentes, tabela fechada de âncoras (#pricing, #faq, #contact) com consumers reais e regras de reutilização de HeaderBasic e FooterColumns data-driven pós-038/040.",
-          "Seção 4 (Contratos TypeScript reais): tipos de props de HeaderBasic, FooterColumns, HeroPrimary, PricingThreeTiers, FeatureComparison, FaqAccordion e CtaSplitActions confrontados campo a campo com os dados locais declarados na page.",
-          "Seção 5 (Existência dos destinos externos): comprovação no código/build de /blog (app/(site)/blog/page.tsx), /#services (app/(site)/page.tsx L137) e /#contact (components/sections/contact/contact-split.tsx L19).",
-          "Seções 6 e 7 (Código-fonte integral): auditoria linha a linha das 231 linhas de app/library/pricing-page/page.tsx em comparação direta com o precedente integral app/library/landing/page.tsx (Server Component, metadata, fragment direto, wrappers de âncora, zero href=\"#\", zero fork de markup).",
-          "Seção 8 (Gates de qualidade): outputs literais reportados de npm run lint (LINT_EXIT=0), npm run build (BUILD_EXIT=0, TypeScript validado, 25/25 páginas estáticas geradas com /library/pricing-page coexistindo com /library/pricing) e git diff --check (DIFFCHECK_EXIT=0)."
-        ],
-        "persisted_by": "gate-blocked-payload-preservation",
-        "reapplied_from": "T2-attempt-3.json (PENDING_GATE, inspector_verdict PASS)",
-        "reapplied_reason": "gate corrigido: test_policy=deferred sincronizado do plan (testes pertencem a T4); reaplicacao autorizada pelo operador sem nova chamada ao provedor",
-        "recorded_at": "2026-12-08T19:21:20.092675+00:00"
+        "recorded_at": "2026-12-10T20:11:57.417211+00:00"
       },
-      "block_reason": "PASS sem evidências de testes aprovados ou com findings",
-      "unblocked_at": "2026-12-08T19:21:11.718867+00:00",
-      "unblock_reason": "Excecao operacional autorizada pelo operador: max_review_attempts 3->4 temporariamente para reaplicar a review oficial ja persistida (T2-attempt-3.json, inspector_verdict PASS, 0 findings) pelos gates corrigidos (test_policy=deferred). Sem nova chamada ao provedor; restaurar para 3 imediatamente apos a recuperacao.",
-      "unblock_authorized_by_operator": true,
-      "test_policy": "deferred",
-      "completed_at": "2026-12-08T19:21:22.621202+00:00"
+      "completed_at": "2026-12-10T20:11:57.591488+00:00"
     },
     {
       "id": "T3",
-      "description": "Integrar rota na Library (shell, metadata, navegacao) preservando showcases individuais",
+      "description": "Integracao e navegacao",
       "acceptance": [
-        "composition adicionada a navegacao da Library conforme convencao atual (precedente da Landing; sem reorganizar categorias sem necessidade)",
-        "metadata coerente com as demais paginas",
-        "showcase /library/pricing (e equivalentes) preservado — a nova rota nao substitui",
-        "rota navegavel pelo shell; nenhuma navegacao morta",
-        "route count real confirmado (esperado conceitualmente 24 -> 25, usar realidade)",
-        "gates: npm run lint, npm run build, git diff --check (exit 0)",
-        "evidencia: diff, outputs, exit codes, route count"
-      ],
-      "task_type": null,
-      "status": "COMPLETED",
-      "attempts": 2,
-      "fingerprint": "d9df21762be83d1c478e9b4bc236acdad99744ed53687c0e6b4702b6b3036832",
-      "review": {
-        "task_id": "T3",
-        "fingerprint": "d9df21762be83d1c478e9b4bc236acdad99744ed53687c0e6b4702b6b3036832",
-        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
-        "verdict": "APPROVED",
-        "summary": "Revisão independente da T3 (Goal 041) realizada exclusivamente sobre o pacote v2 de evidências incorporadas pelo Builder (nenhum comando ou leitura externa executados pelo Inspector). Todos os critérios de aceite (AC-1 a AC-7) e invariantes do Goal 041 foram verificados: (1) AC-1: entrada { href: \"/library/pricing-page\", label: \"Pricing Page\" } adicionada ao final de sectionLinks em components/sections/library-shell.tsx imediatamente após /library/landing, sem reorganizar categorias; busca literal por /library/landing e código integral de app/library/page.tsx (redirect para /library/headers) comprovam que o shell é o único ponto de navegação; (2) AC-2: metadata em app/library/pricing-page/page.tsx exporta title \"Library · Pricing Page\" e description coerentes com o precedente /library/landing e com o template \"%s | Svitordev UI Lab\" de app/layout.tsx; (3) AC-3: showcase /library/pricing preservado intacto no shell (linha 17, label \"Pricings\") e sem alterações em git status; (4) AC-4: rota envolvida por SectionsShell via app/library/layout.tsx, comparação estrita pathname === item.href sem colisão de prefixo com /library/pricing, e todos os fragmentos locais (#pricing, #faq, #contact) e links externos possuem destinos válidos; (5) AC-5: build reportado com geração estática de 25/25 páginas (evolução real 24 -> 25 rotas); (6) AC-6 e AC-7: diff, preflight Git bruto sem filtro (apenas components/sections/library-shell.tsx modificado e app/library/pricing-page/page.tsx untracked fora de .goal/, zero novas dependências, HEAD em 2d0e7ac sincronizado com origin/main), outputs e exit codes 0 documentados para npm run lint, npm run build, git diff --check e regressão Playwright existente npm run test:e2e (124 passed, 6 skipped, 0 failed; cobertura E2E nova da composition formalmente alocada na T4).",
-        "findings": [],
-        "tests": [
-          {
-            "evidence": "Evidência incorporada pelo Builder (Seção 7): ESLint executado sem erros ou warnings, exit code 0.",
-            "name": "npm run lint",
-            "status": "passed"
-          },
-          {
-            "evidence": "Evidência incorporada pelo Builder (Seção 7): compilação Next.js concluída (Compiled successfully in 1984.8ms) e geração estática de 25/25 páginas (Generating static pages using 15 workers (25/25) in 834.1ms), exit code 0.",
-            "name": "npm run build",
-            "status": "passed"
-          },
-          {
-            "evidence": "Evidência incorporada pelo Builder (Seções 5 e 7): saída vazia para git diff --check, DIFFCHECK_EXIT=0.",
-            "name": "git diff --check",
-            "status": "passed"
-          },
-          {
-            "evidence": "Evidência incorporada pelo Builder (Seção 6): suíte Playwright existente executada após alteração de components/sections/library-shell.tsx com 124 passed, 6 skipped, 0 failed (45.9s), E2E_EXIT=0; testes novos específicos da composition alocados na T4 conforme .goal/plan.json.",
-            "name": "npm run test:e2e",
-            "status": "passed"
-          }
-        ],
-        "correction_prompt": "",
-        "source": "independent-antigravity-cli",
-        "recorded_at": "2026-12-08T19:29:37.920627+00:00"
-      },
-      "test_policy": "required",
-      "block_reason": "Revisão independente realizada exclusivamente sobre o material incorporado pelo Builder (sem execução de ferramentas de leitura ou terminal, conforme restrição explícita da sessão). O diff de 1 linha ",
-      "unblocked_at": "2026-12-08T19:25:42.742577+00:00",
-      "unblock_reason": "T3 BLOCKED por insuficiencia de evidencia (nao por defeito): Inspector pediu codigo integral da page/shell/indice, preflight git sem filtro, outputs brutos e regressao da suíte existente ao alterar LibraryShell. Builder completa o pacote com todos os artefatos literais.",
-      "unblock_authorized_by_operator": true,
-      "completed_at": "2026-12-08T19:29:38.085979+00:00"
-    },
-    {
-      "id": "T4",
-      "description": "Regressao + Playwright da composition (cobertura somente da composition)",
-      "acceptance": [
-        "1 teste abrangente dual-project (ou minimo necessario) provando: rota abre diretamente, Header presente, Hero/intro correto, pricing principal presente, planos/precos esperados, CTA principal com destino real, FAQ funciona se interativo, Footer presente, sections na ordem aprovada, anchors usados existem, zero overflow horizontal, desktop + mobile",
-        "sem duplicar testes profundos de Accordion/PricingToggle/Header/Footer (cobertura propria ja existe) — testar integracao/composicao",
-        "rota nao gera pageerror (padrao atual da suite)",
-        "full gates: npm run lint, npm run build, npm run test:e2e, git diff --check (exit 0)",
-        "registrar: test count, execution count, passed/skipped, route count, exit codes",
-        "evidencia: diff de testes, outputs reais, exit codes"
-      ],
-      "task_type": null,
-      "status": "COMPLETED",
-      "attempts": 1,
-      "fingerprint": "22a6bbf4f505b960aae742c51cdf11943dce094caf930627634f9b67bd29ea5f",
-      "review": {
-        "task_id": "T4",
-        "fingerprint": "22a6bbf4f505b960aae742c51cdf11943dce094caf930627634f9b67bd29ea5f",
-        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
-        "verdict": "APPROVED",
-        "summary": "Auditoria independente concluída com veredito PASS para a T4 (Evolução 041) com base exclusiva na análise estática e cruzamento das evidências incorporadas (nenhum comando foi executado pelo Inspector). O diff em tests/smoke.spec.ts (+98 linhas, linha 2070) adiciona exatamente 1 teste de integração dual-project (desktop + mobile) cobrindo todos os critérios de aceite sem duplicar testes profundos de Accordion, PricingToggle, Header ou Footer: abertura direta de /library/pricing-page com título esperado, HeaderBasic data-driven presente (marca SuaEmpresa visível e destinos #pricing, #faq, #contact validados no DOM em ambos os viewports), HeroPrimary h1 visível, ordem vertical aprovada das 4 seções h2 comprovada por boundingBox().y estritamente crescente (PricingThreeTiers -> FeatureComparison -> FaqAccordion -> CtaSplitActions), preços dos 3 planos do consumer visíveis (R$ 99/mês, R$ 249/mês, R$ 499/mês), CTAs principais com destinos reais (mailto:contato@suaempresa.com e /blog) e zero links href=\"#\", interação do FaqAccordion validada (aria-expanded false -> click -> true), FooterColumns visível, âncoras locais usadas (#pricing, #faq, #contact) presentes no DOM, zero overflow horizontal (scrollWidth === clientWidth avaliado após expansão do FAQ) e zero pageerror. As evidências incorporadas registram todos os full gates com exit code 0 (lint, build com 25/25 rotas, test:e2e com 66 testes / 132 execuções / 126 passed / 6 skipped / 0 failed, e git diff --check) e integridade total de escopo.",
-        "findings": [],
-        "tests": [
-          {
-            "evidence": "Evidência incorporada (Seções 3 e 4): execuções #131 [desktop] (718ms) e #132 [mobile] (717ms) em tests/smoke.spec.ts:2070:5 aprovadas; total da suíte: 66 testes declarados, 132 execuções, 126 passed, 6 skipped, 0 failed, exit code 0.",
-            "name": "npm run test:e2e (Playwright dual-project: desktop + mobile)",
-            "status": "passed"
-          },
-          {
-            "evidence": "Evidência incorporada (Seção 4): ESLint sem erros ou warnings, exit code 0.",
-            "name": "npm run lint",
-            "status": "passed"
-          },
-          {
-            "evidence": "Evidência incorporada (Seção 4): compilação Next.js concluída com geração estática de 25/25 rotas (route count = 25), exit code 0.",
-            "name": "npm run build",
-            "status": "passed"
-          },
-          {
-            "evidence": "Evidência incorporada (Seção 4): saída vazia, sem problemas de formatação/whitespace, exit code 0.",
-            "name": "git diff --check",
-            "status": "passed"
-          }
-        ],
-        "correction_prompt": "",
-        "source": "independent-antigravity-cli",
-        "recorded_at": "2026-12-08T19:38:49.617546+00:00"
-      },
-      "test_policy": "required",
-      "completed_at": "2026-12-08T19:38:49.784187+00:00"
-    },
-    {
-      "id": "T5",
-      "description": "Documentacao: roadmap 041 VERIFIED, catalog, current-state, changelog, quality-review",
-      "acceptance": [
-        "roadmap: 041 VERIFIED, proxima 042 nao iniciada",
-        "catalog: sem entrada de componente se composition for apenas route/page e o catalogo nao contabiliza pages; se ha secao de compositions, atualizar conforme padrao existente; contagens UI/site/sections inalteradas sem razao",
-        "CURRENT-STATE: 001-041, rota nova, composition, Playwright, counts, proxima 042",
-        "CHANGELOG: somente estado final (sem retries/reviews/debugging/BLOCKED/correction prompts)",
-        "QUALITY-REVIEW: QLT-005 = 14 ABERTO sem alteracao de contagem; demais findings preservados; sem divida nova",
-        "DESIGN-SYSTEM/DECISIONS inalterados salvo convencao duradoura real (composition com padroes existentes provavelmente nao precisa de DEC)",
-        "zero novas dependências",
-        "contagens: UI 13, site 9, sections 32, wrappers 2, total 56 (route count pode subir em 1)",
+        "Integracao do layout na navegacao do blog sem quebrar rotas existentes",
+        "showcase/link na Library se aplicavel",
         "gates verdes"
       ],
       "task_type": null,
+      "test_policy": "required",
       "status": "COMPLETED",
-      "attempts": 1,
-      "fingerprint": "2647fb5c4b25f18f446d344eafcfd8be6d8f1493c6b677e6b43717d29a59f581",
+      "attempts": 2,
+      "fingerprint": "75772da41985b4bbd6410e188c4d68e5fded24b109ed4fca044462a2602f802b",
       "review": {
-        "task_id": "T5",
-        "fingerprint": "2647fb5c4b25f18f446d344eafcfd8be6d8f1493c6b677e6b43717d29a59f581",
+        "task_id": "T3",
+        "fingerprint": "75772da41985b4bbd6410e188c4d68e5fded24b109ed4fca044462a2602f802b",
         "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
         "verdict": "APPROVED",
-        "summary": "Auditoria independente (somente análise sobre o pacote de evidências incorporado, sem execução direta de comandos pelo Inspector) concluída com veredito PASS para a T5 (Documentação da Evolução 041). Todos os 9 critérios de aceite foram verificados com consistência cruzada nos diffs reais: (1) docs/ROADMAP-1000-EVOLUTIONS.md marca 041 como VERIFIED (2026-12-08) e mantém 042 não iniciada como próxima execução; (2) docs/COMPONENT-CATALOG.md permanece inalterado conforme convenção do precedente 022 (/library/landing), pois compositions são rotas/pages e não alteram o inventário de componentes; (3) memory-bank/CURRENT-STATE.md documenta 001-041, a nova rota /library/pricing-page, a ordem da composition com componentes existentes e contratos intactos, suíte Playwright (66 testes / 132 execuções — 126 passed + 6 skipped), contagens e próxima execução 042 (observação cosmética não bloqueante: há '****)' residual ao final da linha da Evolução 041); (4) memory-bank/CHANGELOG.md registra apenas o estado final, sem histórico de orquestração/retries/reviews/BLOCKED/correction prompts; (5) QUALITY-REVIEW.md mantém QLT-005 = 14 ABERTO sem alteração de contagem, sem nova dívida e preservando os demais findings; (6) docs/DESIGN-SYSTEM.md e memory-bank/DECISIONS.md permanecem intactos; (7) zero novas dependências (package.json/package-lock.json inalterados); (8) contagens consistentes em todos os documentos (UI 13, site 9, sections 32, wrappers 2, total 56; rotas 24 -> 25); (9) gates reportados verdes no pacote (lint exit 0, build exit 0 com 25/25 páginas estáticas, git diff --check exit 0).",
+        "summary": "Revisão independente da tarefa T3 (Integração e navegação — Evolução 045: Blog article layout) concluída com veredito PASS com base exclusivamente nas evidências literais incorporadas no Pack v2 (nenhum comando foi executado pelo Inspector). (1) Escopo e Git: branch main em HEAD 5a22f81 (3 commits à frente de origin/main, 0 atrás), staging vazio, git diff --check limpo e apenas app/(site)/blog/[slug]/page.tsx modificado fora de .goal/ — respeitando integralmente zero primitive novo, zero section nova, zero refatoração fora do escopo, zero migração QLT-005, zero novas dependências e não início da 046. (2) AC-1 VERIFIED: integração composicional na navegação do blog preservando entrada via HeaderBasic/MobileNav (/blog) e listagem (app/(site)/blog/page.tsx -> /blog/[slug]), adicionando retorno hierárquico via Breadcrumb com Next.js Link asChild (/ e /blog) + BreadcrumbPage para o título atual, semântica <article><header><time dateTime>, identidade editorial neutra com Avatar/AvatarFallback sem author/schema inventado, e navegação lateral em Posts relacionados filtrando o slug atual (posts.filter(p => p.slug !== post.slug)) sem paginação artificial e sem quebrar rotas existentes (200 para slug válido e 404 via notFound() preservados). (3) AC-2 VERIFIED (não aplicável / intacto): conforme .goal/plan.json e escopo da Evolução 045, a entrega evolui a rota real existente /blog/[slug] como consumer real de Breadcrumbs (033) e Avatar (008), não cabendo nova rota/showcase em /library; app/library/ permanece intacto e todas as rotas /library/* (incluindo /library/breadcrumbs) compilam e passam na suíte. (4) AC-3 VERIFIED: logs literais incorporados comprovam gates verdes em npm run lint (LINT_EXIT=0), npm run build (BUILD_EXIT=0, TypeScript ok, 28/28 rotas) e npm run test:e2e (E2E_EXIT=0, 132 passed, 6 skipped em desktop e mobile). Cobertura E2E específica dos novos elementos do article layout permanece alocada na T4 conforme plano.",
         "findings": [],
         "tests": [
           {
-            "evidence": "Evidência incorporada pelo Builder (Seção 3): eslint sem erros ou warnings, exit code 0 (resultado analisado do pacote; comando não executado pelo Inspector).",
+            "evidence": "Log literal incorporado no Pack v2: eslint finalizado sem erros, LINT_EXIT=0 (resultado analisado a partir da evidência incorporada, não executado pelo Inspector).",
             "name": "npm run lint",
             "status": "passed"
           },
           {
-            "evidence": "Evidência incorporada pelo Builder (Seção 3): 'Compiled successfully in 1740.7ms' e 'Generating static pages (25/25) in 841.8ms', exit code 0 (resultado analisado do pacote; comando não executado pelo Inspector).",
+            "evidence": "Log literal incorporado no Pack v2: Next.js 16.0.3 (Turbopack) compilou com sucesso, validação TypeScript concluída sem erros e 28/28 rotas geradas (incluindo /blog, /blog/[slug], /library e /library/breadcrumbs), BUILD_EXIT=0 (resultado analisado a partir da evidência incorporada, não executado pelo Inspector).",
             "name": "npm run build",
             "status": "passed"
           },
           {
-            "evidence": "Evidência incorporada pelo Builder (Seção 3): saída vazia, exit code 0 (resultado analisado do pacote; comando não executado pelo Inspector).",
-            "name": "git diff --check",
+            "evidence": "Log literal incorporado no Pack v2: Playwright executou 138 testes em 2 workers (desktop e mobile) com 132 passed, 6 skipped e 0 falhas (E2E_EXIT=0), cobrindo home, navegação home -> blog pelo header, listagem /blog, post válido em /blog/[slug], 404 para slug inexistente e rotas da Library (resultado analisado a partir da evidência incorporada, não executado pelo Inspector).",
+            "name": "npm run test:e2e",
             "status": "passed"
           },
           {
-            "evidence": "Evidência incorporada pelo Builder (Seção 5, referente à T4 já aprovada; T5 altera apenas 4 arquivos Markdown sem impacto em runtime): 66 testes / 132 execuções — 126 passed + 6 skipped, consistente com o baseline da 040 no contexto do diff (65/130 — 124 passed + 6 skipped) somado a +1 teste dual-project.",
-            "name": "Playwright dual-project suite (baseline T4)",
+            "evidence": "Saída literal incorporada no Pack v2: vazia, DIFFCHECK_EXIT=0 (resultado analisado a partir da evidência incorporada, não executado pelo Inspector).",
+            "name": "git diff --check",
             "status": "passed"
           }
         ],
         "correction_prompt": "",
         "source": "independent-antigravity-cli",
-        "recorded_at": "2026-12-08T19:43:30.875219+00:00"
+        "recorded_at": "2026-12-10T20:28:52.482013+00:00"
       },
+      "block_reason": "Revisao BLOCKED por falta de evidencias essenciais verificaveis no material incorporado. O preflight Git confirma escopo enxuto no working tree (apenas `app/(site)/blog/[slug]/page.tsx` modificado for",
+      "unblocked_at": "2026-12-10T20:21:30.134268+00:00",
+      "unblock_reason": "Inspector deu BLOCKED real exigindo evidencias literais faltantes (codigo/diff do [slug]/page.tsx, blog/page.tsx, headers; plan.json; app/library/; logs lint/build/e2e; trechos de smoke.spec.ts). Pack v2 sera reescrito autocontido com todo o material literal exigido.",
+      "unblock_authorized_by_operator": true,
+      "completed_at": "2026-12-10T20:28:52.659501+00:00"
+    },
+    {
+      "id": "T4",
+      "description": "Teste Playwright",
+      "acceptance": [
+        "Teste dual-project cobrindo breadcrumbs, avatar, post relacionado e semantica de artigo",
+        "suíte completa verde"
+      ],
+      "task_type": null,
       "test_policy": "required",
-      "completed_at": "2026-12-08T19:43:31.040020+00:00"
+      "status": "COMPLETED",
+      "attempts": 1,
+      "fingerprint": "3f0841c3e5e5d2da787086f4821d2d357bacaa7f8445eb58b0805731b95e89f2",
+      "review": {
+        "task_id": "T4",
+        "fingerprint": "3f0841c3e5e5d2da787086f4821d2d357bacaa7f8445eb58b0805731b95e89f2",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Revisão independente da T4 (Teste Playwright — Evolução 045: Blog article layout) concluída com veredito PASS com base exclusivamente nas evidências incorporadas em T4-tests.md (sem execução local de comandos pelo Inspector). AC-1 verificado: o diff integral de tests/smoke.spec.ts adiciona o teste 'blog article layout: breadcrumbs, artigo, avatar e relacionados' sem skip condicional de viewport, executado nos dois projects do Playwright (execuções #9 e #10 aprovadas), cobrindo landmark navigation 'breadcrumb' (links Home e Blog visíveis, título atual não renderizado como link e marcado com [aria-current='page']), semântica de artigo (<article> visível contendo heading nível 1 e elemento <time>), Avatar editorial neutra (fallback 'SL' e rótulo institucional 'Svitordev UI Lab' visíveis), post relacionado (heading nível 2 'Posts relacionados' e link real para 'Quando é hora de sair da planilha e ir para um sistema web') e ausência de overflow horizontal (scrollWidth - clientWidth === 0). AC-2 e integridade de escopo verificados pelos registros literais incorporados: npm run lint (LINT_EXIT=0), npm run build (BUILD_EXIT=0, TypeScript e 28 rotas), npm run test:e2e (E2E_EXIT=0, 134 passed e 6 skipped pré-existentes em 140 execuções, 0 falhas), git diff --check limpo (DIFFCHECK_EXIT=0), stage vazio e nenhum arquivo de produto/teste alterado fora de app/(site)/blog/[slug]/page.tsx (T2) e tests/smoke.spec.ts (T4).",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "Saída literal incorporada em T4-tests.md: eslint concluído sem erros (LINT_EXIT=0).",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "evidence": "Saída literal incorporada em T4-tests.md: next build (Next.js 16.0.3 Turbopack) compilou com sucesso, validou TypeScript e gerou 28 rotas incluindo /blog e /blog/[slug] (BUILD_EXIT=0).",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "evidence": "Saída literal incorporada em T4-tests.md: playwright test executou 140 testes em 2 projects (desktop e mobile), resultando em 134 passed e 6 skipped condicionais pré-existentes (E2E_EXIT=0), com aprovação explícita das execuções #9 (376ms) e #10 (386ms) de 'blog article layout: breadcrumbs, artigo, avatar e relacionados'.",
+            "name": "npm run test:e2e",
+            "status": "passed"
+          },
+          {
+            "evidence": "Saída literal incorporada em T4-tests.md: git diff --check retornou saída vazia (DIFFCHECK_EXIT=0).",
+            "name": "git diff --check",
+            "status": "passed"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "recorded_at": "2026-12-10T20:34:52.678483+00:00"
+      },
+      "completed_at": "2026-12-10T20:34:52.861682+00:00"
+    },
+    {
+      "id": "T5",
+      "description": "Documentacao",
+      "acceptance": [
+        "ROADMAP 045 VERIFIED proxima 046",
+        "CURRENT-STATE",
+        "CHANGELOG",
+        "QUALITY-REVIEW QLT-005 14->14",
+        "COMPONENT-CATALOG consumers Breadcrumbs/Avatar",
+        "pack autocontido"
+      ],
+      "task_type": null,
+      "test_policy": "required",
+      "status": "COMPLETED",
+      "attempts": 5,
+      "fingerprint": "abecd04689f73bd37439dacf650a881c3e1efa400a0254b74239f8a88ef71a64",
+      "review": {
+        "task_id": "T5",
+        "fingerprint": "abecd04689f73bd37439dacf650a881c3e1efa400a0254b74239f8a88ef71a64",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Auditoria documental da T5 (Evolução 045 — Blog: article layout, tentativa 5) aprovada (PASS) com base exclusivamente no Evidence Pack incorporado. Os três apontamentos da tentativa 4 (DOC-001: preflight Git completo e sem filtros; DOC-002: busca literal por 'consumer planejado' com as 7 ocorrências exibindo o termo visível em janela centrada; DOC-003: alinhamento do título da próxima evolução 046 como 'Composition: SaaS landing') foram integralmente corrigidos. Todos os critérios de aceitação estão verificados por evidência literal: (1) docs/ROADMAP-1000-EVOLUTIONS.md marca 045 como VERIFIED (2026-12-10) na linha de status do Lote 02 e na tabela, definindo 046 como próxima execução sem iniciá-la; (2) memory-bank/CURRENT-STATE.md posiciona 045 canonicamente após 044 e antes de 'Próxima execução: Evolução 046 — Composition: SaaS landing', atualizando métricas para 28 rotas e 70 smoke tests / 140 execuções (134 passed + 6 skipped) e mantendo QLT-005 em 14; (3) memory-bank/CHANGELOG.md adiciona entrada [2026-12-10] no topo preservando o histórico anterior, com contagens 13 UI / 9 site / 32 sections / 2 wrappers / total 56, 28 rotas e 'posts relacionados' no plural; (4) QUALITY-REVIEW.md registra verificação 2026-12-10 mantendo QLT-005 em 14 -> 14 (ISSUE_CONFIRMED / ABERTO, sem nova dívida); (5) docs/COMPONENT-CATALOG.md atualiza consumers reais de Avatar (009 e 045) e Breadcrumbs (/blog/[slug] na 045, primeiro consumer fora da demo, restando 0 ocorrências de 'consumer planejado' no catálogo e apenas 7 menções históricas legítimas nos demais docs); (6) pack autocontido, sem truncamentos, sem resíduo da data futura 2026-12-11, escopo Git restrito aos 7 arquivos esperados da Evolução 045 (mais artefatos em .goal/), stage vazio e gates reportados no pack verdes (lint 0/0, build 28/28 rotas, Playwright 134 passed + 6 skipped, git diff --check limpo).",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "Reportado no Evidence Pack T5 (tentativa 5): npm run lint -> LINT_EXIT=0 (0 erros, 0 avisos).",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "evidence": "Reportado no Evidence Pack T5 (tentativa 5): npm run build -> BUILD_EXIT=0 (Compiled successfully; Generating static pages 28/28).",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "evidence": "Reportado no Evidence Pack T5 (tentativa 5): npx playwright test -> E2E_EXIT=0 (134 passed em 47.5s, 6 skipped; 70 testes dual-project / 140 execuções).",
+            "name": "npx playwright test",
+            "status": "passed"
+          },
+          {
+            "evidence": "Reportado no Evidence Pack T5 (tentativa 5): git diff --check -> DIFFCHECK_EXIT=0 (sem erros de whitespace).",
+            "name": "git diff --check",
+            "status": "passed"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "recorded_at": "2026-12-10T21:03:22.627244+00:00"
+      },
+      "completed_at": "2026-12-10T21:03:22.802850+00:00"
     }
   ],
-  "created_at": "2026-12-08T12:19:53.291664+00:00",
-  "policy_synced_at": "2026-12-08T19:20:59.574158+00:00",
-  "policy_synced_reason": "Goal 041: declarar test_policy explicito no plan (T2=deferred porque a cobertura Playwright da composition pertence a T4; T3/T4/T5=required; T1=not-applicable audit-only). Sincroniza somente o metadado operacional; status/attempts/fingerprint/reviews intactos.",
-  "policy_synced_by_operator": true,
-  "finished_at": "2026-12-08T19:43:31.040032+00:00"
+  "created_at": "2026-12-10T19:28:59.989201+00:00",
+  "finished_at": "2026-12-10T21:03:22.802862+00:00"
 }

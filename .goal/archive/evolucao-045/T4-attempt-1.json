@@ -1,0 +1,32 @@
+{
+  "task_id": "T4",
+  "fingerprint": "3f0841c3e5e5d2da787086f4821d2d357bacaa7f8445eb58b0805731b95e89f2",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "APPROVED",
+  "summary": "Revisão independente da T4 (Teste Playwright — Evolução 045: Blog article layout) concluída com veredito PASS com base exclusivamente nas evidências incorporadas em T4-tests.md (sem execução local de comandos pelo Inspector). AC-1 verificado: o diff integral de tests/smoke.spec.ts adiciona o teste 'blog article layout: breadcrumbs, artigo, avatar e relacionados' sem skip condicional de viewport, executado nos dois projects do Playwright (execuções #9 e #10 aprovadas), cobrindo landmark navigation 'breadcrumb' (links Home e Blog visíveis, título atual não renderizado como link e marcado com [aria-current='page']), semântica de artigo (<article> visível contendo heading nível 1 e elemento <time>), Avatar editorial neutra (fallback 'SL' e rótulo institucional 'Svitordev UI Lab' visíveis), post relacionado (heading nível 2 'Posts relacionados' e link real para 'Quando é hora de sair da planilha e ir para um sistema web') e ausência de overflow horizontal (scrollWidth - clientWidth === 0). AC-2 e integridade de escopo verificados pelos registros literais incorporados: npm run lint (LINT_EXIT=0), npm run build (BUILD_EXIT=0, TypeScript e 28 rotas), npm run test:e2e (E2E_EXIT=0, 134 passed e 6 skipped pré-existentes em 140 execuções, 0 falhas), git diff --check limpo (DIFFCHECK_EXIT=0), stage vazio e nenhum arquivo de produto/teste alterado fora de app/(site)/blog/[slug]/page.tsx (T2) e tests/smoke.spec.ts (T4).",
+  "findings": [],
+  "tests": [
+    {
+      "evidence": "Saída literal incorporada em T4-tests.md: eslint concluído sem erros (LINT_EXIT=0).",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Saída literal incorporada em T4-tests.md: next build (Next.js 16.0.3 Turbopack) compilou com sucesso, validou TypeScript e gerou 28 rotas incluindo /blog e /blog/[slug] (BUILD_EXIT=0).",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Saída literal incorporada em T4-tests.md: playwright test executou 140 testes em 2 projects (desktop e mobile), resultando em 134 passed e 6 skipped condicionais pré-existentes (E2E_EXIT=0), com aprovação explícita das execuções #9 (376ms) e #10 (386ms) de 'blog article layout: breadcrumbs, artigo, avatar e relacionados'.",
+      "name": "npm run test:e2e",
+      "status": "passed"
+    },
+    {
+      "evidence": "Saída literal incorporada em T4-tests.md: git diff --check retornou saída vazia (DIFFCHECK_EXIT=0).",
+      "name": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "",
+  "source": "independent-antigravity-cli"
+}

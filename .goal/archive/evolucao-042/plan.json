@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "goal": "Evolucao 042 - Composition Contact page reutilizando exclusivamente componentes existentes e maduros (precedente: /library/pricing-page e /library/landing). Zero primitive novo, zero section nova, zero refatoracao fora do escopo, zero migracao QLT-005 (14 permanece). Contact forms corrigidos (028, com Alert) + Footer data-driven pos-040 reutilizados sem modificar contratos. Rota nova representando composition (nao substitui showcases individuais). Zero novas dependencias. Nao iniciar 043.",
+  "tasks": [
+    {
+      "id": "T1",
+      "task_type": "audit-only",
+      "test_policy": "not-applicable",
+      "description": "Auditoria de composition/contact + arquitetura da pagina (sem alterar codigo de producao)",
+      "acceptance": [
+        "precedentes de composition auditados (/library/pricing-page e /library/landing e qualquer rota que componha multiplas sections): naming, path, metadata, wrappers, spacing, anchors, Header/Footer, dados no consumer, page direta vs component separado",
+        "os 3 contact forms mapeados (components/sections/contact/**) com contrato real (data-driven ou nao), estado 028 (Alert role=status aria-live), consumers atuais e adequacao para composition",
+        "componentes complementares auditados (Header, Hero, Footer, CTA) — preferir data-driven/estaveis/sem divida QLT-005; nao usar a 042 para migrar component hardcoded",
+        "regra de composition registrada: REUTILIZAR existentes, nao criar primitives/sections, nao refatorar fora do escopo; blocker real registrado (BLOCKED) em vez de expandir escopo",
+        "objetivo da pagina derivado dos componentes reais (ordem nao obrigatoria); evitar sections redundantes",
+        "dados: constantes locais tipadas no consumer; sem CMS/fixture global; sem duplicacao",
+        "destinos: CTAs com destinos reais existentes (anchors reais da composition ou consolidados como /#contact); nunca href=#",
+        "anchors: cada anchor precisa de consumer real; sem IDs mortos; decisao deterministica (sem 'a definir na implementacao')",
+        "Header/Footer: preferir data-driven pos-038/040; nao modificar contratos",
+        "responsividade planejada (375x667 e 1280x720, zero overflow); motion somente existente (sem Motion/GSAP)",
+        "QLT-005 previsto 14 -> 14 (nao e migracao; sem nova divida); component count previsto inalterado (composition via page nao conta como component novo)",
+        "route strategy determinada pela convencao real (sem colisao com showcases /library/contact; representa composition)",
+        "test strategy: cobertura existente auditada; plano de teste de alto valor (rota, sequencia, forms com Alert, header/footer, zero overflow) sem duplicar testes internos",
+        "evidence_reviewed preenchido; production_code_changed: false; zero testes inventados"
+      ]
+    },
+    {
+      "id": "T2",
+      "test_policy": "deferred",
+      "description": "Implementar Contact composition exatamente conforme arquitetura aprovada na T1",
+      "acceptance": [
+        "composition implementada conforme arquitetura aprovada (page direta; sem wrapper/abstracao nova sem precedente concreto)",
+        "sections existentes importadas (sem copiar markup interno, sem forks locais)",
+        "dados locais tipados por section conforme API real; copy interna de components fora do escopo nao alterada",
+        "ordem aprovada pela T1 preservada; sem section extra por preferencia estetica",
+        "destinos reais (CTAs/anchors com consumer real); zero href=#",
+        "gates: npm run lint, npm run build, git diff --check (exit 0)",
+        "evidencia: diff real, imports/componentes reutilizados, output, exit codes, route count"
+      ]
+    },
+    {
+      "id": "T3",
+      "test_policy": "required",
+      "description": "Integrar rota na Library (shell, metadata, navegacao) preservando showcases individuais",
+      "acceptance": [
+        "composition adicionada a navegacao da Library conforme convencao atual (precedente da Pricing Page; sem reorganizar categorias sem necessidade)",
+        "metadata coerente com as demais paginas",
+        "showcase /library/contact (e equivalentes) preservado — a nova rota nao substitui",
+        "rota navegavel pelo shell; nenhuma navegacao morta",
+        "route count real confirmado (esperado conceitualmente 25 -> 26, usar realidade)",
+        "gates: npm run lint, npm run build, git diff --check (exit 0)",
+        "evidencia: diff, outputs, exit codes, route count"
+      ]
+    },
+    {
+      "id": "T4",
+      "test_policy": "required",
+      "description": "Regressao + Playwright da composition (cobertura somente da composition)",
+      "acceptance": [
+        "1 teste abrangente dual-project (ou minimo necessario) provando: rota abre diretamente, Header presente, Hero/intro correto, contact form presente com submit demonstrativo (Alert role=status), CTA principal com destino real, Footer presente, sections na ordem aprovada, anchors usados existem, zero overflow horizontal, desktop + mobile",
+        "sem duplicar testes profundos de form/Alert/Header/Footer (cobertura propria ja existe) — testar integracao/composicao",
+        "rota nao gera pageerror (padrao atual da suite)",
+        "full gates: npm run lint, npm run build, npm run test:e2e, git diff --check (exit 0)",
+        "registrar: test count, execution count, passed/skipped, route count, exit codes",
+        "evidencia: diff de testes, outputs reais, exit codes"
+      ]
+    },
+    {
+      "id": "T5",
+      "test_policy": "required",
+      "description": "Documentacao: roadmap 042 VERIFIED, catalog, current-state, changelog, quality-review",
+      "acceptance": [
+        "roadmap: 042 VERIFIED, proxima 043 nao iniciada",
+        "catalog: sem entrada de componente se composition for apenas route/page e o catalogo nao contabiliza pages; contagens UI/site/sections inalteradas sem razao",
+        "CURRENT-STATE: 001-042, rota nova, composition, Playwright, counts, proxima 043",
+        "CHANGELOG: somente estado final (sem retries/reviews/debugging/BLOCKED/correction prompts)",
+        "QUALITY-REVIEW: QLT-005 = 14 ABERTO sem alteracao de contagem; demais findings preservados; sem divida nova",
+        "DESIGN-SYSTEM/DECISIONS inalterados salvo convencao duradoura real (composition segue precedente ja documentado)",
+        "gates: npm run lint, npm run build, git diff --check (exit 0)"
+      ]
+    }
+  ]
+}

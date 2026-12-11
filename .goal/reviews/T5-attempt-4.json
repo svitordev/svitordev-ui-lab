@@ -1,0 +1,60 @@
+{
+  "task_id": "T5",
+  "fingerprint": "abecd04689f73bd37439dacf650a881c3e1efa400a0254b74239f8a88ef71a64",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Auditoria independente baseada exclusivamente no Evidence Pack incorporado (nenhum comando ou leitura externa executados pelo Inspector). Os diffs integrais dos 5 arquivos de documentação satisfazem os critérios substantivos de conteúdo: ROADMAP marca 045 VERIFIED (2026-12-10) com próxima execução 046; CURRENT-STATE registra 045 na ordem canônica (após 044 e antes de Próxima execução: 046) com métricas consistentes (28 rotas, 70 testes / 140 execuções = 134 passed + 6 skipped); CHANGELOG adiciona entrada [2026-12-10] no topo preservando histórico e plural 'Posts relacionados'; QUALITY-REVIEW documenta verificação 045 mantendo QLT-005 em 14->14 sem nova dívida; COMPONENT-CATALOG atualiza consumers reais de Avatar (009 e 045) e Breadcrumbs (/blog/[slug] na 045, 0 ocorrências restantes de 'consumer planejado' no catálogo e 0 ocorrências de '2026-12-11' nos 5 docs). Contudo, o critério 'pack autocontido' e o Preflight Git obrigatório (Protocolo Seções 1, 5 e 7) falham no artefato `.goal/evidence/T5-docs.md`: (1) `git status --short --untracked-files=all` e `git diff --name-only` foram filtrados apenas para os arquivos esperados, ocultando o restante do working tree em uma nota narrativa e inviabilizando verificação literal de integridade de escopo; (2) a busca literal por `consumer planejado` cortou cada linha nos primeiros 250 caracteres, omitindo o próprio match em 6 de 7 linhas (incluindo `CURRENT-STATE.md:45`); (3) há erro menor de resumo no pack citando 046 como 'Gallery composition' em vez de 'Composition: SaaS landing'. Veredito: FAIL.",
+  "findings": [
+    {
+      "evidence": "Headings `### git status --short --untracked-files=all (filtrado: docs + evidence T5)` (exibindo apenas 6 linhas + `Nota:` narrativa sobre `.goal/`, `app/(site)/blog/[slug]/page.tsx` e `tests/smoke.spec.ts`) e `### git diff --name-only (filtrado: docs)` (exibindo apenas os 5 docs, omitindo os demais arquivos rastreados modificados e até `.goal/evidence/T5-docs.md`).",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-001",
+      "location": "Seção '## Preflight Git (captura final, duas passagens)'",
+      "problem": "As saídas de `git status --short --untracked-files=all` e `git diff --name-only` foram filtradas apenas para os arquivos esperados da T5, substituindo o estado real do working tree por uma `Nota:` em prosa do Builder. Filtrar `git status` e `git diff --name-only` pelos arquivos esperados impede auditar integridade de escopo (ausência de modificações, deleções ou arquivos novos fora de escopo em `package.json`, `components/**`, `app/**` ou outros documentos) por evidência literal de Git (Master Review Protocol Seções 1, 5 e 7; critério `pack autocontido`), além de contradizer o item 4 do próprio pack (que afirma que `git diff --name-only` reflete `M .goal/evidence/T5-docs.md`).",
+      "required_fix": "Incluir na captura final (segunda passagem, com `.goal/evidence/T5-docs.md` gravado em disco) as saídas literais completas e sem filtro de `git status --short --untracked-files=all` e `git --no-pager diff --name-only`.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Em `Busca por consumer planejado`, `memory-bank/CURRENT-STATE.md:45` termina em `...1 entrada de catálogo com exatamente 6 exports Breadcrumb/Breadcrum` (corte em 250 chars antes do match); o mesmo corte oculta o match literal em `docs/ROADMAP-1000-EVOLUTIONS.md:448`, `memory-bank/CURRENT-STATE.md:41`, `memory-bank/CURRENT-STATE.md:47`, `memory-bank/CHANGELOG.md:12` e `memory-bank/CHANGELOG.md:22`.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-002",
+      "location": "Seção '## Buscas literais' -> '### Busca por `consumer planejado` nos 5 arquivos de documentação'",
+      "problem": "A saída literal da busca por `consumer planejado` foi truncada nos primeiros 250 caracteres de cada linha (`primeiras 250 chars de cada linha`). Como as linhas de `ROADMAP-1000-EVOLUTIONS.md`, `CURRENT-STATE.md` e `CHANGELOG.md` ultrapassam 250 caracteres, em 6 das 7 ocorrências — especialmente `memory-bank/CURRENT-STATE.md:45` (Evolução 033 — Breadcrumbs) — o trecho contendo `consumer planejado` foi cortado e não consta na saída literal, impedindo verificar diretamente o texto classificado como histórico na tabela.",
+      "required_fix": "Exibir a linha completa de cada ocorrência ou uma janela literal centrada em cada match (ex.: ±120 caracteres ao redor de `consumer planejado` com `arquivo:linha:`), tornando visível o texto exato do match nas 7 ocorrências.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "Texto no pack: `- ROADMAP: 045 ✅ VERIFIED (2026-12-10); próxima execução 046 (Gallery composition).` vs diff de `docs/ROADMAP-1000-EVOLUTIONS.md`: `| 046 | Composition: SaaS landing |`.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-003",
+      "location": "Seção '## Subseção complementar' (terceiro bullet)",
+      "problem": "Resumo textual do próprio pack descreve a Evolução 046 como `(Gallery composition)`, divergindo do título real `Composition: SaaS landing` presente nos diffs de `docs/ROADMAP-1000-EVOLUTIONS.md` e `memory-bank/CURRENT-STATE.md`.",
+      "required_fix": "Atualizar o texto do bullet em `## Subseção complementar` para `próxima execução 046 (Composition: SaaS landing)`.",
+      "severity": "LOW"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Reportado no evidence pack (não executado pelo Inspector): exit 0 (0 erros, 0 avisos), LINT_EXIT=0.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Reportado no evidence pack (não executado pelo Inspector): exit 0, Compiled successfully in 1807.4ms, Generating static pages (28/28), BUILD_EXIT=0.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Reportado no evidence pack (não executado pelo Inspector): exit 0, 134 passed (47.5s), 6 skipped (70 testes dual-project / 140 execuções), E2E_EXIT=0.",
+      "name": "npx playwright test",
+      "status": "passed"
+    },
+    {
+      "evidence": "Reportado no evidence pack (não executado pelo Inspector): exit 0 (sem erros de whitespace), DIFFCHECK_EXIT=0.",
+      "name": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "Os diffs dos 5 arquivos de documentação (docs/ROADMAP-1000-EVOLUTIONS.md, memory-bank/CURRENT-STATE.md, memory-bank/CHANGELOG.md, QUALITY-REVIEW.md e docs/COMPONENT-CATALOG.md) estão corretos e não precisam ser alterados. Corrija apenas o pack de evidências `.goal/evidence/T5-docs.md` para atender integralmente ao critério `pack autocontido`:\n\n1. [DOC-001 - HIGH] Em `## Preflight Git (captura final, duas passagens)`, remova os filtros de `git status --short --untracked-files=all` e de `git --no-pager diff --name-only`. Na passagem 2 (com `.goal/evidence/T5-docs.md` já gravado em disco), capture e incorpore literalmente a saída COMPLETA e SEM FILTRO de ambos os comandos, sem substituir arquivos do workspace por nota narrativa. Mantenha também `git diff --cached --name-status`, `git branch --show-current`, `git rev-list --left-right --count origin/main...main`, `git log -5 --oneline` e `git diff --check`.\n2. [DOC-002 - MEDIUM] Em `## Buscas literais` -> `Busca por consumer planejado`, não corte as linhas nos primeiros 250 caracteres (o que omitiu o próprio match em 6 das 7 ocorrências, inclusive `memory-bank/CURRENT-STATE.md:45`). Exiba a linha completa de cada ocorrência OU extraia janela literal centrada em cada match (ex.: até 120 caracteres antes e 120 depois de cada ocorrência de `consumer planejado`, preservando o prefixo `arquivo:linha:`), de forma que o trecho literal contendo `consumer planejado` esteja visível nas 7 ocorrências.\n3. [DOC-003 - LOW] Em `## Subseção complementar`, corrija o bullet de ROADMAP de `próxima execução 046 (Gallery composition)` para `próxima execução 046 (Composition: SaaS landing)`, alinhando ao diff real do ROADMAP e do CURRENT-STATE.\n4. Preserve integralmente no pack: o diff literal completo dos 5 arquivos de documentação (validado com 5 cabeçalhos `diff --git` e 0 marcadores de truncamento), a busca literal por `2026-12-11` (0 ocorrências) e as saídas dos gates (`npm run lint`, `npm run build`, `npx playwright test`, `git diff --check`).",
+  "source": "independent-antigravity-cli"
+}

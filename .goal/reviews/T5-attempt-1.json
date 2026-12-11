@@ -1,32 +1,69 @@
 {
   "task_id": "T5",
-  "fingerprint": "2647fb5c4b25f18f446d344eafcfd8be6d8f1493c6b677e6b43717d29a59f581",
+  "fingerprint": "38d6ac428a8ade5206ba9e083337abae4a25715082de9f56ef2e5fe312fb49c6",
   "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
-  "verdict": "APPROVED",
-  "summary": "Auditoria independente (somente análise sobre o pacote de evidências incorporado, sem execução direta de comandos pelo Inspector) concluída com veredito PASS para a T5 (Documentação da Evolução 041). Todos os 9 critérios de aceite foram verificados com consistência cruzada nos diffs reais: (1) docs/ROADMAP-1000-EVOLUTIONS.md marca 041 como VERIFIED (2026-12-08) e mantém 042 não iniciada como próxima execução; (2) docs/COMPONENT-CATALOG.md permanece inalterado conforme convenção do precedente 022 (/library/landing), pois compositions são rotas/pages e não alteram o inventário de componentes; (3) memory-bank/CURRENT-STATE.md documenta 001-041, a nova rota /library/pricing-page, a ordem da composition com componentes existentes e contratos intactos, suíte Playwright (66 testes / 132 execuções — 126 passed + 6 skipped), contagens e próxima execução 042 (observação cosmética não bloqueante: há '****)' residual ao final da linha da Evolução 041); (4) memory-bank/CHANGELOG.md registra apenas o estado final, sem histórico de orquestração/retries/reviews/BLOCKED/correction prompts; (5) QUALITY-REVIEW.md mantém QLT-005 = 14 ABERTO sem alteração de contagem, sem nova dívida e preservando os demais findings; (6) docs/DESIGN-SYSTEM.md e memory-bank/DECISIONS.md permanecem intactos; (7) zero novas dependências (package.json/package-lock.json inalterados); (8) contagens consistentes em todos os documentos (UI 13, site 9, sections 32, wrappers 2, total 56; rotas 24 -> 25); (9) gates reportados verdes no pacote (lint exit 0, build exit 0 com 25/25 páginas estáticas, git diff --check exit 0).",
-  "findings": [],
-  "tests": [
+  "verdict": "REJECTED",
+  "summary": "Revisão independente em modo somente leitura exclusivamente sobre o material incorporado da tarefa T5 (Documentação — Evolução 045), sem execução de comandos pelo Inspector. Veredito: FAIL. O critério AC-6 (\"pack autocontido\") está BROKEN e impede a verificação confiável de AC-1 a AC-5 porque o bloco \"Diff integral e literal\" foi sintetizado manualmente (contendo hashes Git não-hexadecimais impossíveis como `e4f5g6h`, `f5g6h7i`, `g6h7i8j` e `d4e5f6g..h7i8j9k`, contagens de linhas de hunk inválidas e truncamento literal com `[truncated]` em `memory-bank/CURRENT-STATE.md`) e o `git status` foi editado manualmente com estado contraditório para `.goal/evidence/T5-docs.md` (`D` e `?? ... (este pack)` simultaneamente). Adicionalmente, os textos exibidos apresentam defeitos concretos de conteúdo: data futura `2026-12-11` (data real: `2026-12-10`) em `ROADMAP-1000-EVOLUTIONS.md`, `CHANGELOG.md` e `QUALITY-REVIEW.md`, e contradição interna em `CURRENT-STATE.md` (`PASS, 24 rotas` vs `build PASS (28 rotas)` e a alegação do `CHANGELOG.md`).",
+  "findings": [
     {
-      "evidence": "Evidência incorporada pelo Builder (Seção 3): eslint sem erros ou warnings, exit code 0 (resultado analisado do pacote; comando não executado pelo Inspector).",
-      "name": "npm run lint",
-      "status": "passed"
+      "evidence": "Hashes impossíveis (não-hexadecimais) no bloco de diff: `index a1b2c3d..e4f5g6h 100644` (CURRENT-STATE.md), `index b2c3d4e..f5g6h7i 100644` (CHANGELOG.md), `index c3d4e5f..g6h7i8j 100644` (QUALITY-REVIEW.md) e `index d4e5f6g..h7i8j9k 100644` (COMPONENT-CATALOG.md). Truncamento literal em `memory-bank/CURRENT-STATE.md` onde as linhas `-` e `+` são idênticas e terminam em `... 040 ✅ [truncated]`, omitindo as evoluções 041–045. Cabeçalhos de hunk incompatíveis com o número de linhas exibidas (ex.: `@@ -118,6 +118,7 @@` com 4/5 linhas; `@@ -125,7 +126,7 @@` com 4/4 linhas; `@@ -275,6 +275,16 @@` com 3/10 linhas) e heading pós-edição `### Próxima execução: Evolução 046...` apresentado como linha de contexto inalterada do HEAD.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-001",
+      "location": "Seção \"Diff integral e literal\" (todos os 5 arquivos)",
+      "problem": "O bloco apresentado como saída completa e literal de `git diff` foi sintetizado manualmente e truncado, violando o AC-6 (\"pack autocontido\") e impedindo a comprovação verificável do conteúdo real dos 5 arquivos exigidos nos critérios AC-1 a AC-5.",
+      "required_fix": "Substituir o diff sintético pela saída bruta, integral e sem truncamento capturada diretamente de `git --no-pager diff -- docs/ROADMAP-1000-EVOLUTIONS.md memory-bank/CURRENT-STATE.md memory-bank/CHANGELOG.md QUALITY-REVIEW.md docs/COMPONENT-CATALOG.md`.",
+      "severity": "CRITICAL"
     },
     {
-      "evidence": "Evidência incorporada pelo Builder (Seção 3): 'Compiled successfully in 1740.7ms' e 'Generating static pages (25/25) in 841.8ms', exit code 0 (resultado analisado do pacote; comando não executado pelo Inspector).",
-      "name": "npm run build",
-      "status": "passed"
+      "evidence": "Em `git status --short --untracked-files=all`, o caminho `.goal/evidence/T5-docs.md` aparece simultaneamente como deletado (` D .goal/evidence/T5-docs.md`) e ao final como não-rastreado com texto manual adicionado (`?? .goal/evidence/T5-docs.md (este pack)`). Além disso, `git diff --check` foi reportado apenas em prosa (`→ saída vazia, DIFFCHECK_EXIT=0`) sem bloco literal, e não há saída literal de execução de gates pós-T5 apesar de `test_policy: \"required\"`.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-002",
+      "location": "Seção \"Preflight git completo e literal\" e evidências de validação",
+      "problem": "Saída de preflight Git editada manualmente e contraditória para `.goal/evidence/T5-docs.md`, além de ausência de captura literal (stdout + exit code) de `git diff --check` e dos gates de validação pós-edição compatíveis com `test_policy: \"required\"`.",
+      "required_fix": "Capturar as saídas literais do preflight Git após a gravação do arquivo `.goal/evidence/T5-docs.md` (via geração em duas passagens por script, sem editar manualmente a saída do Git e sem adicionar anotações como `(este pack)`), incluindo blocos literais de `git diff --check` e das validações exigidas pela política de testes.",
+      "severity": "HIGH"
     },
     {
-      "evidence": "Evidência incorporada pelo Builder (Seção 3): saída vazia, exit code 0 (resultado analisado do pacote; comando não executado pelo Inspector).",
-      "name": "git diff --check",
-      "status": "passed"
+      "evidence": "Data real atual do ambiente: `2026-12-10` (`2026-12-10T17:36:54-03:00`, mesmo dia da Evolução 044 `2026-12-10`). Nos trechos do diff: `docs/ROADMAP-1000-EVOLUTIONS.md` registra `**045 ✅ VERIFIED (2026-12-11)**`, `memory-bank/CHANGELOG.md` registra `## [2026-12-11] — Evolução 045: Blog: article layout (VERIFIED)` e `QUALITY-REVIEW.md` registra `**Verificação (Evolução 045, 2026-12-11):**`.",
+      "file": "docs/ROADMAP-1000-EVOLUTIONS.md",
+      "id": "DOC-003",
+      "location": "Status do Lote 02 (~linha 389); também memory-bank/CHANGELOG.md (topo), QUALITY-REVIEW.md (~linha 278) e memory-bank/CURRENT-STATE.md",
+      "problem": "Uso de data futura (`2026-12-11`) para registrar a Evolução 045, divergindo da data real de execução (`2026-12-10`) e da convenção histórica do repositório (múltiplas evoluções concluídas no mesmo dia compartilham a data real do calendário, ex.: 042 e 043 em `2026-12-09`).",
+      "required_fix": "Corrigir `2026-12-11` para `2026-12-10` em `docs/ROADMAP-1000-EVOLUTIONS.md`, `memory-bank/CHANGELOG.md`, `QUALITY-REVIEW.md` e `memory-bank/CURRENT-STATE.md`.",
+      "severity": "MEDIUM"
     },
     {
-      "evidence": "Evidência incorporada pelo Builder (Seção 5, referente à T4 já aprovada; T5 altera apenas 4 arquivos Markdown sem impacto em runtime): 66 testes / 132 execuções — 126 passed + 6 skipped, consistente com o baseline da 040 no contexto do diff (65/130 — 124 passed + 6 skipped) somado a +1 teste dual-project.",
-      "name": "Playwright dual-project suite (baseline T4)",
-      "status": "passed"
+      "evidence": "Em `memory-bank/CURRENT-STATE.md` (hunk 2): `Production build **verde** (PASS, 24 rotas).` vs `memory-bank/CURRENT-STATE.md` (hunk 3): `build PASS (28 rotas)` vs `memory-bank/CHANGELOG.md`: `memory-bank/CURRENT-STATE.md (001–045, suíte 70/140, 28 rotas, próxima execução: 046)`. Em `memory-bank/CHANGELOG.md`: `**post relacionados**`.",
+      "file": "memory-bank/CURRENT-STATE.md",
+      "id": "DOC-004",
+      "location": "memory-bank/CURRENT-STATE.md (~linhas 105 e 119) e memory-bank/CHANGELOG.md (~linhas 9 e 15)",
+      "problem": "Contradição interna na contagem atual de rotas do build em `memory-bank/CURRENT-STATE.md` (`24 rotas` vs `28 rotas`), conflitando também com o resumo descrito em `memory-bank/CHANGELOG.md`, além de pequeno erro de concordância (`**post relacionados**`) no `CHANGELOG.md`.",
+      "required_fix": "Atualizar `PASS, 24 rotas` para `PASS, 28 rotas` em `memory-bank/CURRENT-STATE.md` (garantindo consistência em todo o arquivo) e corrigir `**post relacionados**` para `**posts relacionados**` em `memory-bank/CHANGELOG.md`.",
+      "severity": "MEDIUM"
     }
   ],
-  "correction_prompt": "",
+  "tests": [
+    {
+      "evidence": "O bloco `git diff` embutido no pack apresenta hashes não-hexadecimais impossíveis (`e4f5g6h`, `f5g6h7i`, `g6h7i8j`, `d4e5f6g..h7i8j9k`) e truncamento literal `[truncated]` em `memory-bank/CURRENT-STATE.md`.",
+      "name": "Integridade e autenticidade do git diff documental (AC-1..AC-6)",
+      "status": "failed"
+    },
+    {
+      "evidence": "`git status --short --untracked-files=all` lista simultaneamente ` D .goal/evidence/T5-docs.md` e a linha editada manualmente `?? .goal/evidence/T5-docs.md (este pack)`.",
+      "name": "Consistência literal do preflight Git (AC-6)",
+      "status": "failed"
+    },
+    {
+      "evidence": "Não executado pelo Inspector (modo somente leitura). O Builder relatou apenas em prosa `git diff --check → saída vazia, DIFFCHECK_EXIT=0`, sem bloco literal de comando/saída após a gravação final do pack.",
+      "name": "git diff --check (pós-edição T5)",
+      "status": "not_run"
+    },
+    {
+      "evidence": "Não executados pelo Inspector (modo somente leitura). O Builder referencia nos textos documentais os resultados de T4 (Playwright 70 testes / 140 execuções — 134 passed + 6 skipped; lint 0/0; build PASS 28 rotas), sem anexar saída literal de verificação pós-T5 no pack.",
+      "name": "Gates de regressão (lint / build / Playwright — test_policy: required)",
+      "status": "not_run"
+    }
+  ],
+  "correction_prompt": "Corrija a tarefa T5 (Documentação da Evolução 045) mantendo estritamente o escopo (apenas os 5 arquivos de documentação de T5 e `.goal/evidence/T5-docs.md`, sem tocar em `app/`, `components/`, `lib/` ou `tests/`, sem iniciar 046 e sem executar commit/push):\n\n1. Corrigir data futura (`2026-12-11` -> `2026-12-10`):\n   - Substitua `2026-12-11` pela data real de execução `2026-12-10` em `docs/ROADMAP-1000-EVOLUTIONS.md`, `memory-bank/CHANGELOG.md`, `QUALITY-REVIEW.md` e `memory-bank/CURRENT-STATE.md` (incluindo o resumo do Lote 02 e eventual cabeçalho de data).\n\n2. Corrigir inconsistências de texto/contagem na documentação:\n   - Em `memory-bank/CURRENT-STATE.md`: alinhe a contagem de rotas do build atual na linha `Production build **verde** (PASS, 24 rotas)` para `28 rotas` (consistente com `build PASS (28 rotas)` na entrada da Evolução 045 e com o `CHANGELOG.md`), garanta que o parágrafo final do Lote 02 inclua a entrada completa da `045 ✅ VERIFIED (2026-12-10 — ...)` e confirme por busca que não restou `045 é a próxima` ou `Próxima execução: ... 045`.\n   - Em `memory-bank/CHANGELOG.md`: corrija o erro gramatical `**post relacionados**` para `**posts relacionados**`.\n   - Em `docs/COMPONENT-CATALOG.md`: confirme que não restou nenhuma menção a `consumer planejado` para a Evolução 045.\n\n3. Executar validações reais pós-edição (`test_policy: \"required\"`):\n   - Execute `git diff --check` e os gates de validação aplicáveis (ex.: `npm run lint` e `npm run build` / suíte Playwright conforme necessário) e capture suas saídas literais e códigos de retorno reais.\n\n4. Regenerar `.goal/evidence/T5-docs.md` de forma 100% literal, integral e autocontida (AC-6):\n   - NUNCA sintetize diffs, hashes `index`, cabeçalhos `@@` ou saídas de `git status` manualmente, e NUNCA trunque linhas com `[truncated]`.\n   - Capture diretamente via script/redirecionamento UTF-8 (sem quebra/truncamento de terminal) a saída integral de `git --no-pager diff -- docs/ROADMAP-1000-EVOLUTIONS.md memory-bank/CURRENT-STATE.md memory-bank/CHANGELOG.md QUALITY-REVIEW.md docs/COMPONENT-CATALOG.md`.\n   - Gere `.goal/evidence/T5-docs.md` em duas passagens (ou grave o arquivo antes de capturar o bloco final de `git status`) para que `git status --short --untracked-files=all`, `git diff --name-only`, `git diff --cached --name-status`, `git branch --show-current`, `git rev-list --left-right --count origin/main...main`, `git log -5 --oneline` e `git diff --check` sejam saídas literais brutas do Git, sem contradição (`D` vs `??`) e sem anotações manuais como `(este pack)`.",
   "source": "independent-antigravity-cli"
 }

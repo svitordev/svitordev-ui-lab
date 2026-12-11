@@ -1,0 +1,60 @@
+{
+  "task_id": "T5",
+  "fingerprint": "60b056871b08f7553264eb52ef6ff0c3228bcb0c43550aee2e24fe53292797d6",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Revisão independente em modo somente leitura do material incorporado para a tarefa T5 (Documentação da Evolução 045, tentativa 2): REPROVADA (FAIL). As atualizações de `docs/ROADMAP-1000-EVOLUTIONS.md` (AC-1), `memory-bank/CHANGELOG.md` (AC-3), `QUALITY-REVIEW.md` (AC-4) e das linhas da tabela de `docs/COMPONENT-CATALOG.md` (AC-5) estão consistentes com a data real `2026-12-10`, com QLT-005 mantido em 14 -> 14, com 28 rotas comprovadas no `next build` incorporado e sem commit/push ou avanço para a 046. Contudo, restam três defeitos concretos e corrigíveis que impedem o PASS em AC-2 e AC-6: (1) três linhas longas do diff de `memory-bank/CURRENT-STATE.md` estão truncadas em ~2.000 caracteres com ` [truncated]`, ocultando 100% da alteração do parágrafo `### Próxima fase` (cortado em `040  [truncated]`); (2) o bullet `- **Evolução 045:**` foi inserido fora de ordem no fim de `## Estado de qualidade` em vez de seguir `- **Evolução 044:**` na lista sequencial 001–044 de `memory-bank/CURRENT-STATE.md`; e (3) `git status --short` no pack ainda exibe ` D .goal/evidence/T5-docs.md` (contradizendo a alegação do próprio pack de criação prévia à captura) e faltam no pack autocontido as saídas literais do `npx playwright test` (`test_policy: required`) e da busca de ausência de `consumer planejado` / `2026-12-11`.",
+  "findings": [
+    {
+      "evidence": "No diff incorporado de `memory-bank/CURRENT-STATE.md`: (1) ` - **Evolução 044:** ... \\`git diff --check\\` l [truncated]`; (2) `-Roadmap macro versionado em \\`docs/ROADMAP-1000-EVOLUTIONS.md\\`... QLT-005 inalterado em 17); 040  [truncated]`; (3) `+Roadmap macro versionado em \\`docs/ROADMAP-1000-EVOLUTIONS.md\\`... QLT-005 inalterado em 17); 040  [truncated]`. Ambas as linhas `-` e `+` são idênticas até o ponto de corte, ocultando toda a mudança real do parágrafo.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-001",
+      "location": "Seção 'Diff integral e literal' — diff de memory-bank/CURRENT-STATE.md (hunks @@ -54,7 +54,7 @@ e @@ -115,10 +115,11 @@)",
+      "problem": "Apesar de o pack declarar que o diff foi capturado 'sem truncamento', três linhas longas (> 2.000 caracteres) do diff de `memory-bank/CURRENT-STATE.md` estão truncadas com ` [truncated]`. No parágrafo `### Próxima fase`, tanto a linha removida quanto a adicionada cortam em `; 040  [truncated]`, tornando impossível verificar no pack a atualização da entrada 045, a correção da data `2026-12-11` -> `2026-12-10` e `Próxima execução: Evolução 046` nesse parágrafo (AC-2 e AC-6).",
+      "required_fix": "Gerar `.goal/evidence/T5-docs.md` diretamente via stream/script UTF-8 sem passar o diff por ferramentas de leitura que injetam ` [truncated]` em linhas > 2.000 caracteres (confirmando 0 ocorrências de `[truncated]` no arquivo) e adicionar uma subseção complementar com linhas curtas (< 300 colunas) mostrando explicitamente o trecho final antes/depois do parágrafo `### Próxima fase` (de `040 ✅ VERIFIED` até o fim da linha).",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Hunk `@@ -54,7 +54,7 @@`: logo após `- **Evolução 044:** ...`, segue diretamente `+- **Próxima execução:** Evolução 046 — Composition: SaaS landing. Aguardar ordem de início.` (sem `- **Evolução 045:**`). Hunk `@@ -115,10 +115,11 @@`: `+- **Evolução 045:** ✅ IMPLEMENTADA / VERIFIED (...)` foi adicionado abaixo de `- **Fonte compartilhada de posts:** \\`lib/blog.ts\\`` no fim de `## Estado de qualidade`.",
+      "file": "memory-bank/CURRENT-STATE.md",
+      "id": "DOC-002",
+      "location": "Linhas 54–57 (lista principal de evoluções) vs linhas 115–119 (seção 'Estado de qualidade')",
+      "problem": "Em `memory-bank/CURRENT-STATE.md`, todas as evoluções 001 a 044 ficam agrupadas em ordem sequencial na lista principal do topo (linhas 13–56), imediatamente antes de `- **Próxima execução:**`. Na edição da T5, o bullet `- **Evolução 045:** ✅ IMPLEMENTADA / VERIFIED (...)` foi omitido após `- **Evolução 044:**` e inserido fora de lugar na linha 118, dentro de `## Estado de qualidade`, quebrando a organização canônica do documento (AC-2).",
+      "required_fix": "Mover `- **Evolução 045:** ✅ IMPLEMENTADA / VERIFIED (...)` da seção `## Estado de qualidade` para a lista sequencial principal, imediatamente após `- **Evolução 044:**` e antes de `- **Próxima execução:** Evolução 046 — Composition: SaaS landing. Aguardar ordem de início.`.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "Item 4 do pack: `'Sem contradição D vs ?? (o pack é criado antes da captura final do status)'`, porém `git status --short --untracked-files=all` exibe ` D .goal/evidence/T5-docs.md`. Além disso, a seção `Validações pós-edição` traz apenas `npm run lint`, `npm run build` e `git diff --check`, sem saída literal de `npx playwright test` nem do grep citado na tabela AC-5.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-003",
+      "location": "Seções 'Correção aplicada' (item 4), 'Verificação dos critérios de aceite' (AC-5) e 'Preflight git completo e literal'",
+      "problem": "Há contradição direta entre o texto do pack (que afirma que o pack foi criado antes da captura final do `git status` para evitar status `D`) e a saída literal de `git status --short --untracked-files=all`, que registra ` D .goal/evidence/T5-docs.md` (arquivo ausente/deletado no momento da captura, ao contrário de ` M .goal/evidence/T1-audit.md`..`T4-tests.md`). Adicionalmente, o pack afirma em prosa `grep por \"consumer planejado.*045\" -> vazio` e documenta `70 testes / 140 execuções — 134 passed + 6 skipped` (em tarefa com `test_policy: required`), mas não incorpora as saídas literais dessas duas verificações para ser integralmente autocontido (AC-6).",
+      "required_fix": "Capturar o preflight Git com `.goal/evidence/T5-docs.md` já existente em disco (ex.: escrita em duas passagens via script, sem adulterar a saída do Git) para que `git status` exiba ` M .goal/evidence/T5-docs.md`, e incluir as saídas literais da busca por `2026-12-11` / `consumer planejado` nos 5 docs e da execução de `npx playwright test`.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Saída literal incorporada no pack: `eslint` concluiu sem erros ou warnings (`LINT_EXIT=0`).",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Saída literal incorporada no pack: Next.js 16.0.3 (Turbopack) compilou com TypeScript sem erros e gerou 28/28 rotas (`BUILD_EXIT=0`).",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Saída literal incorporada no pack: saída vazia (`DIFFCHECK_EXIT=0`).",
+      "name": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "evidence": "Nenhuma saída literal de execução do Playwright foi incorporada em `.goal/evidence/T5-docs.md` para comprovar diretamente no pack autocontido da T5 (`test_policy: required`) a contagem documentada de 70 testes / 140 execuções (134 passed + 6 skipped).",
+      "name": "npx playwright test",
+      "status": "not_run"
+    }
+  ],
+  "correction_prompt": "Corrija a tarefa T5 (Documentação da Evolução 045) mantendo estritamente o escopo (apenas os 5 arquivos de documentação de T5 e `.goal/evidence/T5-docs.md`, sem tocar em `app/`, `components/`, `lib/` ou `tests/`, sem iniciar 046 e sem executar `commit`/`push`):\n\n1. Corrigir a posição estrutural da Evolução 045 em `memory-bank/CURRENT-STATE.md` (DOC-002):\n   - Mover o item `- **Evolução 045:** ✅ IMPLEMENTADA / VERIFIED (...)` do final da seção `## Estado de qualidade` (onde foi inserido fora de ordem após `- **Fonte compartilhada de posts:** \\`lib/blog.ts\\``) para sua posição sequencial canônica na lista principal (001–045), imediatamente após `- **Evolução 044:**` e imediatamente antes de `- **Próxima execução:** Evolução 046 — Composition: SaaS landing. Aguardar ordem de início.`.\n   - Preservar as demais atualizações válidas de `CURRENT-STATE.md` (`Lote ativo` com `045 ✅` e `046 é a próxima`, `28 rotas`, `70 smoke tests / 140 execuções — 134 passed + 6 skipped` e o parágrafo `### Próxima fase` com `045 ✅ VERIFIED (2026-12-10 ...)` e `Próxima execução: Evolução 046`).\n\n2. Eliminar o truncamento ` [truncated]` do diff e tornar 100% verificável o parágrafo `### Próxima fase` de `memory-bank/CURRENT-STATE.md` (DOC-001):\n   - Gerar `.goal/evidence/T5-docs.md` diretamente via script/stream UTF-8 (ex.: PowerShell/Node gravando a saída bruta de `git --no-pager diff` direto no arquivo), NUNCA lendo o diff por ferramenta que trunque linhas > 2.000 caracteres com ` [truncated]` para depois regravar. Validar programaticamente que a string `[truncated]` não aparece em nenhuma linha de `.goal/evidence/T5-docs.md`.\n   - Além do `git --no-pager diff` literal completo dos 5 arquivos, incluir no pack uma subseção complementar com linhas curtas (< 300 caracteres por linha) exibindo explicitamente o trecho final antes/depois do parágrafo `### Próxima fase` de `memory-bank/CURRENT-STATE.md` (a partir de `040 ✅ VERIFIED` até o final da linha), garantindo visibilidade integral de `044`, `045`, data `2026-12-10` e `Próxima execução: Evolução 046` mesmo se o orquestrador truncar linhas longas ao injetar o pack.\n\n3. Eliminar a contradição `D .goal/evidence/T5-docs.md` no preflight Git e incluir todas as evidências literais no pack autocontido (DOC-003):\n   - Garantir que `.goal/evidence/T5-docs.md` exista em disco no momento da captura final de `git status --short --untracked-files=all` e `git diff --name-only` (ex.: geração do pack em duas passagens via script, sem editar manualmente a saída do Git), de modo que `git status` exiba genuinamente ` M .goal/evidence/T5-docs.md` em vez de ` D .goal/evidence/T5-docs.md`.\n   - Executar pós-edição e incorporar as saídas literais brutas no pack: (a) busca nos 5 arquivos comprovando zero ocorrências de `2026-12-11` e zero ocorrências de `consumer planejado`; (b) `npm run lint`; (c) `npm run build`; (d) `npx playwright test` (comprovando `70` testes / `140` execuções — `134 passed` + `6 skipped`, atendendo `test_policy: required`); e (e) `git diff --check`.",
+  "source": "independent-antigravity-cli"
+}

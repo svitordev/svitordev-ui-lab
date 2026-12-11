@@ -1,0 +1,78 @@
+{
+  "task_id": "T3",
+  "fingerprint": "53426a23d70e148ef59523f728a4df413769b5d46051fa0f572df427ce6e72a3",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Reprovado (FAIL) por entrega incompleta do pacote obrigatorio `.goal/evidence/T3-integration.md` exigido na descricao da T3, o que tambem deixa criterios estruturais de integracao sem evidencia verificavel. As evidencias incorporadas comprovam o diff de +1 linha em `sectionLinks` de `components/sections/library-shell.tsx` apos 'About Page', a preservacao da entrada `{ href: \"/library/services\", label: \"Services\" }`, `npm run lint` (EXIT=0), `npm run build` sem filtro com 28/28 rotas (EXIT=0), `git diff --check` (EXIT=0) e resumo final do Playwright (`130 passed`, `6 skipped`, EXIT=0). Contudo, o Builder omitiu itens explicitamente exigidos na T3: o corpo completo de `components/sections/library-shell.tsx` (`SectionsShell`), `app/library/layout.tsx`, `app/library/page.tsx`, a comparacao real em codigo de `metadata` entre as composition pages e o preflight Git completo.",
+  "findings": [
+    {
+      "evidence": "Na Secao 3 ('## 3. Shell completo (components/sections/library-shell.tsx — secaoLinks)'), apenas `const sectionLinks = [ ... ];` foi colado; na Secao 2, o hunk termina na assinatura `export function SectionsShell({ children }: { children: React.ReactNode }) {`, omitindo todo o corpo do componente.",
+      "file": ".goal/evidence/T3-integration.md",
+      "id": "DOC-001",
+      "location": "Secao 3 (components/sections/library-shell.tsx)",
+      "problem": "A descricao da T3 exige explicitamente 'shell completo' no pacote autocontido, mas apenas o array `sectionLinks` foi incluido, omitindo imports e toda a implementacao de `SectionsShell`. Sem o componente completo, nao e possivel auditar renderizacao, acessibilidade nem a logica de estado ativo entre `/library/services` e `/library/services-page`.",
+      "required_fix": "Incluir o conteudo integral do arquivo `components/sections/library-shell.tsx` do inicio ao fim em `.goal/evidence/T3-integration.md`.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Nenhuma ocorrencia ou conteudo de `app/library/layout.tsx` ou de `app/library/page.tsx` consta no pacote incorporado entre o inicio e o fim das evidencias.",
+      "file": ".goal/evidence/T3-integration.md",
+      "id": "DOC-002",
+      "location": "Pacote de evidencias (ausencia de layout.tsx e page.tsx da library)",
+      "problem": "A descricao da T3 exige explicitamente `layout.tsx` e `page.tsx da library` no pacote `.goal/evidence/T3-integration.md` autocontido, mas ambos foram omitidos. Sem esses arquivos, nao ha evidencia verificavel de como `SectionsShell` envolve as rotas `/library/*`, de eventual metadata/template de layout, nem de como a pagina indice `/library` se comporta frente as compositions precedentes (`pricing-page`, `contact-page`, `about-page`).",
+      "required_fix": "Incluir o conteudo integral de `app/library/layout.tsx` e de `app/library/page.tsx` em `.goal/evidence/T3-integration.md`.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Secao 5 traz apenas afirmacao narrativa na tabela: 'Metadata da page (T2): \"Library · Services Page\" — coerente com \"Library · About Page\", \"Library · Contact Page\", \"Library · Pricing Page\"', sem nenhum trecho de codigo ou extracao real dos objetos `metadata`.",
+      "file": ".goal/evidence/T3-integration.md",
+      "id": "DOC-003",
+      "location": "Secao 5 (Tabela de verificacao — Metadata)",
+      "problem": "A descricao da T3 exige `metadata comparada` no pacote autocontido. Pelo Principio Central do protocolo ('VERIFIQUE, NAO CONFIE'), uma alegacao textual do Builder nao comprova os campos reais (`title`, `description`, etc.) exportados por `app/library/services-page/page.tsx` em comparacao com `about-page`, `contact-page` e `pricing-page`.",
+      "required_fix": "Incluir em `.goal/evidence/T3-integration.md` os blocos reais de `export const metadata` de `app/library/services-page/page.tsx`, `app/library/about-page/page.tsx`, `app/library/contact-page/page.tsx` e `app/library/pricing-page/page.tsx` (alem de `app/layout.tsx` / `app/library/layout.tsx` se definirem template de titulo).",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Secao 1 contem apenas `git rev-parse HEAD`, `git log --oneline -1` e `git status --short --untracked-files=all | Select-String -NotMatch '\\.goal'`.",
+      "file": ".goal/evidence/T3-integration.md",
+      "id": "DOC-004",
+      "location": "Secao 1 (Preflight git)",
+      "problem": "A descricao da T3 e a Secao 5 do Master Review Protocol exigem preflight Git completo. Foram omitidos `git status --short --untracked-files=all` sem filtro, `git diff --cached --name-status`, `git branch --show-current`, `git rev-list --left-right --count origin/main...main` (ahead/behind), `git log -5 --oneline` e `git diff --name-only`.",
+      "required_fix": "Executar em modo read-only todos os comandos do Preflight Git obrigatorio sem filtro e registrar suas saidas brutas em `.goal/evidence/T3-integration.md`.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "Secao 4.4 executou `npx playwright test 2>&1 | Select-Object -Last 20; Write-Host \"E2E_EXIT=$LASTEXITCODE\"`.",
+      "file": ".goal/evidence/T3-integration.md",
+      "id": "QLT-001",
+      "location": "Secao 4.4 (Regressao da suite Playwright)",
+      "problem": "O pipe `Select-Object -Last 20` trunca a saida da suite E2E, omitindo o cabecalho de descoberta do Playwright (total de testes/workers/projetos) e a identificacao de quais 6 testes ficaram como `skipped`.",
+      "required_fix": "Registrar a saida completa da execucao de `npx playwright test` (ou, no minimo, cabecalho inicial, identificacao dos testes skipped e resumo final completo com exit code) sem truncar apenas as ultimas 20 linhas.",
+      "severity": "LOW"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Evidencia incorporada pelo Builder (Secao 4.1): `npm run lint` retornou sem erros/warnings com `LINT_EXIT=0`.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidencia incorporada pelo Builder (Secao 4.2): `npm run build` sem filtro compilou TypeScript e gerou 28/28 rotas (incluindo `/library/services` e `/library/services-page`) com `BUILD_EXIT=0`.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidencia incorporada pelo Builder (Secao 4.3): `git diff --check` retornou limpo com `DIFFCHECK_EXIT=0`.",
+      "name": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidencia incorporada pelo Builder (Secao 4.4, truncada com `Select-Object -Last 20`): `130 passed (50.8s)`, `6 skipped`, `E2E_EXIT=0`.",
+      "name": "npx playwright test (regressao da suite existente)",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "Atualize o pacote obrigatorio `.goal/evidence/T3-integration.md` para torna-lo efetivamente autocontido conforme exigido na descricao da T3 e no Master Review Protocol, sem ampliar o escopo de codigo (+1 linha em `components/sections/library-shell.tsx` apos 'About Page', preservando `/library/services` e o arquivo da T2 `app/library/services-page/page.tsx`):\n\n1. **Preflight Git completo e sem filtro**: inclua os comandos e saidas brutas de:\n   - `git status --short --untracked-files=all` (sem `Select-String` filtrando linhas)\n   - `git diff --cached --name-status`\n   - `git branch --show-current`\n   - `git rev-parse HEAD`\n   - `git rev-list --left-right --count origin/main...main`\n   - `git log -5 --oneline`\n   - `git diff --name-only`\n   - `git diff --check` (com exit code)\n2. **Diff bruto completo**: inclua o comando exato `git diff` (ou `git diff -- components/sections/library-shell.tsx` acompanhado de `git diff --name-only`) com saida bruta integral.\n3. **Shell completo (`components/sections/library-shell.tsx`)**: inclua o conteudo INTEGRAL do arquivo `components/sections/library-shell.tsx` (imports, `sectionLinks` e toda a implementacao de `SectionsShell`), permitindo verificar renderizacao, semantica/acessibilidade e logica de link ativo entre `/library/services` e `/library/services-page`. (Se e somente se houver bug real de match por prefixo em `library-shell.tsx` afetando `/library/services` vs `/library/services-page`, reporte/avalie; nao refatore fora do escopo se ja usar comparacao exata.)\n4. **`app/library/layout.tsx` completo**: inclua o conteudo integral de `app/library/layout.tsx` (e trecho relevante de `app/layout.tsx` caso exista `metadata.title.template`).\n5. **`app/library/page.tsx` completo**: inclua o conteudo integral de `app/library/page.tsx` para comprovar como o indice `/library` trata paginas da Library em paridade com `pricing-page`, `contact-page` e `about-page`.\n6. **Metadata comparada com codigo real**: inclua os blocos reais de `export const metadata` extraidos diretamente de `app/library/services-page/page.tsx`, `app/library/about-page/page.tsx`, `app/library/contact-page/page.tsx` e `app/library/pricing-page/page.tsx` (incluindo `title` e `description`), comprovando coerencia real em vez de apenas afirmacao textual em tabela.\n7. **Gates brutos com exit codes**: mantenha `npm run lint` (`LINT_EXIT=0`), `npm run build` SEM filtro com a tabela completa das 28 rotas (`BUILD_EXIT=0`), `git diff --check` (`DIFFCHECK_EXIT=0`) e a regressao `npx playwright test` sem ocultar o cabecalho da execucao ou os testes `skipped` com `Select-Object -Last 20` (exiba a saida completa ou cabecalho + lista de skipped + resumo final com `E2E_EXIT=0`).",
+  "source": "independent-antigravity-cli"
+}

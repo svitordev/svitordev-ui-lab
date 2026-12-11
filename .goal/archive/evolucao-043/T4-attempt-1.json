@@ -1,0 +1,83 @@
+{
+  "task_id": "T4",
+  "fingerprint": "41ace3282213464ca4b57c846e64cc3d57a97bbb886b2822842acbb8524ac95b",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Auditoria independente realizada exclusivamente sobre o pacote de evidências incorporado (.goal/evidence/T4-tests.md), sem execução de comandos pelo Inspector. O teste adicionado em tests/smoke.spec.ts cobre boa parte da integração dual-project de /library/about-page (metadata, links da LibraryShell com 'About Page' e preservação de 'Abouts', h1, ordem vertical por coordenadas absolutas filtrando header/h1/h2, unicidade de #about, resolução de âncoras a[href^='#'], zero href='#', zero overflow horizontal e ausência de pageerror), e os resultados reportados pelo Builder indicam lint/build/e2e/diff-check com exit code 0 (27 rotas, 68 testes declarados / 136 execuções: 130 passed, 6 skipped). Contudo, a task reprova (FAIL) por dois defeitos principais corrigíveis dentro do escopo da T4: (1) .goal/evidence/T4-tests.md omite o código-fonte integral de app/library/about-page/page.tsx, exigido explicitamente na descrição da T4 (\"codigo da page para cruzamento\"), substituindo-o por resumo narrativo; e (2) em tests/smoke.spec.ts, a validação do CTA secundário usa page.getByRole('link', { name: 'Ver o blog' }).first() sem escopar à section do CtaSplitActions (podendo aprovar por acidente via link anterior no DOM), além de headerHrefs e docYs.footer não aplicarem o mesmo filtro de escopo da composition usado nos demais seletores.",
+  "findings": [
+    {
+      "evidence": "Em .goal/evidence/T4-tests.md, a seção \"## Cross-reference com a implementação (T2)\" traz apenas 8 bullets narrativos escritos pelo Builder, sem incluir o conteúdo de app/library/about-page/page.tsx exigido em task.description (\"Pacote .goal/evidence/T4-tests.md autocontido com diff integral, codigo da page para cruzamento, contagens reais\").",
+      "file": ".goal/evidence/T4-tests.md",
+      "id": "DOC-001",
+      "location": "Seção \"Cross-reference com a implementação (T2)\"",
+      "problem": "O pacote .goal/evidence/T4-tests.md omite o código-fonte integral de app/library/about-page/page.tsx, requisito explícito da descrição da task T4. Sem o código real da page no pacote autocontido, não é possível cruzar de forma independente (sem confiar no relato do Builder) se todas as props do consumer — metadata, todos os navItems/actions do HeaderBasic, HeroPrimary, wrapper #about, steps/supportingText do AboutTimeline, métricas do StatsGrid, actions do CtaSplitActions e FooterColumns — correspondem fielmente às asserções do teste.",
+      "required_fix": "Incorporar o código-fonte completo e literal de app/library/about-page/page.tsx em .goal/evidence/T4-tests.md para cruzamento direto linha a linha com tests/smoke.spec.ts.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "tests/smoke.spec.ts:2405 — await expect(page.getByRole('link', { name: 'Ver o blog' }).first()).toHaveAttribute('href', '/blog');",
+      "file": "tests/smoke.spec.ts",
+      "id": "QLT-001",
+      "location": "Linhas 2401-2405 (asserções de CTA final)",
+      "problem": "A asserção do link secundário do CTA utiliza seletor global na página com .first() (page.getByRole('link', { name: 'Ver o blog' }).first()), sem escopar à seção CtaSplitActions. O uso de .first() revela ambiguidade com outro link 'Ver o blog' na página; se HeaderBasic ou HeroPrimary (renderizados antes do CTA na árvore DOM) possuir um link 'Ver o blog' -> '/blog', .first() testa o elemento anterior e passa por acidente mesmo que o botão secundário do CtaSplitActions esteja ausente ou com destino incorreto.",
+      "required_fix": "Escopar ambas as asserções de links do CTA ('Falar com um especialista' e 'Ver o blog') diretamente à section do CtaSplitActions (ex.: localizando a section ancestral mais próxima do h2 'Quer saber como podemos ajudar o seu negócio?' via xpath=ancestor::section[1]), removendo .first() e verificando visibilidade e atributo href exato dentro do CTA.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "tests/smoke.spec.ts:2313 ([...document.querySelectorAll('header a')]) vs tests/smoke.spec.ts:2346 ([...document.querySelectorAll('header')].find((h) => h.textContent?.includes('SuaEmpresa'))); e tests/smoke.spec.ts:2356 (document.querySelector('footer')) vs tests/smoke.spec.ts:2408 (page.locator('footer').filter({ hasText: '©' })).",
+      "file": "tests/smoke.spec.ts",
+      "id": "QLT-002",
+      "location": "Linhas 2312-2316 (headerHrefs) e linha 2356 (docYs.footer)",
+      "problem": "Inconsistência de escopo em relação à LibraryShell: (1) headerHrefs consulta document.querySelectorAll('header a') no documento inteiro, misturando o <header> da LibraryShell com o HeaderBasic da composition (embora as linhas 2340-2348 alertem que a shell renderiza <header> próprio e filtrem por 'SuaEmpresa' apenas em docYs); (2) docYs.footer usa document.querySelector('footer') sem filtrar pelo conteúdo do footer da composition ('©'), divergindo da linha 2408 e dos demais elementos filtrados em docYs.",
+      "required_fix": "Em headerHrefs, localizar primeiro o <header> da composition (contendo 'SuaEmpresa'), garantir que não é nulo e extrair apenas seus links para validar todos os destinos configurados em HeaderBasic na page. Em docYs.footer, filtrar o <footer> pelo conteúdo ('©') de forma consistente com a linha 2408.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "tests/smoke.spec.ts:2377-2385 — comentários declaram \"(3 passos + supportingText)\" e \"(4 métricas)\", mas há apenas 2 asserções de heading h3 para AboutTimeline e valores de apenas 2 métricas ('120+' e '98%') para StatsGrid.",
+      "file": "tests/smoke.spec.ts",
+      "id": "QLT-003",
+      "location": "Linhas 2377-2385 (asserções de AboutTimeline e StatsGrid)",
+      "problem": "Divergência entre o que os comentários declaram provar e o que as asserções realmente verificam: apenas 2 dos 3 passos de AboutTimeline e 2 dos 4 valores de métricas de StatsGrid são asseridos.",
+      "required_fix": "Asserir também o 3º heading h3 de AboutTimeline e os valores das 4 métricas de StatsGrid passados pelo consumer em app/library/about-page/page.tsx (mantendo asserções leves de integração, sem duplicar testes internos profundos de AboutTimeline).",
+      "severity": "LOW"
+    },
+    {
+      "evidence": ".goal/evidence/T4-tests.md — em \"Gates completos (output bruto, exit codes)\", npm run test:e2e exibe apenas a linha 135 [desktop] e o resumo final (sem cabeçalho \"Running 136 tests...\" nem linha [mobile]); em \"Preflight git (bruto, sem filtro)\", git status traz \"(excluindo linhas .goal/)\" e faltam git diff --name-only e git diff --stat globais.",
+      "file": ".goal/evidence/T4-tests.md",
+      "id": "DOC-002",
+      "location": "Seções \"Gates completos (output bruto, exit codes)\" e \"Preflight git (bruto, sem filtro)\"",
+      "problem": "Saídas rotuladas como brutas/sem filtro foram parcialmente truncadas ou filtradas, omitindo a linha de execução [mobile] e o cabeçalho de contagem da suíte completa em npm run test:e2e, além de git diff --name-only e git diff --stat do workspace exigidos no protocolo de preflight Git.",
+      "required_fix": "Incluir no bloco de npm run test:e2e o cabeçalho de contagem (\"Running 136 tests...\"), ambas as linhas [desktop] e [mobile] do teste about-page, o resumo final e o exit code; e no preflight Git incluir git diff --name-only e git diff --stat sem rótulo contraditório de ausência de filtro.",
+      "severity": "LOW"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Relatado na evidência incorporada (.goal/evidence/T4-tests.md, não executado pelo Inspector): npx playwright test --grep \"about-page: composition\" -> 2 passed (5.1s) nos projects [desktop] e [mobile].",
+      "name": "playwright isolated: about-page composition (desktop + mobile)",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado na evidência incorporada (.goal/evidence/T4-tests.md, não executado pelo Inspector): eslint com LINT_EXIT=0.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado na evidência incorporada (.goal/evidence/T4-tests.md, não executado pelo Inspector): next build (Next.js 16.0.3) com 27 rotas geradas (incluindo /library/about-page) e BUILD_EXIT=0.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado parcialmente na evidência incorporada (.goal/evidence/T4-tests.md, não executado pelo Inspector): log truncado exibindo linha 135 [desktop] de about-page e resumo 130 passed, 6 skipped (45.7s), E2E_EXIT=0.",
+      "name": "npm run test:e2e",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado na evidência incorporada (.goal/evidence/T4-tests.md, não executado pelo Inspector): DIFFCHECK_EXIT=0.",
+      "name": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "Corrija apenas dentro do escopo da task T4 (tests/smoke.spec.ts e .goal/evidence/T4-tests.md — não faça commit/push, não crie componentes/dependências e não altere contratos):\n\n1. Em tests/smoke.spec.ts (teste 'about-page: composition integra header, hero, timeline, stats, cta e footer na ordem aprovada'):\n   - Escope a extração de headerHrefs ao <header> específico da composition (aquele que contém 'SuaEmpresa'), evitando misturar links do <header> da LibraryShell, e valide todos os destinos configurados em navItems e actions do HeaderBasic em app/library/about-page/page.tsx.\n   - Em docYs.footer, filtre o <footer> da composition pelo conteúdo ('©'), mantendo consistência com o filtro de header/h1/h2 e com a asserção de visibilidade do footer.\n   - Escope as duas asserções de links do CTA final ('Falar com um especialista' -> 'mailto:contato@suaempresa.com' e 'Ver o blog' -> '/blog') diretamente à section do CtaSplitActions (ex.: localizando a section ancestral mais próxima do h2 'Quer saber como podemos ajudar o seu negócio?' via xpath=ancestor::section[1]), removendo .first() e validando visibilidade + href exato dentro do próprio CTA.\n   - Complete as asserções leves de dados do consumer para corresponder aos comentários e props reais de app/library/about-page/page.tsx: valide os 3 headings h3 + supportingText de AboutTimeline e os 4 valores de métricas de StatsGrid (sem duplicar testes profundos de AboutTimeline).\n\n2. Reexecute os gates completos sem erros:\n   - npx playwright test --grep \"about-page: composition\"\n   - npm run lint\n   - npm run build\n   - npm run test:e2e\n   - git diff --check\n\n3. Atualize .goal/evidence/T4-tests.md tornando o pacote realmente autocontido conforme exigido na descrição da T4:\n   - Inclua o diff bruto integral de tests/smoke.spec.ts (git diff -- tests/smoke.spec.ts).\n   - Inclua o código-fonte integral e literal de app/library/about-page/page.tsx para cruzamento direto das props do consumer com cada asserção do teste.\n   - Em npm run test:e2e, inclua o cabeçalho de execução (\"Running 136 tests...\"), ambas as linhas [desktop] e [mobile] do teste about-page, o resumo final (passed/skipped) e E2E_EXIT=0, além dos outputs e exit codes de lint, build e git diff --check.\n   - No preflight Git, inclua git status --short --untracked-files=all (sem rotular como \"sem filtro\" se houver exclusão), git diff --cached --name-status, git branch --show-current, git rev-list --left-right --count origin/main...main, git log -5 --oneline, git diff --name-only e git diff --stat.\n   - Confirme as contagens reais pós-T4 (testes declarados, execuções dual-project, passed, skipped, rotas no build).",
+  "source": "independent-antigravity-cli"
+}

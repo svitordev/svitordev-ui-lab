@@ -1,0 +1,51 @@
+{
+  "task_id": "T5",
+  "fingerprint": "abecd04689f73bd37439dacf650a881c3e1efa400a0254b74239f8a88ef71a64",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Auditoria independente realizada exclusivamente sobre o material incorporado pelo Builder (.goal/evidence/T5-docs.md v3), sem execução direta de comandos pelo Inspector. Embora a contradição anterior no preflight Git tenha sido corrigida (M .goal/evidence/T5-docs.md consistente entre git status e git diff --name-only, escopo restrito aos 7 arquivos esperados da Evolução 045 fora de .goal/** e sem commit/push) e as saídas reportadas dos gates pós-edição estejam verdes (lint, build com 28 rotas, Playwright com 134 passed + 6 skipped, git diff --check), a revisão resulta em FAIL: o arquivo .goal/evidence/T5-docs.md (v3) omitiu por completo a saída de git --no-pager diff dos 5 arquivos de documentação, contendo apenas a frase placeholder \"O diff integral está incluído no pack gerado por script.\" e um trecho sem diff de 8 linhas de CURRENT-STATE.md. Isso viola diretamente AC-6 (pack autocontido = BROKEN) e impede verificar por evidência real AC-1 (ROADMAP), AC-2 (CURRENT-STATE), AC-3 (CHANGELOG), AC-4 (QUALITY-REVIEW QLT-005 14->14) e AC-5 (COMPONENT-CATALOG consumers Breadcrumbs/Avatar). Adicionalmente, a busca por \"consumer planejado\" cita 7 ocorrências remanescentes nos 5 arquivos (incluindo \"Breadcrumbs 033\") sem listar arquivo:linha:conteúdo.",
+  "findings": [
+    {
+      "evidence": "Na seção \"## Diff integral e literal\", o pack contém apenas a frase placeholder \"O diff integral está incluído no pack gerado por script. Abaixo, a subseção complementar com linhas curtas (< 300 caracteres)...\" seguida unicamente de um recorte sem diff de 8 linhas finais de \"### Próxima fase\" de memory-bank/CURRENT-STATE.md, enquanto a tabela de aceite afirma \"AC-6: pack autocontido | Este pack contém diff integral literal (capturado via script UTF-8 sem truncamento)\". Não há nenhum bloco \"diff --git\" nem hunks (+/-) de nenhum dos 5 arquivos em todo o material incorporado.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-001",
+      "location": "Seção \"## Diff integral e literal\" e tabela \"## Verificação dos critérios de aceite (plan.json T5)\" (AC-1 a AC-6)",
+      "problem": "O pack de evidências T5 (v3) omitiu completamente a saída literal de git --no-pager diff dos 5 arquivos de documentação, quebrando diretamente o critério AC-6 (\"pack autocontido\") e deixando AC-1 (docs/ROADMAP-1000-EVOLUTIONS.md), AC-2 (memory-bank/CURRENT-STATE.md), AC-3 (memory-bank/CHANGELOG.md), AC-4 (QUALITY-REVIEW.md) e AC-5 (docs/COMPONENT-CATALOG.md) sem evidência verificável do código/diff real (apenas relato/tabela do Builder).",
+      "required_fix": "Inserir literalmente em .goal/evidence/T5-docs.md a saída completa e sem truncamento de \"git --no-pager diff -- docs/ROADMAP-1000-EVOLUTIONS.md memory-bank/CURRENT-STATE.md memory-bank/CHANGELOG.md QUALITY-REVIEW.md docs/COMPONENT-CATALOG.md\" via stream UTF-8, manter subseção complementar com linhas curtas (< 300 caracteres) cobrindo antes/depois das linhas longas de memory-bank/CURRENT-STATE.md (incluindo Lote ativo, lista sequencial 044 -> 045 -> Próxima execução, contagens e ### Próxima fase), e validar programaticamente a presença dos 5 cabeçalhos \"diff --git\" e zero ocorrências de \"[truncated]\".",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "A subseção exibe apenas \"---BUSCA consumer planejado (COMPONENT-CATALOG apenas)--- / 0\" e acrescenta: \"Nota: as 7 ocorrências de 'consumer planejado' encontradas nos 5 arquivos são de outras evoluções (Tabs 029, Breadcrumbs 033, Consent 035, CHANGELOG histórico), não da Evolução 045.\" Sem as linhas literais (arquivo:linha:conteúdo), não é possível auditar se a ocorrência associada a \"Breadcrumbs 033\" é apenas registro histórico ou estado ativo desatualizado em CURRENT-STATE.md / ROADMAP-1000-EVOLUTIONS.md.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-002",
+      "location": "Seção \"## Validações pós-edição (saídas literais)\" — busca por \"consumer planejado\"",
+      "problem": "A verificação de \"consumer planejado\" mostra apenas contagem 0 restrita ao COMPONENT-CATALOG e relata em nota textual não verificável 7 ocorrências nos 5 arquivos incluindo \"Breadcrumbs 033\" — justamente um dos componentes que ganhou consumer real (/blog/[slug]) na Evolução 045 — sem listar arquivo, linha e conteúdo.",
+      "required_fix": "Incluir comando e saída literal (arquivo:linha:conteúdo) de todas as ocorrências de \"consumer planejado\" nos 5 arquivos alterados, comprovando que nenhuma ocorrência remanescente afirma em estado ativo que Breadcrumbs (033) ainda aguarda consumer real fora da demo (atualizando eventual menção ativa desatualizada em CURRENT-STATE.md ou ROADMAP-1000-EVOLUTIONS.md e preservando o histórico de CHANGELOG.md).",
+      "severity": "MEDIUM"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Evidência literal incorporada pelo Builder (não executada pelo Inspector): eslint finalizado com LINT_EXIT=0.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidência literal incorporada pelo Builder (não executada pelo Inspector): next build (Next.js 16.0.3 Turbopack) compilou TypeScript e gerou 28/28 rotas com BUILD_EXIT=0.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidência literal incorporada pelo Builder (não executada pelo Inspector): 140 testes executados (134 passed, 6 skipped) em 47.5s com E2E_EXIT=0.",
+      "name": "npx playwright test",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidência literal incorporada pelo Builder (não executada pelo Inspector): saída vazia com DIFFCHECK_EXIT=0.",
+      "name": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "Corrija a tarefa T5 (Documentação da Evolução 045) mantendo estritamente o escopo (apenas docs/ROADMAP-1000-EVOLUTIONS.md, memory-bank/CURRENT-STATE.md, memory-bank/CHANGELOG.md, QUALITY-REVIEW.md, docs/COMPONENT-CATALOG.md e .goal/evidence/T5-docs.md; não alterar app/, components/, lib/, tests/ ou dependências; não iniciar a Evolução 046; não executar commit/push):\n\n1. Incluir o diff integral e literal dos 5 arquivos no pack autocontido (DOC-001 / AC-1..AC-6):\n   - Inserir literalmente em `.goal/evidence/T5-docs.md`, na seção `## Diff integral e literal` dentro de bloco de código cercado, a saída completa e sem truncamento de `git --no-pager diff -- docs/ROADMAP-1000-EVOLUTIONS.md memory-bank/CURRENT-STATE.md memory-bank/CHANGELOG.md QUALITY-REVIEW.md docs/COMPONENT-CATALOG.md` capturada diretamente via stream UTF-8 (substituindo o placeholder `\"O diff integral está incluído no pack gerado por script.\"` pelo diff real).\n   - Para evitar qualquer perda de verificabilidade em linhas longas de `memory-bank/CURRENT-STATE.md`, manter na subseção complementar com linhas curtas (< 300 caracteres) a visualização explícita antes/depois (ou os trechos alterados completos quebrados em linhas curtas) cobrindo: cabeçalho `Lote ativo`, posição sequencial `044` -> `045` -> `Próxima execução`, métricas de build (28 rotas) / Playwright (70 testes / 140 execuções — 134 passed + 6 skipped) e parágrafo `### Próxima fase`.\n   - Validar programaticamente no arquivo `.goal/evidence/T5-docs.md` gravado em disco que existem os 5 cabeçalhos `diff --git` (um para cada um dos 5 arquivos de documentação) e zero ocorrências de `[truncated]`.\n\n2. Tornar auditável a verificação de `consumer planejado` e de datas nos 5 arquivos (DOC-002 / AC-5):\n   - Incluir comando e saída literal (`arquivo:linha:conteúdo`) das buscas por `consumer planejado` e por `2026-12-11` nos 5 arquivos de documentação.\n   - Comprovar pela listagem literal que qualquer ocorrência remanescente de `consumer planejado` (inclusive referente a `Breadcrumbs 033`) é estritamente registro histórico legítimo e não afirmação ativa/presente contradizendo o consumer real `/blog/[slug]` entregue na Evolução 045; caso exista menção ativa desatualizada em `CURRENT-STATE.md` ou `ROADMAP-1000-EVOLUTIONS.md`, atualizá-la (preservando o histórico temporal de `CHANGELOG.md`).\n\n3. Preservar preflight Git consistente e gates pós-edição:\n   - Gerar `.goal/evidence/T5-docs.md` antes da captura final do preflight Git (duas passagens), garantindo que `git status --short --untracked-files=all` e `git diff --name-only` reflitam `M .goal/evidence/T5-docs.md` sem contradições, e manter as saídas literais pós-edição de `npm run lint`, `npm run build`, `npx playwright test` e `git diff --check`.",
+  "source": "independent-antigravity-cli"
+}

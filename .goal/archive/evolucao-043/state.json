@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "goal": "Evolucao 043 - Composition About page reutilizando exclusivamente componentes existentes e maduros (precedente: /library/pricing-page, /library/contact-page e /library/landing). Zero primitive novo, zero section nova, zero refatoracao fora do escopo, zero migracao QLT-005 (14 permanece). AboutTimeline (037) + StatsGrid (005) reutilizados sem modificar contratos; Header/Footer data-driven pos-038/040 reutilizados sem modificar contratos. Rota nova representando composition (nao substitui showcases individuais). Zero novas dependencias. Nao iniciar 044.",
+  "current": 4,
+  "tasks": [
+    {
+      "id": "T1",
+      "description": "Auditoria (audit-only): inventariar contratos reais de AboutTimeline (037) e StatsGrid (005); confirmar que nenhum component About renderiza ID nativo (wrapper id=about na page e seguro); definir consumers reais da ancora #about (navItem + action do HeaderBasic, action da HeroPrimary); justificar descarte de AboutSimple/AboutSplit (hardcoded, divida QLT-005, redundantes); fechar a ordem da composition: HeaderBasic -> HeroPrimary -> wrapper id=about -> AboutTimeline -> StatsGrid -> CtaSplitActions -> FooterColumns; verificar precedentes 041/042 (page direta, convencao <nome>-page, showcase preservado). Escrever pacote .goal/evidence/T1-audit.md autocontido. Sem alterar codigo.",
+      "acceptance": [],
+      "task_type": null,
+      "test_policy": "not-applicable",
+      "status": "COMPLETED",
+      "attempts": 1,
+      "fingerprint": "3157d09df39ead32406d4c3e2eba0035904590c4e88eeebb940eb6678ea8f360",
+      "review": {
+        "task_id": "T1",
+        "fingerprint": "3157d09df39ead32406d4c3e2eba0035904590c4e88eeebb940eb6678ea8f360",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Auditoria independente (modo somente leitura sobre as evidências incorporadas, sem execução de comandos) concluída com veredito PASS para a tarefa T1 (Goal 043). O pacote .goal/evidence/T1-audit.md é autocontido e comprova todos os requisitos do escopo audit-only: (1) contratos reais de AboutTimeline (037: AboutTimelineProps/AboutTimelineItem, Server Component data-driven, headings h2/h3) e StatsGrid (005: StatsGridProps/StatItem, Server Component data-driven com Badge condicional e heading h2 opcional) transcritos integralmente; (2) ausência comprovada de atributo id nativo em todos os componentes de sections/about (AboutTimeline, AboutSimple, AboutSplit) e em StatsGrid, validando que o wrapper <div id=\"about\"> na futura página /library/about-page é seguro e não gera IDs duplicados; (3) consumers reais da âncora #about definidos conforme especificado (navItem e action de HeaderBasic, com propagação ao MobileNav, e action primária de HeroPrimary), sem href=\"#\" ou âncoras órfãs nos demais links (/blog, mailto: e rotas enraizadas em / no FooterColumns); (4) descarte de AboutSimple e AboutSplit justificado com transcrição integral comprovando ausência de props, copy hardcoded/meta-instrucional, preservação do showcase /library/about e manutenção da dívida QLT-005 em 14 itens; (5) ordem da composition fechada (HeaderBasic -> HeroPrimary -> wrapper id=\"about\" envolvendo AboutTimeline e StatsGrid -> CtaSplitActions -> FooterColumns) com hierarquia semântica h1 -> h2 -> h3 -> h2 válida; (6) aderência aos precedentes 041 (/library/pricing-page) e 042 (/library/contact-page), mantendo convenção <nome>-page e escopo estritamente audit-only.",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "Tarefa T1 definida como audit-only com test_policy='not-applicable' (nenhum código de produto alterado segundo a evidência incorporada e testes pertencem à T4; nenhum comando foi executado pelo Inspector).",
+            "name": "test_policy (T1 audit-only)",
+            "status": "not_run"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "task_type": "audit-only",
+        "evidence_reviewed": [
+          ".goal/evidence/T1-audit.md (evidência incorporada no prompt)",
+          "components/sections/about/about-timeline.tsx (transcrição integral na Seção 2.1 da evidência)",
+          "components/sections/stats/stats-grid.tsx (transcrição integral na Seção 2.2 da evidência)",
+          "components/sections/about/about-simple.tsx (transcrição integral na Seção 5.1 da evidência)",
+          "components/sections/about/about-split.tsx (transcrição integral na Seção 5.2 da evidência)",
+          "AGENTS.md (regras operacionais e arquiteturais do repositório)"
+        ],
+        "tests_note": "runtime tests N/A por design (task audit-only)",
+        "recorded_at": "2026-12-09T23:22:14.948733+00:00"
+      },
+      "completed_at": "2026-12-09T23:22:15.110895+00:00"
+    },
+    {
+      "id": "T2",
+      "description": "Implementacao: criar app/library/about-page/page.tsx (page direta, Server Component, metadata 'Library - About Page') seguindo a arquitetura fechada na T1: HeaderBasic (nav local #about + action 'Falar com a equipe' -> #about) -> HeroPrimary (h1 + CTAs #about e /blog) -> wrapper div id=about -> AboutTimeline (dados locais tipados) -> StatsGrid (dados locais tipados) -> CtaSplitActions (mailto + /blog) -> FooterColumns (destinos da 026). Zero href='#'. Gates: npm run lint, npm run build (rotas 26 -> 27), git diff --check. Pacote .goal/evidence/T2-impl.md autocontido com codigo integral, preflight git bruto, outputs brutos com exit codes.",
+      "acceptance": [],
+      "task_type": null,
+      "test_policy": "deferred",
+      "status": "COMPLETED",
+      "attempts": 1,
+      "fingerprint": "83a307602c505fc85131759214674f8141de6d665aeecf82a66a585623669e4d",
+      "review": {
+        "task_id": "T2",
+        "fingerprint": "83a307602c505fc85131759214674f8141de6d665aeecf82a66a585623669e4d",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Auditoria independente concluida exclusivamente sobre o pacote de evidencias incorporado (.goal/evidence/T2-impl.md), sem execucao de comandos pelo Inspector. A implementacao da T2 (Evolucao 043) satisfaz integralmente o escopo e os criterios da tarefa: (1) app/library/about-page/page.tsx foi criado como page direta e Server Component (sem 'use client', exportando metadata 'Library · About Page', seguindo a convencao de separador das paginas /library/*); (2) a ordem e os contratos seguem exatamente a arquitetura fechada na T1: HeaderBasic (nav '#about' + action 'Falar com a equipe' -> '#about') -> HeroPrimary (h1 + CTAs '#about' e '/blog') -> wrapper <div id=\"about\"> unico na rota envolvendo AboutTimeline e StatsGrid com dados locais tipados -> CtaSplitActions ('mailto:contato@suaempresa.com' + '/blog') -> FooterColumns (destinos da 026: '/', '/#services', '/blog', '/#contact'); (3) zero ocorrencias de href='#', zero componentes/primitives novos, zero novas dependencias, zero modificacao de contratos existentes (QLT-005 preservado em 14) e zero avanco indevido sobre T3/T4/T5; (4) preflight Git bruto confirma working tree limpa de alteracoes de produto fora de ?? app/library/about-page/page.tsx, stage vazio, branch main (HEAD a647650, 1 commit ahead de origin/main referente a 042); (5) gates reportados nas evidencias brutas passaram com LINT_EXIT=0, BUILD_EXIT=0 (TypeScript concluido sem erros e paginas estaticas 27/27, incluindo /library/about-page e preservando /library/about) e DIFFCHECK_EXIT=0 (incluindo git diff --no-index --check no arquivo novo). Testes E2E permanecem diferidos para a T4 conforme test_policy='deferred'.",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "Verificado no output bruto incorporado na Secao 4 de T2-impl.md: 'eslint' executado sem erros ou warnings de regras e finalizado com LINT_EXIT=0.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "evidence": "Verificado no output bruto incorporado na Secao 5 de T2-impl.md: Next.js 16.0.3 (Turbopack) compilou com sucesso, concluiu checagem TypeScript em 2.9s e gerou 27/27 paginas estaticas (evoluindo de 26 para 27 rotas, com /library/about-page estatica e /library/about preservada), finalizando com BUILD_EXIT=0.",
+            "name": "npm run build (TypeScript + geracao de rotas 26 -> 27)",
+            "status": "passed"
+          },
+          {
+            "evidence": "Verificado no output bruto incorporado na Secao 6 de T2-impl.md: 'git diff --check' retornou DIFFCHECK_EXIT=0 e 'git diff --no-index --check NUL app/library/about-page/page.tsx' retornou vazio (sem erros de whitespace no arquivo untracked).",
+            "name": "git diff --check (+ --no-index no arquivo novo)",
+            "status": "passed"
+          },
+          {
+            "evidence": "Nao executado nesta tarefa em conformidade com test_policy='deferred' da T2; cobertura Playwright esta alocada na tarefa T4 do plano da Evolucao 043.",
+            "name": "Playwright smoke / E2E tests",
+            "status": "not_run"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "test_policy": "deferred",
+        "tests_note": "suíte de testes pertence a outra task do mesmo Goal (test_policy=deferred explicito no plan); gates técnicos da task satisfeitos",
+        "recorded_at": "2026-12-09T23:25:34.065065+00:00"
+      },
+      "completed_at": "2026-12-09T23:25:34.227962+00:00"
+    },
+    {
+      "id": "T3",
+      "description": "Integracao na Library: +1 linha em components/sections/library-shell.tsx (sectionLinks) apos 'Contact Page': { href: '/library/about-page', label: 'About Page' }. Showcase /library/about ('Abouts') preservado. Regressao obrigatoria da suite existente (shell compartilhado). Pacote .goal/evidence/T3-integration.md autocontido: diff bruto, shell completo, layout.tsx, page.tsx da library, metadata comparada, build SEM filtro com tabela de rotas, lint/diff-check com exit codes, preflight git completo, regressao da suite.",
+      "acceptance": [],
+      "task_type": null,
+      "test_policy": "required",
+      "status": "COMPLETED",
+      "attempts": 2,
+      "fingerprint": "7ba1522d6f9d6454b594c878b2265c6e5070951c790552a911a6f0e8b7932235",
+      "review": {
+        "task_id": "T3",
+        "fingerprint": "7ba1522d6f9d6454b594c878b2265c6e5070951c790552a911a6f0e8b7932235",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Auditoria independente da T3 (Goal 043) concluída com veredito PASS com base exclusivamente nas evidências brutas incorporadas em .goal/evidence/T3-integration.md (sem execução direta de comandos pelo Inspector). Verificado que: (1) o diff bruto em components/sections/library-shell.tsx adiciona exatamente +1 linha ({ href: \"/library/about-page\", label: \"About Page\" }) em sectionLinks imediatamente após \"Contact Page\", sem refatorações ou alterações fora de escopo; (2) o showcase { href: \"/library/about\", label: \"Abouts\" } permanece preservado na linha 17 e a comparação estrita pathname === item.href evita colisão de estado ativo entre /library/about e /library/about-page; (3) todos os 22 hrefs de sectionLinks possuem correspondência 1:1 com as 22 sub-rotas estáticas /library/* na tabela completa sem filtro do next build (contagem real verificada linha a linha: 27 rotas totais, incluindo ○ /library/about e ○ /library/about-page, TypeScript concluído sem erros, BUILD_EXIT=0); (4) app/library/layout.tsx envolve automaticamente a nova rota com SectionsShell sem modificação, app/library/page.tsx mantém o precedente das demais compositions e metadata de app/library/about-page/page.tsx segue o padrão 'Library · About Page' com descrição em pt-BR; (5) os gates reportados passaram com exit code zero — regressão obrigatória da suíte E2E existente no shell compartilhado (128 passed, 6 skipped, 0 failed, E2E_EXIT=0), lint (LINT_EXIT=0) e git diff --check (DIFFCHECK_EXIT=0); (6) preflight Git coerente em main (0 behind / 1 ahead de origin/main pelo checkpoint autorizado da 042, stage vazio, apenas components/sections/library-shell.tsx modificado nesta tarefa além de app/library/about-page/page.tsx da T2, sem adiantamento de T4/T5).",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "Evidência incorporada (Seção 9 de .goal/evidence/T3-integration.md): saída de 'npm run test:e2e' reportando 128 passed, 6 skipped (134 execuções dual-project), 0 falhas em 45.1s e E2E_EXIT=0, comprovando não-regressão do shell compartilhado SectionsShell.",
+            "name": "npm run test:e2e (regressão da suíte Playwright existente)",
+            "status": "passed"
+          },
+          {
+            "evidence": "Evidência incorporada (Seção 6 de .goal/evidence/T3-integration.md): saída bruta sem filtro de 'npm run build' (Next.js 16.0.3 Turbopack) com compilação e TypeScript aprovados, geração estática 27/27, tabela completa com 27 rotas (incluindo ○ /library/about e ○ /library/about-page) e BUILD_EXIT=0.",
+            "name": "npm run build (build de produção + TypeScript + tabela de rotas)",
+            "status": "passed"
+          },
+          {
+            "evidence": "Evidência incorporada (Seção 7 de .goal/evidence/T3-integration.md): saída bruta de 'npm run lint' (eslint) sem erros ou warnings de código e LINT_EXIT=0.",
+            "name": "npm run lint (ESLint)",
+            "status": "passed"
+          },
+          {
+            "evidence": "Evidência incorporada (Seção 8 de .goal/evidence/T3-integration.md): saída bruta vazia de 'git diff --check' e DIFFCHECK_EXIT=0.",
+            "name": "git diff --check (integridade de whitespace/diff)",
+            "status": "passed"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "recorded_at": "2026-12-09T23:31:12.953622+00:00"
+      },
+      "block_reason": "PASS sem evidências de testes aprovados ou com findings",
+      "unblocked_at": "2026-12-09T23:28:57.687463+00:00",
+      "unblock_reason": "PASS real do Inspector persistido (PENDING_GATE) mas gate local exigiu testes; T3 e integracao (test_policy=required cumprido com regressao da suite existente); operador autoriza recuperacao do veredito sem nova chamada",
+      "unblock_authorized_by_operator": true,
+      "completed_at": "2026-12-09T23:31:13.116692+00:00"
+    },
+    {
+      "id": "T4",
+      "description": "Teste Playwright: 1 teste abrangente dual-project em tests/smoke.spec.ts provando a integracao da /library/about-page: rota/metadata, header com destinos por atributo, shell com 'About Page' + 'Abouts' preservado, h1, ordem COMPLETA da composition por coordenadas verticais absolutas (header/h1 da composition filtrados por conteudo - a shell tambem renderiza header/h1 proprios), AboutTimeline e StatsGrid visiveis com dados do consumer, wrapper #about unico no DOM, todas as ancoras a[href^='#'] resolvem, CTA com destinos reais, footer presente, zero href='#', zero overflow, sem pageerror. Full gates: npm run lint, npm run build, npm run test:e2e, git diff --check com exit codes. Pacote .goal/evidence/T4-tests.md autocontido com diff integral, codigo da page para cruzamento, contagens reais (test/execution count, passed/skipped, route count).",
+      "acceptance": [],
+      "task_type": null,
+      "test_policy": "required",
+      "status": "COMPLETED",
+      "attempts": 2,
+      "fingerprint": "f536b8921e2b4163fedaac381ee6bb7a0afde157103ff0bb92f6448baa99a5b6",
+      "review": {
+        "task_id": "T4",
+        "fingerprint": "f536b8921e2b4163fedaac381ee6bb7a0afde157103ff0bb92f6448baa99a5b6",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Auditoria independente baseada exclusivamente no pacote de evidencias incorporado (.goal/evidence/T4-tests.md v2, sem execucao direta de comandos pelo Inspector) confirma que a T4 da Evolucao 043 atende integralmente aos requisitos e corrige todos os apontamentos da attempt 1. Foi adicionado exatamente 1 teste dual-project ([desktop] e [mobile]) em tests/smoke.spec.ts (+164 linhas, zero regressao ou alteracao nos 67 testes anteriores) cobrindo /library/about-page: titulo/metadata ('Library · About Page | Svitordev UI Lab'), destinos do HeaderBasic extraidos por atributo estritamente do <header> da composition ('SuaEmpresa', ['Sobre', '#about'] e ['Falar com a equipe', '#about']), links da LibraryShell ('About Page' -> '/library/about-page' e showcase 'Abouts' -> '/library/about' preservado), h1 da hero visivel, ordem vertical absoluta estritamente crescente de todos os 6 blocos da composition (header < h1 < timeline < stats < cta < footer, todos filtrados por conteudo da composition), dados completos do consumer visiveis em AboutTimeline (3 h3 + supportingText) e StatsGrid (4 valores com exact nos numericos curtos + 4 labels), unicidade de #about no DOM (count === 1), resolucao de todas as ancoras locais a[href^='#'], CTA final escopado via ancestor::section[1] com destinos reais ('mailto:contato@suaempresa.com' e '/blog'), footer visivel, zero href='#', zero overflow horizontal e zero pageerror. Evidencias de gates reportam LINT_EXIT=0, BUILD_EXIT=0 (27 rotas, incluindo /library/about e /library/about-page), E2E_EXIT=0 (68 testes declarados / 136 execucoes: 130 passed, 6 skipped pre-existentes, 0 failed) e DIFFCHECK_EXIT=0, com escopo de codigo restrito aos arquivos esperados da 043 e nada staged/commitado.",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "Evidencia incorporada reporta execucao isolada dual-project com 2 passed (5.1s) em [desktop] e [mobile] (tests/smoke.spec.ts:2299:5).",
+            "name": "npx playwright test --grep \"about-page: composition\"",
+            "status": "passed"
+          },
+          {
+            "evidence": "Evidencia incorporada reporta execucao do eslint sem erros com LINT_EXIT=0.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "evidence": "Evidencia incorporada reporta compilacao Next.js 16.0.3 (Turbopack) + TypeScript e geracao de 27/27 rotas (incluindo /library/about e /library/about-page) com BUILD_EXIT=0.",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "evidence": "Evidencia incorporada reporta suite completa com 136 execucoes (68 testes x 2 projetos: 130 passed, 6 skipped pre-existentes, 0 failed) e E2E_EXIT=0.",
+            "name": "npm run test:e2e",
+            "status": "passed"
+          },
+          {
+            "evidence": "Evidencia incorporada reporta saida vazia sem erros de whitespace/formatacao e DIFFCHECK_EXIT=0.",
+            "name": "git diff --check",
+            "status": "passed"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "recorded_at": "2026-12-09T23:45:14.028256+00:00"
+      },
+      "completed_at": "2026-12-09T23:45:14.191044+00:00"
+    },
+    {
+      "id": "T5",
+      "description": "Documentacao: docs/ROADMAP-1000-EVOLUTIONS.md (043 VERIFIED, proxima 044), memory-bank/CURRENT-STATE.md (entrada 043 + proxima execucao 044 + secao 'Proxima fase' atualizada), memory-bank/CHANGELOG.md (entrada Evolucao 043, estado final apenas, sem afirmacao falsa sobre data-driven), QUALITY-REVIEW.md (verificacao 043 do QLT-005 - 14 -> 14, sem nova divida). Auditar contadores FORA dos hunks obvios. Gates: npm run lint, npm run build, git diff --check exit 0. Pacote .goal/evidence/T5-docs.md autocontido com diffs literais, contagens do catalogo, preflight git completo.",
+      "acceptance": [],
+      "task_type": null,
+      "test_policy": "required",
+      "status": "COMPLETED",
+      "attempts": 5,
+      "fingerprint": "bd08170dfb29382c81e2039f049e990da88603c06cbf4a0c11c57107ce2684ad",
+      "review": {
+        "task_id": "T5",
+        "fingerprint": "bd08170dfb29382c81e2039f049e990da88603c06cbf4a0c11c57107ce2684ad",
+        "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+        "verdict": "APPROVED",
+        "summary": "Auditoria independente da Task T5 (Evolucao 043 - Documentacao) concluida com veredito PASS com base exclusivamente nas evidencias incorporadas em .goal/evidence/T5-docs.md (nenhum comando foi executado pelo Inspector). Todos os criterios da T5 foram verificados nos diffs literais completos: (1) docs/ROADMAP-1000-EVOLUTIONS.md marca 043 como VERIFIED (2026-12-09) no status do Lote 02 e na linha da tabela, definindo 044 como proxima execucao; (2) memory-bank/CURRENT-STATE.md atualiza a lista do lote ativo (026-043 concluidas, 044 proxima), adiciona a entrada completa da Evolucao 043 (/library/about-page, 27 rotas, suite 68 testes / 136 execucoes com 130 passed + 6 skipped, catalogo 13/9/32/2 = 56, QLT-005 14 -> 14), atualiza 'Proxima execucao' para 044 e sincroniza a secao 'Proxima fase'; (3) memory-bank/CHANGELOG.md registra apenas o estado final da Evolucao 043 sem afirmacoes falsas sobre contratos data-driven (as assinaturas reais de HeaderBasic, HeroPrimary, AboutTimeline, StatsGrid, CtaSplitActions e FooterColumns comprovam contratos tipados via props); (4) QUALITY-REVIEW.md registra a verificacao 043 do QLT-005 (14 -> 14 sections sem contrato de props confirmadas no filesystem, sem nova divida); (5) auditoria fora dos hunks obvios atualizou a linha defasada de consumers do Alert em docs/COMPONENT-CATALOG.md em conformidade com os imports reais de ui/alert. Preflight Git coerente (branch main, HEAD a6476508488da59c5743a2c2ad46918bfff06956, origin/main 260c38aaad8b727c16a1bded69700584c6a479e9, ahead 1 / behind 0, stage vazio, zero novas dependencias, zero contratos alterados, 044 nao iniciada, nenhum commit/push). Gates documentais exigidos (npm run lint, npm run build com 27/27 rotas incluindo /library/about-page e /library/about, e git diff --check) comprovados com exit 0 nas saidas brutas incorporadas; e2e nao reexecutado na T5 por tratar-se de etapa exclusivamente documental sem alteracao de codigo apos T4.",
+        "findings": [],
+        "tests": [
+          {
+            "evidence": "Saida bruta incorporada em .goal/evidence/T5-docs.md (nao executada pelo Inspector): eslint executado sem erros ou warnings, LINT_EXIT=0.",
+            "name": "npm run lint",
+            "status": "passed"
+          },
+          {
+            "evidence": "Saida bruta incorporada em .goal/evidence/T5-docs.md (nao executada pelo Inspector): next build (Next.js 16.0.3 Turbopack) compilou TypeScript sem erros e gerou 27/27 paginas (incluindo /library/about-page e preservando /library/about), BUILD_EXIT=0.",
+            "name": "npm run build",
+            "status": "passed"
+          },
+          {
+            "evidence": "Saida bruta incorporada em .goal/evidence/T5-docs.md (nao executada pelo Inspector): verificacao de whitespace/conflitos concluida com DIFFCHECK_EXIT=0.",
+            "name": "git diff --check",
+            "status": "passed"
+          }
+        ],
+        "correction_prompt": "",
+        "source": "independent-antigravity-cli",
+        "recorded_at": "2026-12-10T00:21:59.730676+00:00"
+      },
+      "unblocked_at": "2026-12-10T00:18:35.150951+00:00",
+      "unblock_reason": "T5 BLOCKED por gate local apos PASS real do Inspector (persistido em T5-attempt-4.json: inspector_verdict PASS, findings [], todos os gates passed). T5 e exclusivamente documental - e2e nao se aplica (mesmo padrao do 041 T2 e 043 T3). Operador autorizou max_review_attempts 4->5. Re-submeter com mesmo fingerprint para decisao final.",
+      "unblock_authorized_by_operator": true,
+      "block_reason": "PASS sem evidências de testes aprovados ou com findings",
+      "completed_at": "2026-12-10T00:21:59.915849+00:00"
+    }
+  ],
+  "created_at": "2026-12-09T23:19:47.558782+00:00",
+  "finished_at": "2026-12-10T00:21:59.915878+00:00"
+}

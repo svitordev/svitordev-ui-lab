@@ -1,0 +1,70 @@
+{
+  "goal": "Evolucao 043 - Composition About page reutilizando exclusivamente componentes existentes e maduros (precedente: /library/pricing-page, /library/contact-page e /library/landing). Zero primitive novo, zero section nova, zero refatoracao fora do escopo, zero migracao QLT-005 (14 permanece). AboutTimeline (037) + StatsGrid (005) reutilizados sem modificar contratos; Header/Footer data-driven pos-038/040 reutilizados sem modificar contratos. Rota nova representando composition (nao substitui showcases individuais). Zero novas dependencias. Nao iniciar 044.",
+  "tasks": [
+    {
+      "id": "T1",
+      "description": "Auditoria (audit-only): inventariar contratos reais de AboutTimeline (037) e StatsGrid (005); confirmar que nenhum component About renderiza ID nativo (wrapper id=about na page e seguro); definir consumers reais da ancora #about (navItem + action do HeaderBasic, action da HeroPrimary); justificar descarte de AboutSimple/AboutSplit (hardcoded, divida QLT-005, redundantes); fechar a ordem da composition: HeaderBasic -> HeroPrimary -> wrapper id=about -> AboutTimeline -> StatsGrid -> CtaSplitActions -> FooterColumns; verificar precedentes 041/042 (page direta, convencao <nome>-page, showcase preservado). Escrever pacote .goal/evidence/T1-audit.md autocontido. Sem alterar codigo.",
+      "acceptance_criteria": [
+        "Contratos reais de AboutTimeline e StatsGrid transcritos integralmente no pack",
+        "Ausencia de ID nativo nos components About comprovada",
+        "Consumers da ancora #about definidos com determinismo (zero IDs mortos)",
+        "Descarte de AboutSimple/AboutSplit justificado com evidencia",
+        "Ordem fechada da composition declarada",
+        "Nenhum arquivo de codigo alterado (audit-only)"
+      ],
+      "test_policy": "not-applicable"
+    },
+    {
+      "id": "T2",
+      "description": "Implementacao: criar app/library/about-page/page.tsx (page direta, Server Component, metadata 'Library - About Page') seguindo a arquitetura fechada na T1: HeaderBasic (nav local #about + action 'Falar com a equipe' -> #about) -> HeroPrimary (h1 + CTAs #about e /blog) -> wrapper div id=about -> AboutTimeline (dados locais tipados) -> StatsGrid (dados locais tipados) -> CtaSplitActions (mailto + /blog) -> FooterColumns (destinos da 026). Zero href='#'. Gates: npm run lint, npm run build (rotas 26 -> 27), git diff --check. Pacote .goal/evidence/T2-impl.md autocontido com codigo integral, preflight git bruto, outputs brutos com exit codes.",
+      "acceptance_criteria": [
+        "Rota /library/about-page existe e builda (27 rotas)",
+        "Ordem fechada da T1 respeitada",
+        "Wrapper id=about unico na page (sem duplicar ID)",
+        "Zero href='#' e zero component/primitive/dependencia novo",
+        "Contratos existentes nao modificados",
+        "Gates lint/build/diff-check exit 0 com evidencia bruta"
+      ],
+      "test_policy": "deferred"
+    },
+    {
+      "id": "T3",
+      "description": "Integracao na Library: +1 linha em components/sections/library-shell.tsx (sectionLinks) apos 'Contact Page': { href: '/library/about-page', label: 'About Page' }. Showcase /library/about ('Abouts') preservado. Regressao obrigatoria da suite existente (shell compartilhado). Pacote .goal/evidence/T3-integration.md autocontido: diff bruto, shell completo, layout.tsx, page.tsx da library, metadata comparada, build SEM filtro com tabela de rotas, lint/diff-check com exit codes, preflight git completo, regressao da suite.",
+      "acceptance_criteria": [
+        "+1 linha apenas em library-shell.tsx apos 'Contact Page'",
+        "Showcase 'Abouts' preservado no menu",
+        "Route count real confirmado (26 -> 27)",
+        "Regressao da suite existente sem falhas",
+        "Metadata coerente com o padrao da Library",
+        "Gates com saida bruta e exit codes"
+      ],
+      "test_policy": "required"
+    },
+    {
+      "id": "T4",
+      "description": "Teste Playwright: 1 teste abrangente dual-project em tests/smoke.spec.ts provando a integracao da /library/about-page: rota/metadata, header com destinos por atributo, shell com 'About Page' + 'Abouts' preservado, h1, ordem COMPLETA da composition por coordenadas verticais absolutas (header/h1 da composition filtrados por conteudo - a shell tambem renderiza header/h1 proprios), AboutTimeline e StatsGrid visiveis com dados do consumer, wrapper #about unico no DOM, todas as ancoras a[href^='#'] resolvem, CTA com destinos reais, footer presente, zero href='#', zero overflow, sem pageerror. Full gates: npm run lint, npm run build, npm run test:e2e, git diff --check com exit codes. Pacote .goal/evidence/T4-tests.md autocontido com diff integral, codigo da page para cruzamento, contagens reais (test/execution count, passed/skipped, route count).",
+      "acceptance_criteria": [
+        "1 teste novo dual-project passando (iteracoes documentadas se houver)",
+        "Ordem COMPLETA provada por coordenadas absolutas (composition, nao shell)",
+        "Todas as ancoras locais resolvem; #about unico",
+        "Suite completa sem regressao (68 testes / 136 execucoes esperadas)",
+        "Full gates com saida bruta e exit codes 0",
+        "Apenas tests/smoke.spec.ts alterado"
+      ],
+      "test_policy": "required"
+    },
+    {
+      "id": "T5",
+      "description": "Documentacao: docs/ROADMAP-1000-EVOLUTIONS.md (043 VERIFIED, proxima 044), memory-bank/CURRENT-STATE.md (entrada 043 + proxima execucao 044 + secao 'Proxima fase' atualizada), memory-bank/CHANGELOG.md (entrada Evolucao 043, estado final apenas, sem afirmacao falsa sobre data-driven), QUALITY-REVIEW.md (verificacao 043 do QLT-005 - 14 -> 14, sem nova divida). Auditar contadores FORA dos hunks obvios. Gates: npm run lint, npm run build, git diff --check exit 0. Pacote .goal/evidence/T5-docs.md autocontido com diffs literais, contagens do catalogo, preflight git completo.",
+      "acceptance_criteria": [
+        "Os 4 docs atualizados de forma consistente (mesmos numeros)",
+        "Secao 'Proxima fase' do CURRENT-STATE nao fica defasada",
+        "CHANGELOG em estado final, sem contradicao factual",
+        "COMPONENT-CATALOG/DESIGN-SYSTEM/DECISIONS inalterados",
+        "Gates lint/build/diff-check exit 0",
+        "Nenhum codigo/teste tocado; 044 nao iniciada"
+      ],
+      "test_policy": "required"
+    }
+  ]
+}

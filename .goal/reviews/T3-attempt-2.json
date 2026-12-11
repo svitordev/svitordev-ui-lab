@@ -1,29 +1,29 @@
 {
   "task_id": "T3",
-  "fingerprint": "d9df21762be83d1c478e9b4bc236acdad99744ed53687c0e6b4702b6b3036832",
+  "fingerprint": "75772da41985b4bbd6410e188c4d68e5fded24b109ed4fca044462a2602f802b",
   "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
   "verdict": "APPROVED",
-  "summary": "Revisão independente da T3 (Goal 041) realizada exclusivamente sobre o pacote v2 de evidências incorporadas pelo Builder (nenhum comando ou leitura externa executados pelo Inspector). Todos os critérios de aceite (AC-1 a AC-7) e invariantes do Goal 041 foram verificados: (1) AC-1: entrada { href: \"/library/pricing-page\", label: \"Pricing Page\" } adicionada ao final de sectionLinks em components/sections/library-shell.tsx imediatamente após /library/landing, sem reorganizar categorias; busca literal por /library/landing e código integral de app/library/page.tsx (redirect para /library/headers) comprovam que o shell é o único ponto de navegação; (2) AC-2: metadata em app/library/pricing-page/page.tsx exporta title \"Library · Pricing Page\" e description coerentes com o precedente /library/landing e com o template \"%s | Svitordev UI Lab\" de app/layout.tsx; (3) AC-3: showcase /library/pricing preservado intacto no shell (linha 17, label \"Pricings\") e sem alterações em git status; (4) AC-4: rota envolvida por SectionsShell via app/library/layout.tsx, comparação estrita pathname === item.href sem colisão de prefixo com /library/pricing, e todos os fragmentos locais (#pricing, #faq, #contact) e links externos possuem destinos válidos; (5) AC-5: build reportado com geração estática de 25/25 páginas (evolução real 24 -> 25 rotas); (6) AC-6 e AC-7: diff, preflight Git bruto sem filtro (apenas components/sections/library-shell.tsx modificado e app/library/pricing-page/page.tsx untracked fora de .goal/, zero novas dependências, HEAD em 2d0e7ac sincronizado com origin/main), outputs e exit codes 0 documentados para npm run lint, npm run build, git diff --check e regressão Playwright existente npm run test:e2e (124 passed, 6 skipped, 0 failed; cobertura E2E nova da composition formalmente alocada na T4).",
+  "summary": "Revisão independente da tarefa T3 (Integração e navegação — Evolução 045: Blog article layout) concluída com veredito PASS com base exclusivamente nas evidências literais incorporadas no Pack v2 (nenhum comando foi executado pelo Inspector). (1) Escopo e Git: branch main em HEAD 5a22f81 (3 commits à frente de origin/main, 0 atrás), staging vazio, git diff --check limpo e apenas app/(site)/blog/[slug]/page.tsx modificado fora de .goal/ — respeitando integralmente zero primitive novo, zero section nova, zero refatoração fora do escopo, zero migração QLT-005, zero novas dependências e não início da 046. (2) AC-1 VERIFIED: integração composicional na navegação do blog preservando entrada via HeaderBasic/MobileNav (/blog) e listagem (app/(site)/blog/page.tsx -> /blog/[slug]), adicionando retorno hierárquico via Breadcrumb com Next.js Link asChild (/ e /blog) + BreadcrumbPage para o título atual, semântica <article><header><time dateTime>, identidade editorial neutra com Avatar/AvatarFallback sem author/schema inventado, e navegação lateral em Posts relacionados filtrando o slug atual (posts.filter(p => p.slug !== post.slug)) sem paginação artificial e sem quebrar rotas existentes (200 para slug válido e 404 via notFound() preservados). (3) AC-2 VERIFIED (não aplicável / intacto): conforme .goal/plan.json e escopo da Evolução 045, a entrega evolui a rota real existente /blog/[slug] como consumer real de Breadcrumbs (033) e Avatar (008), não cabendo nova rota/showcase em /library; app/library/ permanece intacto e todas as rotas /library/* (incluindo /library/breadcrumbs) compilam e passam na suíte. (4) AC-3 VERIFIED: logs literais incorporados comprovam gates verdes em npm run lint (LINT_EXIT=0), npm run build (BUILD_EXIT=0, TypeScript ok, 28/28 rotas) e npm run test:e2e (E2E_EXIT=0, 132 passed, 6 skipped em desktop e mobile). Cobertura E2E específica dos novos elementos do article layout permanece alocada na T4 conforme plano.",
   "findings": [],
   "tests": [
     {
-      "evidence": "Evidência incorporada pelo Builder (Seção 7): ESLint executado sem erros ou warnings, exit code 0.",
+      "evidence": "Log literal incorporado no Pack v2: eslint finalizado sem erros, LINT_EXIT=0 (resultado analisado a partir da evidência incorporada, não executado pelo Inspector).",
       "name": "npm run lint",
       "status": "passed"
     },
     {
-      "evidence": "Evidência incorporada pelo Builder (Seção 7): compilação Next.js concluída (Compiled successfully in 1984.8ms) e geração estática de 25/25 páginas (Generating static pages using 15 workers (25/25) in 834.1ms), exit code 0.",
+      "evidence": "Log literal incorporado no Pack v2: Next.js 16.0.3 (Turbopack) compilou com sucesso, validação TypeScript concluída sem erros e 28/28 rotas geradas (incluindo /blog, /blog/[slug], /library e /library/breadcrumbs), BUILD_EXIT=0 (resultado analisado a partir da evidência incorporada, não executado pelo Inspector).",
       "name": "npm run build",
       "status": "passed"
     },
     {
-      "evidence": "Evidência incorporada pelo Builder (Seções 5 e 7): saída vazia para git diff --check, DIFFCHECK_EXIT=0.",
-      "name": "git diff --check",
+      "evidence": "Log literal incorporado no Pack v2: Playwright executou 138 testes em 2 workers (desktop e mobile) com 132 passed, 6 skipped e 0 falhas (E2E_EXIT=0), cobrindo home, navegação home -> blog pelo header, listagem /blog, post válido em /blog/[slug], 404 para slug inexistente e rotas da Library (resultado analisado a partir da evidência incorporada, não executado pelo Inspector).",
+      "name": "npm run test:e2e",
       "status": "passed"
     },
     {
-      "evidence": "Evidência incorporada pelo Builder (Seção 6): suíte Playwright existente executada após alteração de components/sections/library-shell.tsx com 124 passed, 6 skipped, 0 failed (45.9s), E2E_EXIT=0; testes novos específicos da composition alocados na T4 conforme .goal/plan.json.",
-      "name": "npm run test:e2e",
+      "evidence": "Saída literal incorporada no Pack v2: vazia, DIFFCHECK_EXIT=0 (resultado analisado a partir da evidência incorporada, não executado pelo Inspector).",
+      "name": "git diff --check",
       "status": "passed"
     }
   ],

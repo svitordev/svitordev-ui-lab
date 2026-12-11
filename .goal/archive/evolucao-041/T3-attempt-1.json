@@ -1,0 +1,79 @@
+{
+  "task_id": "T3",
+  "fingerprint": "d9df21762be83d1c478e9b4bc236acdad99744ed53687c0e6b4702b6b3036832",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "PENDING_GATE",
+  "inspector_verdict": "BLOCKED",
+  "summary": "Revisão independente realizada exclusivamente sobre o material incorporado pelo Builder (sem execução de ferramentas de leitura ou terminal, conforme restrição explícita da sessão). O diff de 1 linha em `components/sections/library-shell.tsx` e a tabela de rotas do build (25 rotas estáticas com coexistência de `/library/pricing` e `/library/pricing-page`, atendendo AC-3 e AC-5) estão presentes, sem defeito comprovado no trecho exibido. Contudo, o veredito é BLOCKED porque faltam evidências essenciais no pacote autocontido para verificar critérios obrigatórios sem confiar apenas no relato textual do Builder: (1) o código real de `app/library/pricing-page/page.tsx` (untracked `??`, ausente do diff) e de `app/library/landing/page.tsx` não foi incluído para auditar `metadata` (AC-2), uso do shell e ausência de navegação morta (AC-4); (2) não foram incluídos `app/library/page.tsx`, o arquivo completo `components/sections/library-shell.tsx` nem busca por `/library/landing` para comprovar que toda a convenção de navegação do precedente da Landing foi coberta (AC-1/AC-4); (3) faltam outputs brutos de `npm run lint` e do Preflight Git sem edições/filtros manuais (AC-6/AC-7 e Protocolo §5); e (4) diante de `test_policy: \"required\"` e da existência de `tests/`, não há output de regressão da suíte existente ao alterar `LibraryShell` nem trecho literal do plano aprovado dispensando testes em T3.",
+  "findings": [
+    {
+      "evidence": "A Seção 2 mostra `?? app/library/pricing-page/page.tsx` (não rastreado, logo ausente do `git diff` da Seção 1) e a Seção 3 apenas afirma em texto que `export const metadata: Metadata = { title: \"Library · Pricing Page\", ... }` foi implementada na T2, sem anexar o código real do arquivo nem o de `app/library/landing/page.tsx`.",
+      "file": "app/library/pricing-page/page.tsx",
+      "id": "QLT-001",
+      "location": "arquivo completo / export const metadata e estrutura de navegação",
+      "problem": "Falta o código real de `app/library/pricing-page/page.tsx` e de páginas de referência no pacote incorporado, impossibilitando verificar por evidência direta o AC-2 (metadata coerente com as demais páginas) e o AC-4 (integração da rota com o shell e ausência de navegação morta na página).",
+      "required_fix": "Anexar o conteúdo completo de `app/library/pricing-page/page.tsx` e o código/metadata de referência de `app/library/landing/page.tsx` (e `app/layout.tsx`, se aplicável).",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "A Seção 1 apresenta apenas um hunk de 7 linhas (`@@ -25,6 +25,7 @@`) de `components/sections/library-shell.tsx`; não há conteúdo completo do shell, nem `app/library/page.tsx`, nem busca de ocorrências de `/library/landing` no repositório.",
+      "file": "components/sections/library-shell.tsx",
+      "id": "QLT-002",
+      "location": "sectionLinks e demais pontos de navegação da Library (ex.: app/library/page.tsx)",
+      "problem": "Não há evidência suficiente para confirmar se o precedente `/library/landing` existe apenas em `sectionLinks` de `components/sections/library-shell.tsx` ou também no catálogo/índice `app/library/page.tsx` (ou em contadores/categorias do shell), deixando AC-1 e AC-4 parcialmente sem comprovação.",
+      "required_fix": "Incluir busca completa por `/library/landing` em `app/` e `components/`, além do código completo de `components/sections/library-shell.tsx` e `app/library/page.tsx` (integrando `/library/pricing-page` caso o precedente da Landing também conste lá).",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "A Seção 2 intitula `git status de produção (sem filtro de path relevante)` com comentário manual inline `(da T2 — inalterado nesta task)` e omite `git branch --show-current`, `git diff --cached --name-status` e `git log -5 --oneline`; a Seção 5 resume `npm run lint` como `eslint concluído sem erros/warnings` sem stdout bruto.",
+      "file": "components/sections/library-shell.tsx",
+      "id": "QLT-003",
+      "location": "evidências de gates e preflight Git (Seções 2 e 5)",
+      "problem": "Outputs brutos obrigatórios pelo AC-7 (`diff, outputs, exit codes, route count`) e pelo Preflight Git (§5) foram omitidos ou substituídos por resumos textuais/filtrados.",
+      "required_fix": "Fornecer transcrição bruta sem edição de `git status --short --untracked-files=all`, `git diff --cached --name-status`, `git branch --show-current`, `git log -5 --oneline`, `npm run lint`, `npm run build` e `git diff --check` com respectivos exit codes.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "`TASK ATUAL` define `\"test_policy\": \"required\"`, a Seção 2 confirma a existência de `tests/`, e a Seção 6 afirma apenas em prosa que a suíte Playwright pertence à T4, sem output de regressão dos testes já existentes nem trecho literal do plano aprovado.",
+      "file": "tests/",
+      "id": "QLT-004",
+      "location": "suíte de testes existente / test_policy: required",
+      "problem": "Ausência de evidência de não-regressão dos testes existentes após alteração em `components/sections/library-shell.tsx` (componente compartilhado pelas rotas `/library/*`) e ausência do trecho real do plano que justifique diferir testes na T3 apesar de `test_policy: \"required\"`.",
+      "required_fix": "Executar a suíte existente relevante em `tests/` anexando stdout bruto e exit code (e incluir o trecho literal do plano aprovado da Goal 041 sobre a divisão T3/T4).",
+      "severity": "MEDIUM"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Não executado pelo Inspector; Builder reportou exit code 0 em tabela resumo ('eslint concluído sem erros/warnings'), sem anexar a transcrição bruta do stdout do comando.",
+      "name": "npm run lint",
+      "status": "not_run"
+    },
+    {
+      "evidence": "Não executado pelo Inspector; evidência incorporada pelo Builder contém linhas de compilação (25/25 páginas estáticas), árvore completa com 25 rotas (incluindo /library/pricing e /library/pricing-page) e exit code 0 reportado.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Não executado pelo Inspector; Builder reportou saída vazia e exit code 0, compatível com o hunk de diff exibido na Seção 1 sem erros de whitespace.",
+      "name": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "evidence": "Não executado pelo Inspector nem reportado pelo Builder na T3; apesar de `test_policy: \"required\"` e da existência de `tests/`, nenhum teste de regressão existente foi anexado e os testes da nova composition foram declarados como escopo da T4 sem trecho literal do plano.",
+      "name": "playwright / regressão existente (test_policy: required)",
+      "status": "not_run"
+    }
+  ],
+  "correction_prompt": "Para destravar a revisão independente da T3 (atualmente BLOCKED por ausência de evidência verificável no pacote autocontido), verifique e forneça em um novo pacote de evidências completo, sem paráfrases nem filtros manuais:\n\n1. Código real da nova página e precedente de metadata/shell (AC-2 e AC-4):\n   - Conteúdo completo de `app/library/pricing-page/page.tsx` (como o arquivo está untracked `??`, ele não aparece no `git diff`).\n   - Trecho real (ou arquivo completo) de `app/library/landing/page.tsx` (e `app/layout.tsx`, se houver `title.template`) comprovando a convenção exata de `metadata`, o uso/integração do `LibraryShell` e a ausência de links/âncoras mortas.\n\n2. Navegação completa da Library segundo o precedente da Landing (AC-1 e AC-4):\n   - Resultado bruto de busca por `/library/landing` em `app/` e `components/`.\n   - Conteúdo completo de `components/sections/library-shell.tsx` e de `app/library/page.tsx`. Caso `app/library/page.tsx` (ou qualquer outro índice/catálogo da Library) também liste `/library/landing`, adicione `/library/pricing-page` seguindo a mesma convenção antes de revalidar os gates.\n\n3. Preflight Git e outputs brutos dos gates (AC-6, AC-7 e Protocolo §5):\n   - Output bruto (sem edição ou filtro de paths) de: `git status --short --untracked-files=all`, `git diff --cached --name-status`, `git branch --show-current`, `git log -5 --oneline`, `git diff` e `git diff --check` (com exit code).\n   - Output bruto completo (comando + stdout/stderr + exit code) de `npm run lint` e `npm run build`.\n\n4. Comprovação de `test_policy: \"required\"`:\n   - Executar os testes existentes relevantes em `tests/` (ex.: smoke/navegação da Library/`LibraryShell`) anexando output bruto e exit code para provar ausência de regressão ao alterar `components/sections/library-shell.tsx`, além do trecho literal do plano aprovado da Goal 041 caso a suíte nova da composition esteja formalmente alocada apenas na T4.",
+  "source": "independent-antigravity-cli",
+  "task_type": null,
+  "evidence_reviewed": [
+    "Diff incorporado de components/sections/library-shell.tsx (hunk linhas 25-31 adicionando /library/pricing-page após /library/landing)",
+    "Trecho anotado/filtrado de git status reportado pelo Builder na Seção 2 (M components/sections/library-shell.tsx e ?? app/library/pricing-page/page.tsx)",
+    "Tabela de rotas do next build incorporada na Seção 4 listando 25 rotas (incluindo coexistência de /library/pricing e /library/pricing-page)",
+    "Tabela resumo reportada pelo Builder na Seção 5 para npm run lint, npm run build e git diff --check",
+    "Relato textual do Builder nas Seções 3 e 6 sobre metadata de app/library/pricing-page/page.tsx e alocação de Playwright na T4"
+  ],
+  "persisted_by": "gate-blocked-payload-preservation"
+}

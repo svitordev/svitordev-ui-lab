@@ -1,0 +1,69 @@
+{
+  "task_id": "T5",
+  "fingerprint": "cc2b8e3ec71ae11b0bb98034dc3e4a71a8a8f3bbef5d37d3937634b828a6f378",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Veredito FAIL na auditoria independente da tarefa T5 (Documentação da Evolução 044 — Composition Services page), analisada exclusivamente a partir das evidências incorporadas em modo plan (nenhum comando foi executado diretamente pelo Inspector). O diff literal comprova omissões concretas frente aos requisitos explícitos da T5: (1) em docs/COMPONENT-CATALOG.md houve apenas 1 linha alterada (GalleryTabs, linha 375), faltando a entrada obrigatória da rota /library/services-page ('entrada da rota') e a revisão de contadores de rotas/compositions; (2) em memory-bank/CURRENT-STATE.md foram alteradas apenas as linhas 12 e 56–57, faltando atualizar a seção 'Próxima fase' ('secao Proxima fase atualizada') e os contadores fora do bloco inicial; (3) a auditoria obrigatória de contadores fora dos hunks óbvios nos documentos alvo não foi realizada nem evidenciada; e (4) o pacote .goal/evidence/T5-docs.md apresenta preflight Git incompleto (sem git branch --show-current, git fetch origin, git diff --name-only global e output literal de git diff --check), foi capturado com 'D .goal/evidence/T5-docs.md' e arquivos temporários '.goal/tmp-*' na working tree, e reporta contagens do catálogo apenas em prosa sem output verificável.",
+  "findings": [
+    {
+      "evidence": "git diff --stat mostra 'docs/COMPONENT-CATALOG.md | 2 +-' e o diff integral exibe apenas o hunk @@ -372,7 +372,7 @@ alterando unicamente a linha de GalleryTabs. O próprio resumo de escopo em T5-docs.md confirma que apenas a linha de GalleryTabs foi editada, sem adicionar a entrada da rota /library/services-page nem atualizar contadores de rotas/compositions no catálogo.",
+      "file": "docs/COMPONENT-CATALOG.md",
+      "id": "DOC-001",
+      "location": "Linha 375 e seção/tabela de rotas e compositions do catálogo",
+      "problem": "A especificação da T5 exige explicitamente em docs/COMPONENT-CATALOG.md: \"(Gallery 'consumer planejado 044' -> consumido/VERIFIED; entrada da rota)\" além da auditoria de contadores fora dos hunks óbvios. O Builder alterou apenas 1 linha na tabela de GalleryTabs e omitiu completamente a entrada da rota /library/services-page no catálogo, bem como eventuais contadores de rotas (27 -> 28) ou compositions fora desse hunk.",
+      "required_fix": "Adicionar a entrada completa da rota /library/services-page na seção/tabela de rotas/compositions de docs/COMPONENT-CATALOG.md conforme o precedente exato de /library/pricing-page, /library/contact-page e /library/about-page; alinhar a marcação consumido/VERIFIED de GalleryTabs ao padrão do catálogo (verificando também se ServicesGridSimple, ServicesWithIcons ou FooterColumns possuem notas de consumers a atualizar); e atualizar os contadores de rotas/compositions existentes no arquivo.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "git diff --stat mostra 'memory-bank/CURRENT-STATE.md | 5 +++--' (3 inserções e 2 deleções), restritas aos hunks @@ -9,7 +9,7 @@ (linha 12, Lote ativo) e @@ -53,7 +53,8 @@ (linhas 56-57, bullet Evolução 044 e bullet Próxima execução). Nenhuma alteração foi realizada na seção 'Próxima fase' nem em contadores localizados abaixo da linha 58, e nenhuma evidência foi apresentada mostrando o conteúdo dessas seções.",
+      "file": "memory-bank/CURRENT-STATE.md",
+      "id": "DOC-002",
+      "location": "Seção 'Próxima fase' e seções de contadores/estado fora das linhas 9–58",
+      "problem": "A especificação da T5 exige explicitamente em memory-bank/CURRENT-STATE.md: \"(entrada 044 + proxima execucao 045 + secao 'Proxima fase' atualizada)\" e auditoria de contadores fora dos hunks óbvios. A seção 'Próxima fase' não foi atualizada (zero linhas alteradas fora do topo do arquivo), assim como eventuais contadores de rotas (27 -> 28), testes Playwright (68/136/130 -> 69/138/132) e compositions no restante do documento.",
+      "required_fix": "Atualizar a seção 'Próxima fase' em memory-bank/CURRENT-STATE.md para refletir a Evolução 044 como concluída/VERIFIED e a Evolução 045 como próxima execução (sem iniciar 045), e auditar/atualizar todos os contadores fora dos hunks iniciais no restante do arquivo.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "O diff total dos 5 arquivos contém apenas 23 inserções e 6 deleções nos 5 hunks óbvios, e T5-docs.md apresenta apenas uma tabela declarativa manual ('Cross-check'), sem nenhum output de busca/grep por valores potencialmente defasados (043, 044, 27, 68, 136, 130, 'Próxima fase', 'consumer planejado') ao longo dos documentos completos. Além disso, em memory-bank/CHANGELOG.md (linha 11) há o typo 'aspas curlias'.",
+      "file": "docs/ROADMAP-1000-EVOLUTIONS.md",
+      "id": "DOC-003",
+      "location": "Contadores globais/tabelas fora dos hunks óbvios em ROADMAP-1000-EVOLUTIONS.md, CURRENT-STATE.md, COMPONENT-CATALOG.md, QUALITY-REVIEW.md e entrada 044 de CHANGELOG.md",
+      "problem": "O requisito explícito 'Auditar contadores FORA dos hunks obvios' não foi comprovado nem refletido nas alterações. Não há evidência verificável de varredura fora das linhas editadas em docs/ROADMAP-1000-EVOLUTIONS.md (ex.: contadores globais no topo do arquivo e convenção de '✅' na coluna 2 de 'Gallery | 034' na tabela de consumers reais), QUALITY-REVIEW.md (cabeçalho/resumo), docs/COMPONENT-CATALOG.md e memory-bank/CURRENT-STATE.md.",
+      "required_fix": "Executar e registrar em T5-docs.md uma auditoria literal (grep/varredura) de contadores e referências fora dos hunks óbvios nos arquivos alvo, atualizar todos os pontos defasados encontrados (sem alterar entradas históricas 001–043 de CHANGELOG.md), verificar o padrão '✅' na linha Gallery | 034 do ROADMAP e corrigir 'aspas curlias' -> 'aspas curvas' na entrada 044 de CHANGELOG.md.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Em T5-docs.md: (1) git status exibe 'D .goal/evidence/T5-docs.md', '?? .goal/tmp-t5-docs.diff' e '?? .goal/tmp-t5-status.txt'; (2) faltam os outputs de 'git branch --show-current', 'git fetch origin', 'git diff --name-only' global e bloco literal de 'git diff --check'; (3) a seção 'Contagens explícitas (verificáveis)' traz apenas afirmações textuais sem outputs de contagem real de arquivos/catálogo, QLT-005 ou de tests/smoke.spec.ts.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-004",
+      "location": "Seções 'Preflight git completo' e 'Contagens explícitas (verificáveis)'",
+      "problem": "A tarefa exige 'Pacote .goal/evidence/T5-docs.md autocontido com diffs literais, contagens do catalogo, preflight git completo'. O preflight Git está incompleto perante o protocolo obrigatório, foi capturado com o próprio arquivo .goal/evidence/T5-docs.md deletado ('D') e com arquivos temporários residuais (.goal/tmp-*) na working tree, e as contagens do catálogo/QLT-005/testes foram apenas declaradas em prosa sem evidência verificável.",
+      "required_fix": "Remover arquivos temporários (.goal/tmp-*) antes da coleta final, garantir que .goal/evidence/T5-docs.md esteja gravado e presente, e incluir outputs literais completos de todo o preflight Git obrigatório (incluindo git branch --show-current, git fetch origin, git diff --name-only sem filtro e git diff --check), além de outputs verificáveis das contagens reais do catálogo (13/9/32/2/56), QLT-005 (14), tests/smoke.spec.ts (69 test() e da auditoria de contadores nos documentos.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Relatado pelo Builder nas evidências incorporadas com LINT_EXIT=0 (não executado diretamente pelo Inspector em modo plan); deve ser reexecutado após corrigir os arquivos de documentação.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado pelo Builder nas evidências incorporadas com BUILD_EXIT=0 e 28/28 rotas geradas incluindo /library/services-page (não executado diretamente pelo Inspector em modo plan); deve ser reexecutado após corrigir os arquivos de documentação.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Declarado em prosa pelo Builder como saída vazia / DIFFCHECK_EXIT=0, sem bloco literal de output (não executado diretamente pelo Inspector em modo plan); deve ser reexecutado com saída literal após as correções.",
+      "name": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "evidence": "Não executado na T5 (T5 altera apenas documentação; Builder apenas referenciou a execução da T4 com 69 testes / 138 execuções: 132 passed + 6 skipped) e não executado pelo Inspector em modo plan.",
+      "name": "npm run test:e2e",
+      "status": "not_run"
+    }
+  ],
+  "correction_prompt": "Corrija a tarefa T5 (somente documentação, sem tocar código de produção e sem iniciar a Evolução 045) resolvendo integralmente os 4 findings:\n\n1. `docs/COMPONENT-CATALOG.md` (DOC-001):\n   - Adicione a entrada da nova rota `/library/services-page` na seção/tabela de rotas/compositions do catálogo seguindo exatamente o formato das compositions anteriores (`/library/pricing-page`, `/library/contact-page`, `/library/about-page`).\n   - Verifique na linha de `GalleryTabs` (e em `ServicesGridSimple`, `ServicesWithIcons`, `FooterColumns` se houver menção a consumers) se a formatação `consumido/VERIFIED` segue estritamente o precedente do catálogo e garanta que não sobre nenhuma referência a `consumer planejado` para a 044.\n   - Atualize todos os contadores de rotas (27 -> 28) e compositions fora desse hunk no catálogo.\n\n2. `memory-bank/CURRENT-STATE.md` (DOC-002):\n   - Atualize a seção `'Próxima fase'` para refletir a conclusão da Evolução 044 (`VERIFIED`) e apontar a Evolução 045 como próxima execução.\n   - Audite e atualize todos os contadores e listas fora das linhas 9–58 (ex.: total de rotas 27 -> 28, suíte Playwright 68/136/130 -> 69/138/132, compositions e contagem de evoluções concluídas).\n\n3. Auditoria de contadores fora dos hunks óbvios nos 5 arquivos (DOC-003):\n   - Faça uma varredura completa (grep/leitura integral) em `docs/ROADMAP-1000-EVOLUTIONS.md`, `memory-bank/CURRENT-STATE.md`, `docs/COMPONENT-CATALOG.md`, `QUALITY-REVIEW.md` e na nova entrada de `memory-bank/CHANGELOG.md` (preservando intacto o histórico das evoluções 001–043 no CHANGELOG; corrija também o typo `\"aspas curlias\"` -> `\"aspas curvas\"` na entrada 044) buscando valores potencialmente defasados (`043`, `044`, `27`, `68`, `136`, `130`, `Próxima`, `consumer planejado`).\n   - Em `docs/ROADMAP-1000-EVOLUTIONS.md`, verifique também cabeçalhos/contadores globais fora do Lote 02 e confira na tabela \"Consumer real de cada component novo\" se a linha `Gallery | 034` segue a mesma convenção de `✅` das linhas anteriores já concluídas (ex.: Alert 027/042, Tabs 029/034).\n\n4. Gates e pacote `.goal/evidence/T5-docs.md` autocontido e limpo (DOC-004):\n   - Reexecute `npm run lint`, `npm run build` e `git diff --check` (todos com exit 0) após concluir todas as edições nos 5 documentos.\n   - Remova quaisquer arquivos temporários (`.goal/tmp-*`) antes de coletar o estado final do Git e garanta que `.goal/evidence/T5-docs.md` já exista (sem aparecer como `D` no `git status`).\n   - Inclua em `.goal/evidence/T5-docs.md`: (a) outputs literais completos de todo o preflight Git obrigatório (`git status --short --untracked-files=all`, `git diff --cached --name-status`, `git branch --show-current`, `git fetch origin`, `git rev-list --left-right --count origin/main...main`, `git log -5 --oneline`, `git diff --name-only`, `git diff --check`); (b) output verificável das contagens reais do catálogo (13 UI / 9 site / 32 sections / 2 wrappers / total 56), da contagem QLT-005 (14) e das definições `test(` em `tests/smoke.spec.ts` (69); (c) output literal da auditoria/grep dos contadores fora dos hunks óbvios nos documentos; (d) `git diff` integral e sem truncamento dos 5 arquivos de documentação; e (e) saídas literais com exit code de `npm run lint`, `npm run build` e `git diff --check`.",
+  "source": "independent-antigravity-cli"
+}

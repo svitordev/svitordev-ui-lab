@@ -1,0 +1,37 @@
+{
+  "task_id": "T4",
+  "fingerprint": "a7c9cef387ff40af60415636522fb0da4999f8e2de114330b41ff150ecec2035",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "APPROVED",
+  "summary": "Auditoria independente concluída com veredito PASS (baseada exclusivamente na análise das evidências incorporadas em .goal/evidence/T4-tests.md v2, sem execução direta de comandos pelo Inspector). O diff integral em tests/smoke.spec.ts adiciona exatamente 1 teste dual-project (+233/-0 linhas, sem alterar testes existentes) que cruza fielmente com o código integral de app/library/services-page/page.tsx e cobre todos os critérios exigidos na T4: rota /library/services-page e metadata ('Library · Services Page | Svitordev UI Lab'); HeaderBasic escopado ao header da composition ('SuaEmpresa') com todos os destinos de headerData validados por atributo (marca '/', navItem 'Serviços' -> '#services', action 'Solicitar orçamento' -> '#services') e visibilidade da marca escopada; LibraryShell contendo o novo link 'Services Page' (/library/services-page) e preservando o showcase 'Services' (/library/services); h1 da HeroPrimary visível; ordem vertical absoluta completa dos 9 blocos da composition (header -> h1 -> ServicesGridSimple -> ServicesWithIcons -> GalleryTabs -> TestimonialsRatingCards -> FaqAccordion -> CtaSplitActions -> footer) com filtragem por conteúdo para não colidir com header/h1 da LibraryShell; ServicesGridSimple e ServicesWithIcons visíveis com os headings reais do consumer; GalleryTabs com as 3 abas visíveis e transição real provada nos dois lados (conteúdo inativo hidden antes do clique e visible após o clique, conteúdo anterior passando a hidden); TestimonialsRatingCards com as 3 quotes reais, autores, cargos e fallbacks ('RA', 'BL') visíveis; FaqAccordion com expansibilidade real provada (aria-expanded 'false' -> 'true' e resposta hidden -> visible); unicidade de #services no DOM (count === 1); resolução de todas as âncoras locais a[href^='#']; CtaSplitActions escopada à própria section com destinos reais ('mailto:contato@suaempresa.com' e '/blog'); FooterColumns visível; zero href='#'; zero overflow horizontal; zero pageerror. Escopo e estado Git íntegros (apenas app/library/services-page/page.tsx, components/sections/library-shell.tsx e tests/smoke.spec.ts tocados nos arquivos de produto; nada em stage; zero novas dependências ou componentes fora do escopo). Contagens reais consistentes nos gates reportados com EXIT=0: 69 testes definidos, 138 execuções (132 passed, 6 skipped do baseline) e 28 rotas no build.",
+  "findings": [],
+  "tests": [
+    {
+      "evidence": "Evidência incorporada (seção 4.1): npx playwright test -g \"services-page: composition\" reportou 2 passed (desktop e mobile em tests/smoke.spec.ts:2464:5) com E2E_EXIT=0.",
+      "name": "Playwright focado: services-page composition (desktop + mobile)",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidência incorporada (seção 4.2): npm run lint executou eslint sem erros ou warnings com LINT_EXIT=0.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidência incorporada (seção 4.3): npm run build compilou Next.js 16.0.3 (Turbopack) + TypeScript e gerou 28/28 páginas (incluindo ○ /library/services-page e preservando ○ /library/services) com BUILD_EXIT=0.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidência incorporada (seção 4.4): npm run test:e2e executou 138 testes (69 definições × 2 projetos), resultando em 132 passed (incluindo execuções 137 e 138 do novo teste) e 6 skipped (mesmos condicionais de viewport do baseline), com E2E_EXIT=0.",
+      "name": "npm run test:e2e",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidência incorporada (seções 1.8 e 4.5): git diff --check sem problemas de whitespace/conflito, com DIFFCHECK_EXIT=0.",
+      "name": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "",
+  "source": "independent-antigravity-cli"
+}

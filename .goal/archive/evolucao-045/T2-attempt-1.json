@@ -1,0 +1,37 @@
+{
+  "task_id": "T2",
+  "fingerprint": "6877184f9a31d79f709c4e2e1bc488b5aafb1a73fba72f117b684b0982269fb7",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Revisão baseada exclusivamente nas evidências incorporadas para T2 (Evolução 045 - Blog: article layout). Escopo de arquivos, consumo de Breadcrumbs (033) e Avatar (008), semântica <article>/<header>/<time>/<h1>, seção real de posts relacionados derivada de posts.filter sem paginação artificial, ausência de author/Schema.org sem contrato, preservação de generateMetadata e saídas relatadas dos gates (lint, build, test:e2e) estão coerentes. Contudo, há 1 defeito concreto de acessibilidade HTML-ARIA/WAI-ARIA 1.2 (QLT-001): uso de aria-label em <div> sem role válido (role implícito 'generic', onde nomeação via aria-label é proibida), impedindo aprovação até correção e revalidação.",
+  "findings": [
+    {
+      "evidence": "Em app/(site)/blog/[slug]/page.tsx (linhas 97-105): <div aria-label=\"Publicação Svitordev UI Lab\" className=\"mt-6 flex items-center gap-3\"><Avatar className=\"size-8\"><AvatarFallback>SL</AvatarFallback></Avatar><span className=\"text-sm font-medium\">Svitordev UI Lab</span></div>",
+      "file": "app/(site)/blog/[slug]/page.tsx",
+      "id": "QLT-001",
+      "location": "linhas 97-105",
+      "problem": "Atributo aria-label aplicado em elemento <div> sem atributo role explícito (role implícito 'generic'). Pelas especificações WAI-ARIA 1.2 (role generic: Name From prohibited) e W3C ARIA in HTML, aria-label é proibido em <div> sem role que permita nomeação por autor, violando WCAG 4.1.2 (aria-prohibited-attr) e gerando comportamento inválido/ignorado na árvore de acessibilidade.",
+      "required_fix": "Adicionar role=\"group\" ao container (<div role=\"group\" aria-label=\"Publicação Svitordev UI Lab\" className=\"mt-6 flex items-center gap-3\">) se o plano aprovado da T1 exigir o aria-label=\"Publicação Svitordev UI Lab\", ou remover o aria-label do <div> se a T1 não o exigir (preservando o texto visível <span>Svitordev UI Lab</span>). Manter ausência de semântica de autor/Schema.org e reexecutar lint, build e test:e2e.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Relatado na evidência incorporada com execução de eslint sem erros e LINT_EXIT=0 (não executado diretamente pelo Inspector).",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado na evidência incorporada com compilação Next.js 16.0.3 (Turbopack) e TypeScript sem erros, 28 rotas geradas incluindo /blog/[slug], e BUILD_EXIT=0 (não executado diretamente pelo Inspector).",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado na evidência incorporada com 132 passed e 6 skipped (138 execuções Playwright), incluindo os 3 testes baseline de blog em tests/smoke.spec.ts, e E2E_EXIT=0 (não executado diretamente pelo Inspector).",
+      "name": "npm run test:e2e",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "Em app/(site)/blog/[slug]/page.tsx (linhas 97-100), corrija o uso proibido de aria-label em <div> com role implícito 'generic' (QLT-001): adicione role=\"group\" ao <div aria-label=\"Publicação Svitordev UI Lab\" className=\"mt-6 flex items-center gap-3\"> (caso o plano fechado na T1 exija esse aria-label no container) ou remova o atributo aria-label do <div> (caso a T1 não o exija, mantendo o rótulo visível <span>Svitordev UI Lab</span>). Não altere nenhum outro arquivo de produto, não introduza semântica de autor pessoal nem Schema.org, e reexecute npm run lint, npm run build e npm run test:e2e atualizando o pacote de evidências.",
+  "source": "independent-antigravity-cli"
+}

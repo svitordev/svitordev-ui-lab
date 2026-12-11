@@ -1,0 +1,74 @@
+{
+  "task_id": "T4",
+  "fingerprint": "88e0939d0c0e12bc6b926342c6c3d6cb4f856dd98db0e722ea74a01841512af8",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Veredito FAIL para a Task T4 (Goal 042). Embora o novo teste dual-project em `tests/smoke.spec.ts` mantenha o escopo de integração (sem duplicar testes profundos de form/Alert/Header/Footer e verificando rota, título, links do Header e da LibraryShell, submit demonstrativo com `role=\"status\"`, destinos reais do CTA, ausência de overflow horizontal e zero `pageerror`), há descumprimentos concretos e corrigíveis nos critérios de aceite: (1) o gate obrigatório `npm run build` não foi executado/evidenciado e o `route count` exigido no AC-5 não foi registrado (além de a suíte ter sido rodada via `npx playwright test` com output truncado e sem exit code bruto explícito em vez de `npm run test:e2e`); (2) a asserção de `\"sections na ordem aprovada\"` (AC-1) compara apenas dois `<h2>` (`ContactSplit` e `CTA`), omitindo `Header`, `Hero/intro` (`<h1>`) e `Footer` da ordem vertical; (3) a validação de `\"anchors usados existem\"` (AC-1) testa apenas `#contact` e `href=\"#\"`, sem garantir que todo `a[href^=\"#\"]` da página aponta para um ID existente no DOM; e (4) o `git diff` do teste e o preflight Git foram entregues truncados/filtrados.",
+  "findings": [
+    {
+      "evidence": "Na Seção 6 das evidências incorporadas constam apenas `npm run lint` (`LINT_EXIT=0`) e `git diff --check` (`DIFFCHECK_EXIT=0`). Não há nenhuma execução, output real ou exit code de `npm run build`, nem qualquer registro de `route count` no pacote. Na Seção 5, foi executado `npx playwright test` (com saída truncada nas 3 linhas finais e sem impressão literal de `$LASTEXITCODE`) em vez do script `npm run test:e2e` especificado no AC-4.",
+      "file": "tests/smoke.spec.ts",
+      "id": "GATE-001",
+      "location": "Execução de Full Gates e Registro de Métricas da T4 (AC-4, AC-5, AC-6)",
+      "problem": "O gate obrigatório `npm run build` não foi executado/evidenciado e a métrica obrigatória `route count` não foi registrada. Adicionalmente, a suíte E2E completa não foi evidenciada via comando oficial `npm run test:e2e` com captura explícita de exit code bruto.",
+      "required_fix": "Executar `npm run lint`, `npm run build`, `npm run test:e2e` e `git diff --check`, anexando os outputs reais com exit codes explícitos (`0`) para cada gate e registrando `test count`, `execution count`, `passed/skipped`, `route count` (a partir do sumário de rotas do `npm run build`) e `exit codes`.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "No código do teste (Seção 2), o array `headings` valida apenas `['Conte um pouco sobre o que você precisa', 'Prefere contato direto? Fale com a equipe.']` via `getByRole('heading', { level: 2, name })`. O `<header>` da composition, o `<h1>` do Hero/intro (`Fale com a equipe e conte o que o seu negócio precisa.`) e o `<footer>` não participam da comparação de coordenadas verticais (`ys`), permitindo aprovação mesmo se estivessem fora da ordem aprovada.",
+      "file": "tests/smoke.spec.ts",
+      "id": "QLT-001",
+      "location": "Teste 'contact-page: composition integra header, hero, contact split, cta e footer na ordem aprovada' (bloco de ordem relativa das sections)",
+      "problem": "A asserção de `\"sections na ordem aprovada\"` (AC-1) verifica apenas a posição relativa entre dois `<h2>` (`ContactSplit` e `CtaSplitActions`), omitindo `Header`, `Hero/intro` (`<h1>`) e `Footer` da validação de ordem estrutural da composition.",
+      "required_fix": "Validar a ordem vertical estritamente crescente (usando coordenada absoluta no documento `getBoundingClientRect().top + window.scrollY`) de toda a sequência aprovada da composition: `Header` (`header` com `SuaEmpresa`) → `Hero/intro` (`h1`) → `ContactSplit` (`h2`) → `CtaSplitActions` (`h2`) → `Footer` (`footer` com `©`).",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "O teste verifica apenas `document.querySelectorAll('#contact').length === 1` e filtra links com `a.getAttribute('href') === '#'`. Qualquer âncora interna `a[href^=\"#\"]` apontando para um ID inexistente na página (por exemplo, herdada em Header, MobileNav, Hero, CTA ou Footer) não seria detectada por `href === '#'`, e `app/library/contact-page/page.tsx` não foi incluído na evidência para auditoria estática de todos os `href` renderizados.",
+      "file": "tests/smoke.spec.ts",
+      "id": "QLT-002",
+      "location": "Teste 'contact-page: composition integra header, hero, contact split, cta e footer na ordem aprovada' (blocos de âncora #contact e deadLinks)",
+      "problem": "A verificação de `\"anchors usados existem\"` (AC-1) cobre apenas `#contact` e `href=\"#\"` literal, sem provar que todas as âncoras internas (`a[href^=\"#\"]`) usadas na rota correspondem a elementos existentes no DOM.",
+      "required_fix": "Inspecionar todos os elementos `a[href^=\"#\"]` da página no teste, garantindo que nenhum é `#` vazio e que para todo `id = href.slice(1)` existe elemento correspondente no DOM (`document.getElementById(id) !== null`), preservando também a checagem `querySelectorAll('#contact').length === 1`.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "A Seção 3 traz `git diff --stat` e apenas as 5 linhas iniciais do cabeçalho de `git diff -- tests/smoke.spec.ts` (`@@ -2158,3 +2158,103 @@`), omitindo o corpo do diff unificado real. A Seção 7 apresenta apenas 3 linhas filtradas de `git status`, sem saídas brutas de `git branch --show-current`, `git log -5 --oneline`, `git status --short --untracked-files=all`, `git diff --cached --name-status` e `git diff --name-only`, e sem anexar `app/library/contact-page/page.tsx`.",
+      "file": "tests/smoke.spec.ts",
+      "id": "EVID-001",
+      "location": "Pacote de evidências da T4 — Seções 3 e 7 (Diff de testes e Preflight Git)",
+      "problem": "O diff bruto completo de testes exigido no AC-6 e os outputs read-only de preflight Git / arquivo relacionado (`app/library/contact-page/page.tsx`) exigidos nas Seções 5 e 8 do Master Review Protocol foram truncados ou filtrados.",
+      "required_fix": "Anexar na revalidação o output completo de `git diff -- tests/smoke.spec.ts`, os outputs brutos dos comandos read-only do preflight Git e o conteúdo atual de `app/library/contact-page/page.tsx`.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Conforme evidência incorporada pelo Builder (Seção 4): `npx playwright test --grep \"contact-page: composition\"` reportou 2 passed (desktop + mobile) em 5.0s; exit code relatado em texto como 0, sem captura literal de `$LASTEXITCODE` no bloco bruto.",
+      "name": "playwright-focused (contact-page: composition)",
+      "status": "passed"
+    },
+    {
+      "evidence": "Conforme evidência incorporada pelo Builder (Seção 5): executado via `npx playwright test` (e não via `npm run test:e2e`), com trecho final reportando 128 passed e 6 skipped (134 execuções / 67 testes × 2 projects) em 45.5s, sem impressão explícita do exit code bruto.",
+      "name": "npm run test:e2e (executado como npx playwright test)",
+      "status": "passed"
+    },
+    {
+      "evidence": "Conforme evidência incorporada pelo Builder (Seção 6): `npm run lint` (eslint) concluído com `LINT_EXIT=0`.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Não executado/evidenciado no pacote do Builder: nenhuma saída real, `route count` ou exit code de `npm run build` foi apresentado (obrigatório pelos critérios AC-4, AC-5 e AC-6).",
+      "name": "npm run build",
+      "status": "not_run"
+    },
+    {
+      "evidence": "Conforme evidência incorporada pelo Builder (Seção 6): `git diff --check` concluído com `DIFFCHECK_EXIT=0`.",
+      "name": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "Corrija a entrega da Task T4 (Goal 042) mantendo estritamente o escopo (alterar de código apenas `tests/smoke.spec.ts`, sem tocar componentes, sem criar primitivos/seções e sem iniciar documentação da T5):\n\n1. Em `tests/smoke.spec.ts` (teste `contact-page: composition integra header, hero, contact split, cta e footer na ordem aprovada`):\n   - **Ordem completa da composition (AC-1 — `sections na ordem aprovada`)**: amplie a verificação de ordem vertical para cobrir toda a sequência aprovada da composition — `Header` da composition (`header` contendo `SuaEmpresa`) → `Hero/intro` (`h1` \"Fale com a equipe e conte o que o seu negócio precisa.\") → `ContactSplit` (`h2` \"Conte um pouco sobre o que você precisa\") → `CtaSplitActions` (`h2` \"Prefere contato direto? Fale com a equipe.\") → `Footer` da composition (`footer` contendo `©`) — calculando coordenadas verticais absolutas no documento (`getBoundingClientRect().top + window.scrollY`) e assertando ordem estritamente crescente em desktop e mobile.\n   - **Existência de todas as âncoras usadas (AC-1 — `anchors usados existem`)**: além de manter `querySelectorAll('#contact').length === 1` e zero `href=\"#\"`, colete todos os links `a[href^=\"#\"]` renderizados na página e asserte que todos possuem ID não vazio cujo elemento alvo existe no DOM (`document.getElementById(href.slice(1)) !== null`).\n\n2. **Execução e registro completo dos Full Gates (AC-4, AC-5, AC-6)**:\n   - Execute os 4 comandos oficiais exigidos: `npm run lint`, `npm run build`, `npm run test:e2e` e `git diff --check` (além do teste isolado se desejar), capturando as saídas reais e imprimindo explicitamente o exit code bruto (`$LASTEXITCODE` = `0`) de cada um.\n   - Registre explicitamente na evidência todos os números exigidos no AC-5: `test count`, `execution count`, `passed/skipped`, `route count` (contagem real de rotas extraída da saída do `npm run build`, demonstrando `/library/contact-page` na tabela de build) e todos os `exit codes`.\n\n3. **Evidência completa de Diff e Preflight Git (AC-6 e Protocolo Seções 5 e 8)**:\n   - Inclua no pacote de evidências o output completo (não truncado) de `git diff -- tests/smoke.spec.ts`, as saídas brutas read-only de `git branch --show-current`, `git log -5 --oneline`, `git status --short --untracked-files=all`, `git diff --cached --name-status` e `git diff --name-only`, bem como o código atual de `app/library/contact-page/page.tsx` para conferência cruzada das seções e âncoras da composition.",
+  "source": "independent-antigravity-cli"
+}

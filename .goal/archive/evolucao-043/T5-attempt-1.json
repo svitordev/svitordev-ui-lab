@@ -1,0 +1,69 @@
+{
+  "task_id": "T5",
+  "fingerprint": "3955f35e8d0bc16e6d29bb844a2619193d692096440f343cbf64a004883f1466",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Veredito FAIL na revisão independente da T5 (Evolução 043 — Documentação), com base exclusivamente nas evidências incorporadas (nenhum comando foi executado pelo Inspector). Embora os 4 arquivos documentais alvo (ROADMAP-1000-EVOLUTIONS.md, CURRENT-STATE.md, CHANGELOG.md e QUALITY-REVIEW.md) tenham sido editados nos pontos principais e o Builder reporte exit 0 em lint, build e git diff --check, quatro requisitos explícitos da T5 e do protocolo foram violados: (1) ausência total de auditoria de contadores fora dos hunks óbvios; (2) diffs truncados/editados manualmente com '...' em vez de diffs literais no pacote .goal/evidence/T5-docs.md; (3) ausência de comprovação bruta das contagens do catálogo, da tabela das 27 rotas, dos contratos data-driven dos 6 componentes e da contagem 14 do QLT-005 no pacote autocontido; (4) preflight Git incompleto/filtrado e capturado enquanto .goal/evidence/T5-docs.md constava como deletado ('D').",
+  "findings": [
+    {
+      "evidence": "Em T5-docs.md, `git diff --stat` mostra apenas `memory-bank/CURRENT-STATE.md | 7 ++++---` (4 inserções e 3 deleções, 100% restritas às linhas 9, 52–53 e 117), `docs/ROADMAP-1000-EVOLUTIONS.md | 4 ++--` (linhas 389 e 416) e `QUALITY-REVIEW.md | 6 ++++++` (linha 274). Não há nenhum comando ou saída de busca auditando contadores fora desses hunks (embora o próprio CHANGELOG afirme `memory-bank/CURRENT-STATE.md (001–043, suíte 68/136, 27 rotas, próxima execução: 044)`).",
+      "file": "memory-bank/CURRENT-STATE.md",
+      "id": "DOC-001",
+      "location": "Contadores fora dos 4 hunks editados (CURRENT-STATE.md linhas 1–8, 10–51, 55–115; ROADMAP-1000-EVOLUTIONS.md linhas 1–385 e 417+; QUALITY-REVIEW.md fora de 271–279; docs/COMPONENT-CATALOG.md; docs/ARQUITETURA.md; README.md; PROJETO.md)",
+      "problem": "A descrição da T5 exige explicitamente 'Auditar contadores FORA dos hunks obvios', mas o pacote entregue não realiza nem documenta qualquer auditoria/busca de contadores residuais fora dos 4 hunks óbvios (como contagens globais de rotas 26->27, testes 67/134/128->68/136/130, evoluções 42/042->43/043, listagens de compositions ou cabeçalhos de última atualização).",
+      "required_fix": "Executar busca sistemática (grep/ripgrep) por contadores e listagens potencialmente defasadas fora dos hunks óbvios em docs/, memory-bank/, QUALITY-REVIEW.md, README.md e PROJETO.md, atualizar eventuais ocorrências defasadas e incluir a saída bruta da auditoria em .goal/evidence/T5-docs.md.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "O próprio Builder declara em T5-docs.md: 'acima foram abrevadas com \"...\" apenas para legibilidade deste pack'. Os hunks `@@ -9,7 +9,7 @@`, `@@ -52,7 +52,8 @@` e `@@ -116,7 +117,7 @@` de CURRENT-STATE.md e `@@ -386,7 +386,7 @@` de ROADMAP tiveram linhas de contexto removidas e trechos >2000 caracteres substituídos por `...`; até a seção 'verbatim dos arquivos' abrevia QUALITY-REVIEW.md com `Gate: +1 teste Playwright dual-project abrangente da composition (...).`.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-002",
+      "location": "Seções '## Diff bruto integral' e '## Conteúdo final dos pontos-chave (verbatim dos arquivos)'",
+      "problem": "A descrição da T5 exige 'Pacote .goal/evidence/T5-docs.md autocontido com diffs literais', porém o diff foi editado manualmente, com remoção de linhas de contexto e truncamento com '...' em linhas longas modificadas, impedindo verificar integralmente as linhas substituídas (ex.: parágrafo 'Próxima fase' em CURRENT-STATE.md e linha de status do Lote 02 no ROADMAP) quanto à ausência de regressão no histórico 026–042.",
+      "required_fix": "Substituir o bloco truncado pela saída bruta e 100% literal de `git diff -- docs/ memory-bank/ QUALITY-REVIEW.md`, sem remover linhas de contexto e sem abreviar nenhuma linha com '...'.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Em T5-docs.md não há listagem/contagem de arquivos de `components/ui`, `components/site`, `components/sections` ou verificação de `docs/COMPONENT-CATALOG.md`; o output de `npm run build` foi reduzido a 2 linhas sem a tabela das 27 rotas; e a seção 'Precisão factual' afirma apenas em texto que os 6 componentes foram verificados no código ('foi verificada contra o código atual antes de escrever') e que QLT-005 permanece em 14, sem anexar o código/props de `app/library/about-page/page.tsx` nem a contagem real do QLT-005.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-003",
+      "location": "Seções '## Precisão factual', '## Consistência cruzada' e '## Gates'",
+      "problem": "O pacote autocontido exigido pela T5 ('contagens do catalogo' e 'sem afirmacao falsa sobre data-driven', além de QLT-005 14 -> 14) não inclui evidência bruta do workspace que comprove as contagens do catálogo (13 UI / 9 site / 32 sections / 2 wrappers = 56), a tabela das 27 rotas do build, os contratos data-driven dos 6 componentes consumidos em `app/library/about-page/page.tsx` e a contagem real de 14 sections pendentes no QLT-005.",
+      "required_fix": "Incluir em .goal/evidence/T5-docs.md: (1) saída bruta da contagem real de componentes no filesystem confrontada com docs/COMPONENT-CATALOG.md; (2) saída completa de `npm run build` com a tabela das 27 rotas; (3) evidência extraída do código de `app/library/about-page/page.tsx` e das props dos 6 componentes comprovando que todos são data-driven, mais a verificação no código da contagem 14 do QLT-005.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "Na seção `## Preflight git (saída completa, sem filtro)` de T5-docs.md, `git status --short --untracked-files=all` exibe `D .goal/evidence/T5-docs.md` (arquivo deletado no momento da captura), `git diff --name-only` foi executado com filtro `-- docs/ memory-bank/ QUALITY-REVIEW.md components/ app/ tests/`, e `git fetch origin` e os SHAs explícitos de HEAD e origin/main não foram registrados.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-004",
+      "location": "Seção '## Preflight git (saída completa, sem filtro)'",
+      "problem": "O preflight Git exigido pela T5 ('preflight git completo') e pela seção 5 do protocolo foi capturado antes da gravação final de `.goal/evidence/T5-docs.md` (aparecendo como deletado `D`), usou filtro de caminhos em `git diff --name-only` apesar de declarar 'sem filtro' e omitiu `git fetch origin` e os identificadores completos de HEAD/origin/main.",
+      "required_fix": "Executar todos os comandos do Preflight Git (§5 do protocolo) sem filtro de pathspec, incluindo `git fetch origin` e registro explícito de branch, HEAD, origin/main, ahead/behind, stage e working tree, garantindo que o status reflita `.goal/evidence/T5-docs.md` presente no disco ao término da task.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Reportado pelo Builder no pacote incorporado (`npm run lint` -> `eslint`, `LINT_EXIT=0`); não executado diretamente pelo Inspector.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Reportado pelo Builder no pacote incorporado (`npm run build` -> `next build`, `Generating static pages (27/27)`, `BUILD_EXIT=0`, porém com saída truncada sem a tabela completa de rotas); não executado diretamente pelo Inspector.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Reportado pelo Builder no pacote incorporado (`git diff --check` -> `DIFFCHECK_EXIT=0`); não executado diretamente pelo Inspector.",
+      "name": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "evidence": "Não executado na T5 conforme relato do Builder (escopo documental; números 68 testes / 136 execuções — 130 passed + 6 skipped referenciados da T4).",
+      "name": "playwright e2e suite",
+      "status": "not_run"
+    }
+  ],
+  "correction_prompt": "Corrija a task T5 (Evolução 043 — Documentação) sem ampliar escopo, sem alterar código de produto aprovado nas tasks anteriores e sem iniciar a Evolução 044:\n\n1. Auditar contadores FORA dos hunks óbvios (DOC-001):\n   - Execute busca sistemática (ripgrep/grep) por contadores e referências potencialmente defasadas (`042`, `42`, `26`, `67`, `134`, `128`, `contact-page`, `pricing-page`, `compositions`, datas/cabeçalhos de última atualização/verificação) fora dos hunks já editados em `memory-bank/CURRENT-STATE.md`, `docs/ROADMAP-1000-EVOLUTIONS.md`, `QUALITY-REVIEW.md`, `docs/COMPONENT-CATALOG.md`, `docs/ARQUITETURA.md`, `README.md` e `PROJETO.md`.\n   - Caso exista qualquer contador, tabela-resumo ou listagem de rotas/compositions/suíte defasada fora dos 4 hunks óbvios, atualize com precisão factual. Registre os comandos de busca e suas saídas brutas em `.goal/evidence/T5-docs.md`.\n\n2. Fornecer diffs 100% literais no pacote `.goal/evidence/T5-docs.md` (DOC-002):\n   - Substitua o diff abreviado pela saída bruta, integral e sem edição manual de `git diff -- docs/ memory-bank/ QUALITY-REVIEW.md`.\n   - Não remova linhas de contexto dos hunks e não abrevie linhas longas (como o status do Lote 02 no `ROADMAP-1000-EVOLUTIONS.md`, `Lote ativo` e `### Próxima fase` no `CURRENT-STATE.md`, ou o bloco de `QUALITY-REVIEW.md`) com `\"...\"` ou `(...)`.\n\n3. Comprovar contagens do catálogo, 27 rotas, contratos data-driven e QLT-005 = 14 no pacote autocontido (DOC-003):\n   - Inclua em `.goal/evidence/T5-docs.md` a contagem real verificada no filesystem (`components/ui`, `components/site`, `components/sections`, wrappers) confrontada com `docs/COMPONENT-CATALOG.md`.\n   - Inclua o output bruto completo de `npm run build` (contendo a tabela completa das 27 rotas, provando `/library/about-page` e a preservação de `/library/about`).\n   - Inclua evidência factual extraída do código (`app/library/about-page/page.tsx` e assinaturas/props dos 6 componentes citados: `HeaderBasic`, `HeroPrimary`, `AboutTimeline`, `StatsGrid`, `CtaSplitActions`, `FooterColumns`) comprovando que todos os 6 componentes usados são de fato data-driven e a verificação real no código de que a contagem pendente do `QLT-005` permanece exatamente em `14` sections.\n\n4. Executar e registrar Preflight Git completo e atualizado (DOC-004):\n   - Execute os comandos read-only do protocolo sem filtros de pathspec (`git status --short --untracked-files=all`, `git diff --cached --name-status`, `git branch --show-current`, `git fetch origin`, `git rev-list --left-right --count origin/main...main`, `git log -5 --oneline`, `git diff --name-only`, `git diff --check`), registrando explicitamente branch, SHA de `HEAD`, SHA de `origin/main`, ahead/behind, stage e working tree.\n   - Garanta que o `git status` registrado no pacote reflita `.goal/evidence/T5-docs.md` presente no disco (não `D .goal/evidence/T5-docs.md`) e revalide `npm run lint`, `npm run build` e `git diff --check` com exit 0 após a escrita final. Não faça commit nem push.",
+  "source": "independent-antigravity-cli"
+}

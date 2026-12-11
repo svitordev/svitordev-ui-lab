@@ -1,0 +1,60 @@
+{
+  "task_id": "T5",
+  "fingerprint": "bd08170dfb29382c81e2039f049e990da88603c06cbf4a0c11c57107ce2684ad",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Reprovação (FAIL) da T5 na tentativa 3: o pacote entregável obrigatório `.goal/evidence/T5-docs.md` foi corrompido por interpolação de variáveis `$` durante sua escrita, deixando o bloco `diff` de `DOC-002` 100% vazio (sem nenhum hunk dos 5 arquivos documentais alterados) e esvaziando as saídas essenciais do preflight Git em `DOC-004` (`git rev-parse HEAD`, `git rev-parse origin/main`, `git status --short --untracked-files=all`, `git diff --name-only`, `git diff --stat`, além de `HEAD ``, origin/main `` ` no resumo). Adicionalmente, `DOC-001` contém contradição factual interna ao afirmar duas vezes que `ContactSplit` não importa/consome `Alert` (desmentido pelo próprio `Select-String` na linha `contact-split.tsx:8`), substitui linhas de grep por paráfrases manuais e omite varredura de contadores defasados no restante de `docs/COMPONENT-CATALOG.md` e em `docs/ARQUITETURA.md`.",
+  "findings": [
+    {
+      "evidence": "Na seção `## DOC-002 — Diff bruto literal completo (git diff -- QUALITY-REVIEW.md docs/COMPONENT-CATALOG.md docs/ROADMAP-1000-EVOLUTIONS.md memory-bank/CHANGELOG.md memory-bank/CURRENT-STATE.md)`, o bloco cercado ```diff contém 0 linhas (está vazio), contradizendo o texto do próprio arquivo que afirma que o diff estaria \"embutido 100% literal nesta seção abaixo\". A perda de `$` em `DOC-003` (`Where-Object { .Name ... }` em vez de `$_.Name`) e os backticks vazios em `DOC-004` (`HEAD ``, origin/main `` `) comprovam que o script gerador expandiu variáveis `$` não escapadas para string vazia.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-002",
+      "location": "Seção \"DOC-002 — Diff bruto literal completo\"",
+      "problem": "O bloco `diff` literal exigido pela especificação da T5 está 100% vazio. Como consequência, nenhum dos hunks aplicados nos 5 arquivos documentais (`docs/ROADMAP-1000-EVOLUTIONS.md`, `memory-bank/CURRENT-STATE.md`, `memory-bank/CHANGELOG.md`, `QUALITY-REVIEW.md` e `docs/COMPONENT-CATALOG.md`) está presente ou auditável no pacote autocontido.",
+      "required_fix": "Gerar `.goal/evidence/T5-docs.md` sem expansão de variáveis `$` (usando escrita literal de arquivo em UTF-8 sem BOM), embutir a saída bruta completa de `git diff -- QUALITY-REVIEW.md docs/COMPONENT-CATALOG.md docs/ROADMAP-1000-EVOLUTIONS.md memory-bank/CHANGELOG.md memory-bank/CURRENT-STATE.md` sem truncamento, e ler o arquivo final gravado para confirmar que todos os 5 diffs estão presentes.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Em `DOC-004`, os blocos de saída de `$ git rev-parse HEAD`, `$ git rev-parse origin/main`, `$ git status --short --untracked-files=all`, `$ git diff --cached --name-status`, `$ git diff --name-only` e `$ git diff --stat` estão todos em branco, e o resumo logo abaixo exibe `HEAD ``, origin/main `` ` ao mesmo tempo em que afirma que a working tree possui `T2 page nova untracked, T3 shell +1, T4 teste +164, T5 docs 5 arquivos` — contradição direta com `git status` e `git diff --stat` vazios.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-004",
+      "location": "Seção \"DOC-004 — Preflight Git completo\"",
+      "problem": "O preflight Git completo exigido pela T5 e pela Seção 5 do protocolo está corrompido/vazio nos comandos essenciais de estado do repositório, impedindo auditar SHAs de `HEAD` e `origin/main`, limpeza de temporários na working tree, lista real de arquivos modificados/untracked da Evolução 043 e `git diff --stat`.",
+      "required_fix": "Capturar e gravar literalmente (sem interpolação de `$`) as saídas reais de `git fetch origin`, `git rev-parse HEAD`, `git rev-parse origin/main`, `git branch --show-current`, `git rev-list --left-right --count origin/main...main`, `git status --short --untracked-files=all`, `git diff --cached --name-status`, `git log -5 --oneline`, `git diff --name-only`, `git diff --stat` e `git diff --check` após a escrita final, preenchendo também os SHAs reais no resumo e validando por leitura do arquivo final.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Em \"Escopo desta task\" (item 5) consta `\"a 042 usou ContactSplit, que não importa Alert\"` e em \"Correções aplicadas\" (bullet 2) consta `\"a 042 NÃO importa Alert (ContactSplit não o consome)\"`, mas o `Select-String` logo abaixo retorna `components\\sections\\contact\\contact-split.tsx:8:import { Alert, AlertDescription, AlertTitle } from \"@/components/ui/alert\";`. Além disso, em `DOC-001`, a linha 389 de `ROADMAP` e as linhas 274/276/278 de `QUALITY-REVIEW` foram substituídas por paráfrases `(linha ... — EDITADA)` em vez da saída bruta, e não há busca de contadores/referências defasadas em `docs/COMPONENT-CATALOG.md` nem em `docs/ARQUITETURA.md`.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-001",
+      "location": "Seções \"Escopo desta task\" (item 5), \"Correções aplicadas\" (bullet 2) e \"DOC-001\"",
+      "problem": "Contradição factual interna sobre `ContactSplit` importar `Alert`, substituição de saídas brutas de grep por resumos manuais nas linhas editadas e ausência de varredura documentada de referências/contadores defasados no restante de `docs/COMPONENT-CATALOG.md` e em `docs/ARQUITETURA.md`.",
+      "required_fix": "Remover as duas afirmações falsas de que `ContactSplit` não importa/consome `Alert` (explicitar que os 3 forms da 028, incluindo `ContactSplit`, são os consumers diretos via import, e a 042 consome `Alert` indiretamente via `ContactSplit`, mantendo coerência entre `COMPONENT-CATALOG.md` e `ROADMAP` linha 464); incluir saídas brutas reais de busca (sem paráfrases) cobrindo também `docs/COMPONENT-CATALOG.md` e `docs/ARQUITETURA.md`; e preservar `$_.Name`/`$_.FullName` no comando de verificação do `QLT-005` em `DOC-003`.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Relatado na evidência incorporada (T5-docs.md): `eslint` com `LINT_EXIT=0` (não executado diretamente pelo Inspector em modo somente análise).",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado na evidência incorporada (T5-docs.md): `next build` (Next.js 16.0.3 Turbopack) compilou e gerou 27/27 rotas estáticas/dinâmicas incluindo `/library/about-page` e `/library/about` com `BUILD_EXIT=0` (não executado diretamente pelo Inspector).",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado na evidência incorporada (T5-docs.md): `DIFFCHECK_EXIT=0` (porém os demais comandos de diff/status do preflight e o bloco `DOC-002` saíram vazios no artefato de evidência).",
+      "name": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "evidence": "Não executado na T5 conforme registrado em T5-docs.md (escopo estritamente documental; gates definidos para a T5 são `npm run lint`, `npm run build` e `git diff --check`).",
+      "name": "playwright e2e suite",
+      "status": "not_run"
+    }
+  ],
+  "correction_prompt": "Corrija o pacote documental da T5 (Evolução 043) executando exatamente os passos abaixo, sem ampliar escopo e sem fazer commit/push:\n\n1. Verifique os 5 arquivos documentais (`docs/ROADMAP-1000-EVOLUTIONS.md`, `memory-bank/CURRENT-STATE.md`, `memory-bank/CHANGELOG.md`, `QUALITY-REVIEW.md` e `docs/COMPONENT-CATALOG.md`):\n   - `docs/ROADMAP-1000-EVOLUTIONS.md`: 043 marcada como `VERIFIED` no status do Lote 02 e na linha 043 da tabela; próxima execução `044`.\n   - `memory-bank/CURRENT-STATE.md`: entrada da Evolução 043, `Próxima execução: 044`, contador do lote atualizado e seção `Próxima fase` atualizada.\n   - `memory-bank/CHANGELOG.md`: entrada da Evolução 043 no topo descrevendo apenas o estado final (sem histórico de tentativas, sem afirmar migração data-driven na 043 — apenas reutilização de contratos existentes — e sem afirmar commit/push/deploy).\n   - `QUALITY-REVIEW.md`: verificação 043 do `QLT-005` registrando `14 -> 14`, sem nova dívida.\n   - Auditoria fora dos hunks óbvios: varrer também `docs/COMPONENT-CATALOG.md` inteiro (ex.: `planejad`, `ainda não`, contagens/rotas) e `docs/ARQUITETURA.md`. Na linha do `Alert` em `docs/COMPONENT-CATALOG.md`, manter consistência factual com `ROADMAP` linha 464 (consumers diretos via import: `028 — Contact forms (VERIFIED)`, incluindo `ContactSplit`, consumido indiretamente pela composition `042 — Contact page`).\n\n2. Regenere `.goal/evidence/T5-docs.md` SEM interpolação de variáveis `$` pelo shell (grave o arquivo via script Node/Python ou API literal de escrita em UTF-8 sem BOM; NÃO use here-string expandível `@\"...\"@` nem heredoc `<<EOF` sem aspas):\n   - Em `DOC-001`: remova as duas afirmações falsas de que `ContactSplit` não importa/consome `Alert` (`contact-split.tsx:8` importa `Alert`); inclua as saídas brutas reais (sem substituir linhas por `(EDITADA...)`) das buscas em `ROADMAP`, `QUALITY-REVIEW`, `CURRENT-STATE`, `COMPONENT-CATALOG`, `ARQUITETURA`, `DESIGN-SYSTEM`, `DECISIONS`, `README` e `PROJETO`.\n   - Em `DOC-002`: embuta a saída 100% literal, completa e NÃO vazia de `git diff -- QUALITY-REVIEW.md docs/COMPONENT-CATALOG.md docs/ROADMAP-1000-EVOLUTIONS.md memory-bank/CHANGELOG.md memory-bank/CURRENT-STATE.md` (zero truncamento, zero `...`).\n   - Em `DOC-003`: preserve `$_.Name` e `$_.FullName` intactos no comando PowerShell de verificação do `QLT-005`.\n   - Em `DOC-004`: remova antes qualquer arquivo temporário auxiliar e capture/embuta as saídas brutas reais e NÃO vazias de `git fetch origin`, `git rev-parse HEAD`, `git rev-parse origin/main`, `git branch --show-current`, `git rev-list --left-right --count origin/main...main`, `git status --short --untracked-files=all`, `git diff --cached --name-status`, `git log -5 --oneline`, `git diff --name-only`, `git diff --stat` e `git diff --check`, preenchendo também os SHAs reais de `HEAD` e `origin/main` no resumo textual.\n\n3. Revalide os gates (`npm run lint`, `npm run build`, `git diff --check` com exit 0) e LEIA `.goal/evidence/T5-docs.md` do disco após a gravação final para comprovar que o bloco `diff` em `DOC-002` e todas as saídas de `DOC-004` estão preenchidos literalmente e sem blocos vazios.",
+  "source": "independent-antigravity-cli"
+}

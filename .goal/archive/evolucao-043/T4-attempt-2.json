@@ -1,0 +1,37 @@
+{
+  "task_id": "T4",
+  "fingerprint": "f536b8921e2b4163fedaac381ee6bb7a0afde157103ff0bb92f6448baa99a5b6",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "APPROVED",
+  "summary": "Auditoria independente baseada exclusivamente no pacote de evidencias incorporado (.goal/evidence/T4-tests.md v2, sem execucao direta de comandos pelo Inspector) confirma que a T4 da Evolucao 043 atende integralmente aos requisitos e corrige todos os apontamentos da attempt 1. Foi adicionado exatamente 1 teste dual-project ([desktop] e [mobile]) em tests/smoke.spec.ts (+164 linhas, zero regressao ou alteracao nos 67 testes anteriores) cobrindo /library/about-page: titulo/metadata ('Library · About Page | Svitordev UI Lab'), destinos do HeaderBasic extraidos por atributo estritamente do <header> da composition ('SuaEmpresa', ['Sobre', '#about'] e ['Falar com a equipe', '#about']), links da LibraryShell ('About Page' -> '/library/about-page' e showcase 'Abouts' -> '/library/about' preservado), h1 da hero visivel, ordem vertical absoluta estritamente crescente de todos os 6 blocos da composition (header < h1 < timeline < stats < cta < footer, todos filtrados por conteudo da composition), dados completos do consumer visiveis em AboutTimeline (3 h3 + supportingText) e StatsGrid (4 valores com exact nos numericos curtos + 4 labels), unicidade de #about no DOM (count === 1), resolucao de todas as ancoras locais a[href^='#'], CTA final escopado via ancestor::section[1] com destinos reais ('mailto:contato@suaempresa.com' e '/blog'), footer visivel, zero href='#', zero overflow horizontal e zero pageerror. Evidencias de gates reportam LINT_EXIT=0, BUILD_EXIT=0 (27 rotas, incluindo /library/about e /library/about-page), E2E_EXIT=0 (68 testes declarados / 136 execucoes: 130 passed, 6 skipped pre-existentes, 0 failed) e DIFFCHECK_EXIT=0, com escopo de codigo restrito aos arquivos esperados da 043 e nada staged/commitado.",
+  "findings": [],
+  "tests": [
+    {
+      "evidence": "Evidencia incorporada reporta execucao isolada dual-project com 2 passed (5.1s) em [desktop] e [mobile] (tests/smoke.spec.ts:2299:5).",
+      "name": "npx playwright test --grep \"about-page: composition\"",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidencia incorporada reporta execucao do eslint sem erros com LINT_EXIT=0.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidencia incorporada reporta compilacao Next.js 16.0.3 (Turbopack) + TypeScript e geracao de 27/27 rotas (incluindo /library/about e /library/about-page) com BUILD_EXIT=0.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidencia incorporada reporta suite completa com 136 execucoes (68 testes x 2 projetos: 130 passed, 6 skipped pre-existentes, 0 failed) e E2E_EXIT=0.",
+      "name": "npm run test:e2e",
+      "status": "passed"
+    },
+    {
+      "evidence": "Evidencia incorporada reporta saida vazia sem erros de whitespace/formatacao e DIFFCHECK_EXIT=0.",
+      "name": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "",
+  "source": "independent-antigravity-cli"
+}

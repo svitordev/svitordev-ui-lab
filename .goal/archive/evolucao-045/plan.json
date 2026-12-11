@@ -1,0 +1,54 @@
+{
+  "goal": "Evolucao 045 - Blog: article layout. Breadcrumbs (033) + Avatar (008) consumidos com consumer real: semantica de artigo no blog (/blog/[slug]); post relacionado real; sem paginacao artificial; sem author/schema sem contrato. Zero primitive novo, zero section nova, zero refatoracao fora do escopo, zero migracao QLT-005 (14 permanece). Zero novas dependencias. Nao iniciar 046.",
+  "tasks": [
+    {
+      "id": "T1",
+      "description": "Auditoria do blog atual (audit-only)",
+      "acceptance": [
+        "Inventario integral de app/(site)/blog/** e lib/blog.ts mapeado",
+        "contrato real de Breadcrumbs (033) e Avatar (008) verificado no codigo",
+        "plano de integracao proposto com paths e criterios",
+        "nenhuma alteracao de codigo"
+      ]
+    },
+    {
+      "id": "T2",
+      "description": "Implementar article layout",
+      "acceptance": [
+        "Semantica de artigo aplicada em /blog/[slug] com Breadcrumbs + Avatar + post relacionado real",
+        "sem paginacao artificial",
+        "sem author/schema sem contrato",
+        "gates lint+build+e2e verdes"
+      ]
+    },
+    {
+      "id": "T3",
+      "description": "Integracao e navegacao",
+      "acceptance": [
+        "Integracao do layout na navegacao do blog sem quebrar rotas existentes",
+        "showcase/link na Library se aplicavel",
+        "gates verdes"
+      ]
+    },
+    {
+      "id": "T4",
+      "description": "Teste Playwright",
+      "acceptance": [
+        "Teste dual-project cobrindo breadcrumbs, avatar, post relacionado e semantica de artigo",
+        "suíte completa verde"
+      ]
+    },
+    {
+      "id": "T5",
+      "description": "Documentacao",
+      "acceptance": [
+        "ROADMAP 045 VERIFIED proxima 046",
+        "CURRENT-STATE",
+        "CHANGELOG",
+        "QUALITY-REVIEW QLT-005 14->14",
+        "COMPONENT-CATALOG consumers Breadcrumbs/Avatar",
+        "pack autocontido"
+      ]
+    }
+  ]
+}

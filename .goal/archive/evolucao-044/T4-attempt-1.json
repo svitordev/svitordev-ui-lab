@@ -1,0 +1,74 @@
+{
+  "task_id": "T4",
+  "fingerprint": "98308449afdc822d2cb376f0b1f798bfa6c937103bc6ac08cdce07b66ecdaccb",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Veredito FAIL com base exclusivamente na auditoria do material incorporado pelo Builder (nenhum comando foi executado pelo Inspector). Existem defeitos concretos e corrigíveis nos entregáveis da T4: (1) em tests/smoke.spec.ts, o teste omite asserções de quotes visíveis em TestimonialsRatingCards apesar de a T4 exigir explicitamente \"TestimonialsRatingCards com quotes/autores visiveis\", além de lacunas de rigor na cobertura completa de headerData e transições antes/depois em GalleryTabs e FaqAccordion; (2) o pacote .goal/evidence/T4-tests.md não está autocontido conforme especificado — omite completamente o código de app/library/services-page/page.tsx para cruzamento, trunca o git diff unificado de tests/smoke.spec.ts, filtra manualmente o git status, substitui o gate obrigatório \"npm run test:e2e\" por \"npx playwright test\" filtrado com Select-Object -First 10 e funde test count com execution count.",
+  "findings": [
+    {
+      "evidence": "Na Seção 3 das evidências incorporadas (bloco TestimonialsRatingCards), o teste executa apenas getByText('Ana Souza'), 'Consultora', 'Ricardo Almeida Albuquerque', 'Diretor de Operações', 'Beatriz Lima', 'RA' e 'BL'. Nenhuma quote de testimonialsItems é verificada no teste.",
+      "file": "tests/smoke.spec.ts",
+      "id": "QLT-001",
+      "location": "linhas 2594-2604 (bloco TestimonialsRatingCards do teste services-page)",
+      "problem": "O escopo da T4 exige explicitamente \"TestimonialsRatingCards com quotes/autores visiveis\", porém o teste verifica apenas autores, cargos e iniciais de fallback de avatar, omitindo completamente qualquer asserção sobre as quotes visíveis.",
+      "required_fix": "Adicionar asserções expect(...).toBeVisible() para as quotes do consumer definidas em testimonialsItems de app/library/services-page/page.tsx, mantendo as verificações de autores.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Nenhuma seção do pacote incorporado contém o código de app/library/services-page/page.tsx, impedindo auditar se todos os navItems/action do headerData, dados das 7 seções e wrapper #services batem com a página real. Além disso, a Seção 2.2 interrompe o git diff -- tests/smoke.spec.ts com \"+// ... (corpo integral na secao 3)\" em vez de apresentar o diff unificado bruto completo.",
+      "file": ".goal/evidence/T4-tests.md",
+      "id": "DOC-001",
+      "location": "Seção 2.2 e ausência de seção com app/library/services-page/page.tsx",
+      "problem": "O entregável .goal/evidence/T4-tests.md viola o requisito explícito da T4 de ser um pacote \"autocontido com diff integral, codigo da page para cruzamento, contagens reais\": omite integralmente o arquivo app/library/services-page/page.tsx para cruzamento e trunca o git diff unificado de tests/smoke.spec.ts.",
+      "required_fix": "Incluir em .goal/evidence/T4-tests.md o código completo de app/library/services-page/page.tsx para cruzamento com todas as asserções do teste e incluir o output bruto integral de git diff -- tests/smoke.spec.ts sem omissões.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Na Seção 4.4, o Builder executou \"npx playwright test 2>&1 | Select-String -Pattern 'Running|skipped|passed|failed' | Select-Object -First 10\" (exibindo apenas 3 linhas) em vez de \"npm run test:e2e\". Na Seção 1.1, sob o título \"Preflight git completo (sem filtro)\", consta \"(apenas arquivos de produto — estado .goal/ e orchestrator omitido)\". Na Seção 4.3, npm run build foi filtrado com \"Select-Object -Last 45\". Nas Seções 4.4 e 6, reporta-se \"138 testes = 132 passed + 6 skipped\", misturando número de testes definidos (69) com número de execuções dual-project (138).",
+      "file": ".goal/evidence/T4-tests.md",
+      "id": "QLT-002",
+      "location": "Seções 1.1, 4.3, 4.4 e 6",
+      "problem": "O pacote substituiu o gate obrigatório \"npm run test:e2e\" por \"npx playwright test\" truncado via pipeline Select-String/Select-Object -First 10, filtrou manualmente a saída de \"git status --short --untracked-files=all\", cortou o cabeçalho de compilação/typecheck do \"npm run build\" e não separou explicitamente test count de execution count.",
+      "required_fix": "Rodar exatamente npm run lint, npm run build, npm run test:e2e e git diff --check com saídas completas e exit codes reais; registrar git status --short --untracked-files=all bruto sem filtro manual; e reportar separadamente test count (definições test()), execution count (execuções desktop+mobile), passed/skipped e route count.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "No bloco de Header (Seção 3), o comentário declara \"Valida TODOS os destinos de navItems + action do headerData\", mas apenas dois itens são checados via toContainEqual (['Serviços', '#services'] e ['Solicitar orçamento', '#services']), sem checar o href da marca em headerHrefs e usando page.getByRole('link', { name: 'SuaEmpresa' }).first() global. Em GalleryTabs e FaqAccordion, verificam-se apenas textos visíveis após o clique, sem comprovar o estado anterior/posterior (aba inativa oculta e aria-expanded=\"false\" -> \"true\").",
+      "file": "tests/smoke.spec.ts",
+      "id": "QLT-003",
+      "location": "linhas 2479-2490 (Header), 2585-2592 (GalleryTabs) e 2606-2614 (FaqAccordion)",
+      "problem": "As asserções de destinos do Header, troca de abas do GalleryTabs e expansão do FaqAccordion não provam integralmente as transições e a totalidade dos links anunciados no próprio teste.",
+      "required_fix": "Escopar o link da marca ao <header> da composition e validar todos os destinos configurados em headerData (marca + todos os navItems + action conforme page.tsx); em GalleryTabs, verificar também que o conteúdo da aba inativa fica oculto antes/depois da troca; em FaqAccordion, verificar estado recolhido antes do clique (aria-expanded=\"false\" e/ou resposta oculta) e expandido após o clique (aria-expanded=\"true\" e resposta visível).",
+      "severity": "MEDIUM"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Relatado pelo Builder na Seção 4.1 (não executado pelo Inspector): 2 passed (desktop e mobile) em 5.5s, E2E_EXIT=0 — porém o teste está incompleto por não validar quotes em TestimonialsRatingCards.",
+      "name": "npx playwright test -g \"services-page: composition\"",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado pelo Builder na Seção 4.2 (não executado pelo Inspector): eslint sem erros/warnings, LINT_EXIT=0.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado pelo Builder na Seção 4.3 (não executado pelo Inspector): 28 rotas exibidas na tabela final e BUILD_EXIT=0, mas saída truncada com Select-Object -Last 45 omitindo etapa inicial de compilação/typecheck.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "O comando exato exigido (\"npm run test:e2e\") não foi demonstrado nas evidências incorporadas; na Seção 4.4 o Builder executou \"npx playwright test\" filtrado por \"Select-String -Pattern 'Running|skipped|passed|failed' | Select-Object -First 10\" (reportando 138 execuções: 132 passed, 6 skipped, E2E_EXIT=0).",
+      "name": "npm run test:e2e",
+      "status": "not_run"
+    },
+    {
+      "evidence": "Relatado pelo Builder nas Seções 1.8 e 4.5 (não executado pelo Inspector): DIFFCHECK_EXIT=0.",
+      "name": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "Corrija a T4 sem ampliar o escopo (alterar apenas tests/smoke.spec.ts e atualizar o pacote .goal/evidence/T4-tests.md; não alterar outros arquivos, não fazer commit/push):\n\n1. Em tests/smoke.spec.ts (teste 'services-page: composition integra header, hero, services, gallery, testimonials, faq, cta e footer na ordem aprovada'):\n   - TestimonialsRatingCards: adicione asserções toBeVisible() para as quotes reais de testimonialsItems definidas em app/library/services-page/page.tsx (a T4 exige explicitamente \"TestimonialsRatingCards com quotes/autores visiveis\"; mantenha também autores/fallbacks).\n   - Header da composition: escope também a asserção de visibilidade da marca ao <header> da composition (sem .first() global) e valide por atributo TODOS os destinos configurados em headerData de app/library/services-page/page.tsx (href da marca + todos os itens de navItems + action).\n   - GalleryTabs: prove a transição real de aba verificando também que o conteúdo da aba inativa não está visível antes do clique (ou que o conteúdo da aba anterior deixa de estar visível após clicar em 'Conjunto B').\n   - FaqAccordion: prove a expansibilidade real verificando o estado antes e depois do clique (ex.: botão com aria-expanded=\"false\" e/ou resposta oculta antes do clique, e aria-expanded=\"true\" + resposta visível após o clique).\n\n2. Reexecute os full gates exatos exigidos pela T4, capturando saída real e exit codes sem truncar com Select-Object -First:\n   - npm run lint\n   - npm run build (incluindo compilação/typecheck e tabela completa das 28 rotas)\n   - npm run test:e2e (usar exatamente o script npm run test:e2e, não npx playwright test filtrado)\n   - git diff --check\n\n3. Regenere .goal/evidence/T4-tests.md realmente autocontido contendo:\n   - Preflight Git bruto sem filtro manual (git status --short --untracked-files=all completo, git diff --cached --name-status, git branch --show-current, git rev-parse HEAD, git rev-list --left-right --count origin/main...main, git log -5 --oneline, git diff --name-only, git diff --check com exit code).\n   - Diff unificado bruto e INTEGRAL de git diff -- tests/smoke.spec.ts (sem substituir o corpo por reticências).\n   - Código INTEGRAL de app/library/services-page/page.tsx para cruzamento linha a linha de metadata, headerData, hero, servicesGridSimpleData, servicesWithIconsData, gallerySets, testimonialsItems, faqData, ctaData, footerData e wrapper #services.\n   - Contagens reais explícitas e separadas: test count (total de definições test() na suíte), execution count (total de execuções dual-project desktop + mobile), passed count, skipped count e route count.",
+  "source": "independent-antigravity-cli"
+}

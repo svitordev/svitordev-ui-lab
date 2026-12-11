@@ -1,0 +1,59 @@
+{
+  "task_id": "T1",
+  "fingerprint": "e07d404a83050bd8a11a8afc73bb0f18455aa853acd20cac9bd7d964f8586eb8",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Revisão independente da T1 (Evolução 045 — Auditoria do blog atual, audit-only) realizada exclusivamente sobre o material incorporado pelo Builder, sem execução de comandos pelo Inspector. Veredito: FAIL. O pacote `.goal/evidence/T1-audit.md` não comprova integralmente os critérios AC-1, AC-2, AC-3 e AC-4: (1) omite o código verbatim de `components/ui/breadcrumb.tsx` e `components/ui/avatar.tsx` apesar de declarar que os contratos verbatim estavam embutidos; (2) contradiz a contagem declarada de 55 linhas de `app/(site)/blog/[slug]/page.tsx` com um snippet compactado de 30 linhas rotulado como verbatim e omite o código literal de `app/(site)/blog/page.tsx` e das asserções atuais em `tests/smoke.spec.ts`; (3) propõe estrutura de `<article>` na T2 que duplica `post.excerpt` entre `<header>` e `<section>` (já que `BlogPost` não tem `body`), mantém decisão aberta sobre `Avatar` sem fechar o rótulo acessível neutro e omite paths exatos na T5; (4) apresenta preflight Git resumido/filtrado sem `--cached`, sem `git diff --name-only` irrestrito, sem branch/ahead-behind e sem `git diff --check`.",
+  "findings": [
+    {
+      "evidence": "Na seção 'Contratos reais verificados no código', `components/ui/breadcrumb.tsx` e `components/ui/avatar.tsx` aparecem apenas como resumos em tópicos, sem nenhum bloco de código verbatim, contradizendo a seção 'Limitações' ('Todo o material de verificação está embutido acima (contratos verbatim...)').",
+      "file": ".goal/evidence/T1-audit.md",
+      "id": "DOC-001",
+      "location": "Seções 'Contratos reais verificados no código' e 'Limitações'",
+      "problem": "O critério AC-2 exige o contrato real de Breadcrumbs (033) e Avatar (008) verificado no código, porém o pacote de evidência não incorpora o código-fonte literal de `components/ui/breadcrumb.tsx` nem de `components/ui/avatar.tsx`, oferecendo apenas relato narrativo do Builder.",
+      "required_fix": "Incorporar em `.goal/evidence/T1-audit.md` o conteúdo completo e literal (verbatim) de `components/ui/breadcrumb.tsx` e `components/ui/avatar.tsx`, demonstrando no código real seus exports, tipos de props, atributos de acessibilidade padrão e diretiva `'use client'`.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Em 'Arquivos existentes', consta `[slug]/page.tsx (artigo — 55 linhas)`, mas o bloco intitulado `app/(site)/blog/[slug]/page.tsx — artigo (estado atual, verbatim)` possui apenas 30 linhas compactadas (ex.: `if (!post) { notFound(); }` em linha única). Além disso, `app/(site)/blog/page.tsx` (47 linhas) e os testes de blog em `tests/smoke.spec.ts` (linhas 12, 24, 32) foram apenas descritos em prosa, sem código verbatim nem saída literal de listagem de diretórios.",
+      "file": ".goal/evidence/T1-audit.md",
+      "id": "DOC-002",
+      "location": "Seção 'Inventário integral do blog atual'",
+      "problem": "O inventário do blog (AC-1) apresenta contradição interna entre a contagem declarada de 55 linhas para `app/(site)/blog/[slug]/page.tsx` e o snippet de 30 linhas rotulado como 'verbatim', além de omitir o conteúdo literal de `app/(site)/blog/page.tsx`, a saída literal de listagem de `app/(site)/blog/**` e as asserções literais atuais de blog em `tests/smoke.spec.ts`.",
+      "required_fix": "Incluir em `.goal/evidence/T1-audit.md` a listagem literal de arquivos de `app/(site)/blog/**` e `lib/blog.ts`, o conteúdo integral e inalterado de `app/(site)/blog/page.tsx`, `app/(site)/blog/[slug]/page.tsx` e `lib/blog.ts`, e o trecho literal dos testes de blog existentes em `tests/smoke.spec.ts`.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "O diagrama de estrutura da T2 lista `excerpt` dentro de `<header>` e logo abaixo `<section> excerpt/conteúdo disponível (sem body inventado)`; a seção 'Riscos e decisões em aberto' mantém condicional o uso do Avatar ('Se o operador preferir não usar Avatar...'); e a T5 lista apenas rótulos genéricos (`ROADMAP`, `CURRENT-STATE`, `CHANGELOG`, `QUALITY-REVIEW`, `COMPONENT-CATALOG`) sem paths.",
+      "file": ".goal/evidence/T1-audit.md",
+      "id": "QLT-001",
+      "location": "Seções 'Plano de integração proposto (paths + critérios)' (T2 e T5) e 'Riscos e decisões em aberto (para a T2)'",
+      "problem": "O plano proposto (AC-3) contém três falhas concretas: (1) prevê `excerpt` simultaneamente dentro de `<header>` e em uma `<section>` de conteúdo logo abaixo, embora `BlogPost` não possua `body`, o que duplicaria `post.excerpt` na página ou geraria `<section>` vazia; (2) deixa em aberto não utilizar `Avatar` (o que violaria o goal da 045) e propõe iniciais soltas (`'SU'`) em `AvatarFallback` sem fechar o contexto textual/acessível de identidade editorial da marca (sem autor pessoal/schema); (3) omite os paths exatos dos arquivos de documentação da T5.",
+      "required_fix": "Corrigir o plano em `.goal/evidence/T1-audit.md` definindo renderização única e semântica para `post.excerpt` dentro de `<article>`, fechando o contrato acessível do `Avatar` como assinatura institucional neutra da publicação (sem autor pessoal nem Schema.org) e especificando todos os paths relativos exatos dos arquivos da T2 à T5.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "A seção 'Preflight git' exibe `git status --short --untracked-files=all (resumo — artefatos .goal/** omitidos...)` com curingas (`D .goal/evidence/*`), restringe `git diff --name-only` a `-- app components lib tests` e omite `git diff --cached --name-status`, `git branch --show-current`, `git rev-list --left-right --count origin/main...main` e `git diff --check`.",
+      "file": ".goal/evidence/T1-audit.md",
+      "id": "GIT-001",
+      "location": "Seção 'Preflight git (estado inicial da T1)'",
+      "problem": "Para comprovar AC-4 ('nenhuma alteracao de codigo') e cumprir a Seção 5 do protocolo, o preflight Git não pode usar `git status` resumido manualmente nem filtrar `git diff` apenas a quatro pastas unstaged, pois alterações staged (`--cached`) ou modificações em arquivos raiz/`docs/`/`memory-bank/` ficariam ocultas.",
+      "required_fix": "Executar e anexar literalmente em `.goal/evidence/T1-audit.md` as saídas completas e sem filtro de `git branch --show-current`, `git rev-list --left-right --count origin/main...main`, `git log -5 --oneline`, `git status --short --untracked-files=all`, `git diff --name-only`, `git diff --cached --name-status` e `git diff --check`.",
+      "severity": "HIGH"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Tarefa T1 é audit-only ('nenhuma alteracao de codigo'); nenhuma execução da suíte Playwright foi anexada no material incorporado nem executada pelo Inspector.",
+      "name": "Playwright smoke tests (tests/smoke.spec.ts)",
+      "status": "not_run"
+    },
+    {
+      "evidence": "Tarefa T1 é audit-only; nenhum output de typecheck, lint ou build foi incluído na evidência incorporada nem executado pelo Inspector.",
+      "name": "Quality gates (typecheck / lint / build)",
+      "status": "not_run"
+    }
+  ],
+  "correction_prompt": "Atualize exclusivamente o artefato de auditoria `.goal/evidence/T1-audit.md` (mantendo zero alteração em arquivos de produto/testes/docs) para corrigir todos os pontos abaixo antes de reenviar a T1 para revisão:\n\n1. **Contratos reais verbatim (AC-2 / DOC-001):** inclua o código-fonte completo e literal (verbatim, sem resumir) de `components/ui/breadcrumb.tsx` e `components/ui/avatar.tsx`, mapeando explicitamente todos os exports, assinaturas de props, atributos `aria-*`/`role` default, suporte a `asChild` e fronteira `\"use client\"`.\n2. **Inventário integral e fiel do blog e testes baseline (AC-1 / DOC-002):**\n   - inclua a saída literal de listagem dos arquivos de `app/(site)/blog/**` e `lib/blog.ts`;\n   - inclua o conteúdo completo e literal (sem compactar linhas nem reformatar) de `app/(site)/blog/page.tsx`, `app/(site)/blog/[slug]/page.tsx` (eliminando a divergência entre \"55 linhas\" declaradas e o bloco compactado de 30 linhas) e `lib/blog.ts`;\n   - inclua o trecho verbatim dos 3 testes existentes de blog em `tests/smoke.spec.ts` (linhas ~12–40) que servem de baseline de não-regressão.\n3. **Plano de integração sem ambiguidades nem duplicação (AC-3 / QLT-001):**\n   - corrija a árvore semântica proposta para `app/(site)/blog/[slug]/page.tsx` na T2 para renderizar `post.excerpt` uma única vez dentro de `<article>` (removendo a duplicação entre `excerpt` no `<header>` e `<section> excerpt/conteúdo disponível`, sem `<section>` vazia e sem inventar `body`);\n   - feche a decisão de `Avatar` sem deixar opção aberta que descumpra o goal da 045: defina o uso de `Avatar` + `AvatarFallback` como identidade editorial/publicação neutra da marca (ex.: acompanhado do rótulo institucional `\"Svitordev UI Lab\"` e tratamento acessível adequado para não expor iniciais soltas sem contexto a leitores de tela, sem alegação de autor pessoal, sem `rel=\"author\"`, sem `itemProp=\"author\"` e sem Schema.org `author`);\n   - explicite todos os paths relativos exatos do repositório para T2, T4 e T5 (incluindo os caminhos completos em `docs/` e `memory-bank/`, como `docs/COMPONENT-CATALOG.md`, `memory-bank/CURRENT-STATE.md`, `memory-bank/CHANGELOG.md`, e os arquivos exatos de roadmap e quality review).\n4. **Preflight Git completo e literal (AC-4 / GIT-001):** anexe as saídas literais (sem resumo manual nem filtro de pastas) de `git branch --show-current`, `git rev-list --left-right --count origin/main...main`, `git log -5 --oneline`, `git status --short --untracked-files=all`, `git diff --name-only`, `git diff --cached --name-status` e `git diff --check`, comprovando zero alterações staged ou unstaged fora de `.goal/**`.",
+  "source": "independent-antigravity-cli"
+}

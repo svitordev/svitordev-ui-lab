@@ -1,0 +1,51 @@
+{
+  "task_id": "T5",
+  "fingerprint": "bd08170dfb29382c81e2039f049e990da88603c06cbf4a0c11c57107ce2684ad",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Revisão independente baseada exclusivamente nas evidências incorporadas da T5 (attempt 2). As contagens de catálogo (13 UI / 9 site / 32 sections / 2 wrappers = 56), assinaturas data-driven dos 6 componentes reutilizados, manutenção de QLT-005 em 14 sections e saídas dos gates (lint, build com 27 rotas incluindo /library/about e /library/about-page, e git diff --check) estão bem comprovadas nos dados fornecidos (comandos não executados pelo Inspector). Contudo, a entrega reprova (FAIL) por dois defeitos concretos e corrigíveis: (1) DOC-002 (HIGH) — .goal/evidence/T5-docs.md continua não autocontido e sem diffs literais completos, truncando linhas modificadas com '...' em ROADMAP-1000-EVOLUTIONS.md e CURRENT-STATE.md, referenciando uma seção 'Conteúdo final verbatim' inexistente no documento e um arquivo temporário externo untracked (.goal/tmp-diff-docs.txt deixado no git status), além de resumir git diff --stat em prosa; (2) DOC-001 (MEDIUM) — a edição na linha do Alert em docs/COMPONENT-CATALOG.md não foi comprovada por busca de imports reais de ui/alert no código, e faltam nas saídas brutas de DOC-001 as buscas prometidas/restantes em docs/DESIGN-SYSTEM.md, docs/ROADMAP-1000-EVOLUTIONS.md e QUALITY-REVIEW.md.",
+  "findings": [
+    {
+      "evidence": "Na seção 'Correções aplicadas', o Builder afirma: 'diff bruto integral abaixo, sem abreviação com \"...\" ... o arquivo .goal/tmp-diff-docs.txt contém o diff completo; o pack referencia o arquivo e reproduz os hunks com as linhas longas na íntegra na seção \"Conteúdo final verbatim\" abaixo.' Porém: (1) a seção 'Conteúdo final verbatim' não existe no pacote; (2) o hunk @@ -386,7 +386,7 @@ de docs/ROADMAP-1000-EVOLUTIONS.md trunca o início da linha com '...**042 ✅ VERIFIED...'; (3) o hunk @@ -116,7 +117,7 @@ de memory-bank/CURRENT-STATE.md trunca o meio da linha com '... 042 ✅ VERIFIED...'; (4) o hunk @@ -52,7 +52,8 @@ omite 5 das 8 linhas de contexto e nenhum hunk traz cabeçalhos unified diff literais; (5) git diff --stat foi substituído por resumo em prosa '(24 arquivos — 19 de .goal/ ...)'; (6) git status lista '?? .goal/tmp-diff-docs.txt' deixado no workspace.",
+      "file": ".goal/evidence/T5-docs.md",
+      "id": "DOC-002",
+      "location": "Seções 'Correções aplicadas', 'Diff bruto integral' e 'DOC-004 — Preflight Git completo' (+ .goal/tmp-diff-docs.txt)",
+      "problem": "O pacote .goal/evidence/T5-docs.md viola o requisito explícito da task de ser autocontido com diffs literais: delega o diff real para um arquivo temporário externo untracked (.goal/tmp-diff-docs.txt, inacessível na revisão autocontida e deixado sujo no git status), referencia uma seção inexistente ('Conteúdo final verbatim'), continua abreviando linhas modificadas com '...' (impedindo verificar integridade do restante das linhas 386 do ROADMAP e 117 do CURRENT-STATE) e substitui a saída de git diff --stat por resumo manual.",
+      "required_fix": "Remover .goal/tmp-diff-docs.txt, gravar diretamente no .goal/evidence/T5-docs.md (via escrita de arquivo UTF-8 sem BOM, sem passar por truncamento de exibição) a saída literal completa de 'git diff -- QUALITY-REVIEW.md docs/COMPONENT-CATALOG.md docs/ROADMAP-1000-EVOLUTIONS.md memory-bank/CHANGELOG.md memory-bank/CURRENT-STATE.md' e de 'git diff --stat', remover referências à seção inexistente/arquivo externo e refazer o preflight Git + 'git diff --check' com o workspace limpo de arquivos temporários.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "(1) Em docs/COMPONENT-CATALOG.md (linha 28), o trecho final foi alterado para 'consumers: 028 — Contact forms (VERIFIED)', mas o pacote não contém grep de imports de 'components/ui/alert' no código para provar quais componentes/rotas realmente importam Alert (em DOC-003, todas as 3 sections de contact — contact-details, contact-simple e contact-split — aparecem listadas, e 042 usa ContactSplit). (2) Em DOC-001, o texto afirma 'docs/DESIGN-SYSTEM.md ... buscas vazias — saídas abaixo', mas nenhuma busca em docs/DESIGN-SYSTEM.md aparece nas saídas brutas abaixo, nem buscas fora dos hunks editados em docs/ROADMAP-1000-EVOLUTIONS.md e QUALITY-REVIEW.md.",
+      "file": "docs/COMPONENT-CATALOG.md",
+      "id": "DOC-001",
+      "location": "Linha 28 (Alert) e seção 'Busca sistemática de contadores defasados (DOC-001)' em .goal/evidence/T5-docs.md",
+      "problem": "A alteração em docs/COMPONENT-CATALOG.md afirma 'consumers: 028 — Contact forms (VERIFIED)' sem evidência no código de quais arquivos importam components/ui/alert.tsx, e a auditoria DOC-001 omitiu as saídas brutas prometidas para docs/DESIGN-SYSTEM.md bem como varreduras de contadores/cabeçalhos fora dos hunks editados em docs/ROADMAP-1000-EVOLUTIONS.md e QUALITY-REVIEW.md.",
+      "required_fix": "Executar e incluir no pacote a busca literal por imports de 'ui/alert' em app/ e components/, garantindo que a coluna de observações do Alert em docs/COMPONENT-CATALOG.md reflita exatamente os consumers reais no código; incluir também as saídas brutas de busca por referências/contadores defasados em docs/DESIGN-SYSTEM.md, docs/ROADMAP-1000-EVOLUTIONS.md e QUALITY-REVIEW.md.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Saída incorporada pelo Builder em T5-docs.md: 'eslint' com LINT_EXIT=0 (não executado pelo Inspector).",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Saída incorporada pelo Builder em T5-docs.md: Next.js 16.0.3 build completo gerando 27/27 rotas, coexistindo /library/about e /library/about-page, com BUILD_EXIT=0 (não executado pelo Inspector).",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Saída incorporada pelo Builder em T5-docs.md: DIFFCHECK_EXIT=0 (não executado pelo Inspector).",
+      "name": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "evidence": "Não re-executado na T5 (escopo estritamente documental; gates exigidos pela T5 são npm run lint, npm run build e git diff --check; resultado da T4 referenciado como 68 testes / 136 execuções: 130 passed + 6 skipped).",
+      "name": "Playwright e2e smoke suite",
+      "status": "not_run"
+    }
+  ],
+  "correction_prompt": "Corrija os 2 findings abaixo para concluir a T5 (Evolução 043) sem ampliar escopo e sem fazer commit/push:\n\n1. [DOC-002 — HIGH] Tornar `.goal/evidence/T5-docs.md` 100% autocontido e com diffs literais reais:\n   - Remova o arquivo temporário `.goal/tmp-diff-docs.txt` do working tree.\n   - Em vez de copiar linhas truncadas pela exibição de leitura ou resumir hunks manualmente com `...`, grave diretamente via script/PowerShell (UTF-8 sem BOM) dentro de `.goal/evidence/T5-docs.md` a saída bruta e literal de `git diff -- QUALITY-REVIEW.md docs/COMPONENT-CATALOG.md docs/ROADMAP-1000-EVOLUTIONS.md memory-bank/CHANGELOG.md memory-bank/CURRENT-STATE.md` (incluindo cabeçalhos `diff --git`, `---`/`+++`, `@@`, linhas de contexto e as linhas longas completas da linha 386 do `ROADMAP` e linha 117 do `CURRENT-STATE`, com zero uso de `...`).\n   - Remova qualquer referência a `.goal/tmp-diff-docs.txt` ou à seção inexistente `\"Conteúdo final verbatim\"`.\n   - Na seção `DOC-004 — Preflight Git completo`, inclua também a saída bruta literal de `git diff --stat` (em vez de resumo manual entre parênteses) e reexecute o preflight (`git status --short --untracked-files=all`, `git diff --cached --name-status`, `git diff --name-only`, `git diff --stat`, `git diff --check`) APÓS remover `.goal/tmp-diff-docs.txt` e concluir a escrita final.\n\n2. [DOC-001 — MEDIUM] Completar a prova factual da auditoria de contadores/referências fora dos hunks óbvios:\n   - Execute busca real por imports de `components/ui/alert` (ex.: `ui/alert`) em `app/` e `components/` e inclua a saída bruta em `.goal/evidence/T5-docs.md` para comprovar quais arquivos/evoluções realmente consomem `Alert`, ajustando a linha 28 de `docs/COMPONENT-CATALOG.md` (e a nota correspondente no `CHANGELOG.md`, se necessário) caso os consumers reais no código divirjam de `consumers: 028 — Contact forms (VERIFIED)`.\n   - Inclua em `DOC-001` as saídas brutas das buscas de referências/contadores defasados também em `docs/ROADMAP-1000-EVOLUTIONS.md` (fora das linhas 386 e 413), `QUALITY-REVIEW.md` (fora da linha 271) e `docs/DESIGN-SYSTEM.md` (citado em prosa como busca vazia, mas omitido das saídas brutas).\n   - Revalide `npm run lint`, `npm run build` e `git diff --check` (todos exit 0) após qualquer ajuste documental.",
+  "source": "independent-antigravity-cli"
+}

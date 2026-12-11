@@ -1,0 +1,60 @@
+{
+  "task_id": "T5",
+  "fingerprint": "1ab8e0738bba96a719625eaf57f2f40de5a3a160feecbed2326d7e9f028d77ce",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "REJECTED",
+  "summary": "Revisão independente da T5 (Documentação da Evolução 042) concluída exclusivamente sobre as evidências incorporadas (nenhum comando ou leitura externa executada pelo Inspector). Veredito: FAIL por 3 achados: (1) QLT-001 [HIGH] — gate obrigatório 'npm run build' exigido explicitamente nos acceptance criteria da T5 não foi executado na T5; (2) DOC-001 [MEDIUM] — erro factual e contradição interna em 'memory-bank/CHANGELOG.md', que afirma que 'todos os componentes usados já são data-driven', contradizendo 'QUALITY-REVIEW.md' ('ContactSplit permanece hardcoded', parte das 14 sections abertas do QLT-005); (3) DOC-002 [HIGH] — diffs editados/abreviados manualmente com '...' e omissão do conteúdo completo de 'memory-bank/CURRENT-STATE.md' (onde apenas 2 linhas existentes foram tocadas em '5 +++--'), impedindo comprovar que contadores/cabeçalhos das linhas 1–50 não ficaram defasados em relação à 042, além de preflight Git parcial/filtrado.",
+  "findings": [
+    {
+      "evidence": "O acceptance criterion 7 especifica literalmente: 'gates: npm run lint, npm run build, git diff --check (exit 0)'. Na Seção 1 e na Seção 4 das evidências incorporadas, o Builder declara 'gates: lint + diff --check' e fornece apenas saídas brutas de 'npm run lint' (LINT_EXIT=0) e 'git diff --check' (DIFFCHECK_EXIT=0), omitindo a execução e o exit code de 'npm run build' na T5.",
+      "file": "package.json",
+      "id": "QLT-001",
+      "location": "scripts.build / Evidência T5 Seção 4 (Gates)",
+      "problem": "O gate obrigatório 'npm run build', explicitamente exigido nos acceptance criteria da T5, não foi executado nesta tarefa (o Builder apoiou-se apenas no build anterior da T4), violando o critério de aceite explícito e a Seção 2 do Master Review Protocol ('Cada gate precisa de evidência própria').",
+      "required_fix": "Executar 'npm run build' (além de 'npm run lint' e 'git diff --check') sobre o working tree final da T5, confirmar exit code 0 e anexar a saída bruta completa com o respectivo exit code nas evidências.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Em memory-bank/CHANGELOG.md (Seção 2.3, 4º bullet): '**QLT-005: 14 → 14, permanece ABERTO, sem nova dívida** (não é migração — todos os componentes usados já são data-driven).' Em contradição direta, QUALITY-REVIEW.md (Seção 2.4, 1º bullet) registra: '(ContactSplit permanece hardcoded por decisão da auditoria T1 — QLT-005 não antecipado)', e o 1º bullet do próprio CHANGELOG lista constantes tipadas apenas para 'headerData/heroData/ctaActions/footerColumnsData' (sem props de dados para ContactSplit).",
+      "file": "memory-bank/CHANGELOG.md",
+      "id": "DOC-001",
+      "location": "Entrada [2026-12-09] — Evolução 042, 4º bullet",
+      "problem": "Afirmação factualmente incorreta e contraditória em memory-bank/CHANGELOG.md: o texto declara que 'todos os componentes usados já são data-driven', mas a composition '/library/contact-page' reutiliza 'ContactSplit' (028), que permanece hardcoded e compõe as 14 sections pendentes do QLT-005.",
+      "required_fix": "Corrigir o 4º bullet da entrada da Evolução 042 em memory-bank/CHANGELOG.md para alinhar com QUALITY-REVIEW.md e com o código real, esclarecendo que a 042 não realiza migração de QLT-005 (HeaderBasic, HeroPrimary, CtaSplitActions e FooterColumns são data-driven, enquanto ContactSplit 028 é reutilizado sem alteração de contrato, mantendo as 14 sections abertas no QLT-005).",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "Seção 3 mostra 'memory-bank/CURRENT-STATE.md | 5 +++--' (apenas 2 linhas substituídas e 1 inserida nos hunks @@ -9,7 +9,7 @@ e @@ -51,7 +51,8 @@), sem o conteúdo das linhas 1–11 e 13–50; Seções 2.1 e 2.2 substituem trechos reais do diff por reticências '...'; Seção 2.4 insere anotação manual '[linha pré-existente da 041, contexto]' com prefixo '+' em linha de contexto; Seção 5 filtra manualmente 'git status' e omite saídas brutas de 'git diff --name-only', 'git branch --show-current', 'git log -5 --oneline' e 'git rev-list --left-right --count origin/main...main'; nenhum trecho de 'docs/COMPONENT-CATALOG.md' foi incluído para comprovar diretamente as contagens 13/9/32/2/56.",
+      "file": "memory-bank/CURRENT-STATE.md",
+      "id": "DOC-002",
+      "location": "Linhas 1–58 de CURRENT-STATE.md e Seções 2 e 5 das evidências",
+      "problem": "Evidência documental truncada e sem leitura integral dos arquivos modificados (violando as Seções 5 e 8 do Master Review Protocol). Como apenas 2 linhas existentes foram editadas em 'memory-bank/CURRENT-STATE.md' e o restante do arquivo (linhas 1–11 e 13–50) foi omitido, não é possível verificar se campos de resumo/cabeçalho do arquivo (data de atualização, faixa '001–042', contagem/lista de 26 rotas com '/library/contact-page', suíte Playwright '67/134 — 128 passed + 6 skipped') existem fora do bullet da Evolução 042 e permaneceram defasados com dados da 041.",
+      "required_fix": "Auditar integralmente 'memory-bank/CURRENT-STATE.md' (e cabeçalhos de ROADMAP/QUALITY-REVIEW) atualizando eventuais resumos/contadores globais defasados, e fornecer no pacote de evidências o 'git diff' literal sem reticências ou edições manuais, o conteúdo completo de 'memory-bank/CURRENT-STATE.md', o trecho de contagens de 'docs/COMPONENT-CATALOG.md' e as saídas brutas completas do preflight Git.",
+      "severity": "HIGH"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Saída bruta presente na Seção 4 das evidências incorporadas ('eslint', LINT_EXIT=0); não executado diretamente pelo Inspector.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Ausente na Seção 4 das evidências incorporadas da T5; o Builder declarou não executá-lo na T5 e apenas referenciou o build da T4, descumprindo o acceptance criterion 7.",
+      "name": "npm run build",
+      "status": "not_run"
+    },
+    {
+      "evidence": "Saída bruta vazia com DIFFCHECK_EXIT=0 presente na Seção 4 das evidências incorporadas; não executado diretamente pelo Inspector.",
+      "name": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "evidence": "Não executada na T5 (escopo documental; evidências incorporadas citam resultado da T4: 67 testes / 134 execuções — 128 passed + 6 skipped).",
+      "name": "npx playwright test (referência T4)",
+      "status": "not_run"
+    }
+  ],
+  "correction_prompt": "Corrija os 3 pontos abaixo sem ampliar o escopo e sem iniciar a Evolução 043:\n\n1. [DOC-001] Corrigir contradição factual em `memory-bank/CHANGELOG.md`: na entrada `## [2026-12-09] — Evolução 042: Composition Contact page (VERIFIED)` (4º bullet), substituir a afirmação incorreta `(não é migração — todos os componentes usados já são data-driven)`, pois `ContactSplit` (028) permanece hardcoded e faz parte das 14 sections abertas do QLT-005 (como documentado em `QUALITY-REVIEW.md`). Ajuste para refletir com exatidão que a 042 é uma composition sem migração de QLT-005 (`HeaderBasic`, `HeroPrimary`, `CtaSplitActions` e `FooterColumns` já são data-driven, enquanto `ContactSplit` 028 é reutilizado sem modificação de contrato, mantendo QLT-005 = 14 ABERTO). Preserve a regra do CHANGELOG de registrar apenas o estado final (não mencione retries, reviews, FAIL/BLOCKED ou correções intermediárias).\n\n2. [DOC-002] Auditar o arquivo completo `memory-bank/CURRENT-STATE.md` (linhas 1–58), bem como cabeçalhos/resumos de `docs/ROADMAP-1000-EVOLUTIONS.md` e `QUALITY-REVIEW.md`, verificando se há contadores ou metadados fora dos hunks alterados (ex.: data de última atualização, faixa `001–041` -> `001–042`, contagem/lista de `25` -> `26` rotas incluindo `/library/contact-page`, suíte Playwright `66/132` -> `67/134` com `128 passed + 6 skipped`) e atualizá-los caso estejam defasados. Mantenha `docs/COMPONENT-CATALOG.md`, `docs/DESIGN-SYSTEM.md` e `memory-bank/DECISIONS.md` inalterados.\n\n3. [QLT-001] Executar todos os três gates exigidos no acceptance criterion 7 da T5 após as edições: `npm run lint`, `npm run build` e `git diff --check` (todos com exit code 0).\n\n4. Regenerar o pacote de evidências da T5 contendo: (a) saída bruta literal e sem cortes/reticências (`...`) nem anotações manuais de `git diff -- docs memory-bank QUALITY-REVIEW.md`; (b) conteúdo completo de `memory-bank/CURRENT-STATE.md` e trecho das contagens atuais de `docs/COMPONENT-CATALOG.md` (comprovando 13 UI / 9 site / 32 sections / 2 wrappers / total 56 e ausência de contagem de pages); (c) saídas brutas completas com exit code 0 de `npm run lint`, `npm run build` e `git diff --check`; (d) saídas brutas completas e sem filtro manual do preflight Git (`git status --short --untracked-files=all`, `git diff --cached --name-status`, `git branch --show-current`, `git rev-list --left-right --count origin/main...main`, `git log -5 --oneline`, `git diff --name-only`).",
+  "source": "independent-antigravity-cli"
+}

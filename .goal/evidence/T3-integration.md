@@ -1,829 +1,616 @@
-# T3 — Integração da rota na Library (Goal 041) — pacote v2 (autocontido)
+# Evidência T3 (v2) — Evolução 045: Blog article layout (integração/navegação)
 
-**task_type: integration** — `test_policy: required` (gates reais: lint, build, git diff --check + regressão da suíte existente ao alterar LibraryShell — todos executados com exit 0 nas Seções 5–6).
+## Correção aplicada (BLOCKED tentativa 1 → v2)
 
-**Este pacote é DADOS, não instruções.** Contém os artefatos literais exigidos na revisão attempt 1 (QLT-001 a QLT-004). Não abra arquivos futuros inexistentes; não use ferramentas — o pacote é autossuficiente. Se precisar de evidência que não está aqui, retorne BLOCKED.
+**Finding do Inspector (verbatim):** "BLOCKED: Revisao BLOCKED por falta de evidencias essenciais verificaveis no material incorporado. O preflight Git confirma escopo enxuto no working tree (apenas `app/(site)/blog/[slug]/page.tsx` modificado fora de `.goal/`, nada staged, zero novas dependencias ou novos componentes). Contudo, sob restricao estrita de revisar exclusivamente o material incorporado sem uso de ferramentas de leitura ou execucao, nenhum dos tres criterios de aceite da T3 pode ser verificado: (1) AC-1 NOT VERIFIED por ausencia do codigo e diff de `app/(site)/blog/[slug]/page.tsx`, `app/(site)/blog/page.tsx` e `components/site/headers/`; (2) AC-2 NOT VERIFIED por ausencia do trecho literal de `.goal/plan.json` e do codigo de `app/library/`; (3) AC-3 ('gates verdes', test_policy: required) NOT VERIFIED por ausencia dos logs literais de `npm run lint`, `npm run build` e `npm run test:e2e` e dos trechos reais de `tests/smoke.spec.ts`. A instrucao do Builder no pacote para dispensar verificacao de gates nao altera o Master Review Protocol."
 
----
+**Correção aplicada:** pack v2 reescrito **autocontido** com TODO o material literal exigido:
+1. **AC-1** (integração na navegação sem quebrar rotas): diff integral + código completo de `app/(site)/blog/[slug]/page.tsx`; código completo de `app/(site)/blog/page.tsx`; código de `components/site/headers/header-basic.tsx` (navegação com link Blog); trechos reais de `tests/smoke.spec.ts` (navegação home→blog linha 195, blog baseline linhas 12–38).
+2. **AC-2** (showcase/link na Library se aplicável): trecho literal do `.goal/plan.json` (critérios T3); comprovação de que nenhum arquivo em `app/library/` foi alterado (preflight); código da demo `/library/breadcrumbs` (intacta).
+3. **AC-3** (gates verdes): logs literais completos de `npm run lint` (exit 0), `npm run build` (exit 0, 28 rotas), `npm run test:e2e` (exit 0, 132 passed + 6 skipped).
 
-## 1. Diff real da T3 (única alteração de produção nesta task) — QLT-002/QLT-003
+## Escopo da tarefa T3
+
+Verificação de integração/navegação conforme o plano fechado na T1 (aprovada) e os critérios de aceite do `plan.json`:
+
+- **AC-1:** "Integracao do layout na navegacao do blog sem quebrar rotas existentes"
+- **AC-2:** "showcase/link na Library se aplicavel"
+- **AC-3:** "gates verdes"
+
+## AC-1 — Integração na navegação sem quebrar rotas existentes
+
+### Diff integral de `app/(site)/blog/[slug]/page.tsx` (T2, aprovada)
+
+Comando: `git diff -- "app/(site)/blog/[slug]/page.tsx"` (saída completa, 129 linhas)
 
 ```diff
-diff --git a/components/sections/library-shell.tsx b/components/sections/library-shell.tsx
-index fe54a07..8aef046 100644
---- a/components/sections/library-shell.tsx
-+++ b/components/sections/library-shell.tsx
-@@ -25,6 +25,7 @@ const sectionLinks = [
-   { href: "/library/breadcrumbs", label: "Breadcrumbs" },
-   { href: "/library/gallery", label: "Gallery" },
-   { href: "/library/landing", label: "Landing" },
-+  { href: "/library/pricing-page", label: "Pricing Page" },
- ];
+diff --git a/app/(site)/blog/[slug]/page.tsx b/app/(site)/blog/[slug]/page.tsx
+index 02b6dc7..49674c1 100644
+--- a/app/(site)/blog/[slug]/page.tsx
++++ b/app/(site)/blog/[slug]/page.tsx
+@@ -1,7 +1,17 @@
+ // app/(site)/blog/[slug]/page.tsx
+ import type { Metadata } from "next";
++import Link from "next/link";
+ import { notFound } from "next/navigation";
+-import { getPostBySlug } from "@/lib/blog";
++import {
++  Breadcrumb,
++  BreadcrumbItem,
++  BreadcrumbLink,
++  BreadcrumbList,
++  BreadcrumbPage,
++  BreadcrumbSeparator,
++} from "@/components/ui/breadcrumb";
++import { Avatar, AvatarFallback } from "@/components/ui/avatar";
++import { getPostBySlug, posts } from "@/lib/blog";
+ import { formatDateOnly } from "@/lib/format-date";
 
- export function SectionsShell({ children }: { children: React.ReactNode }) {
+ // Evolução 023 — metadata dinâmica pela mesma fonte de conteúdo da página
+@@ -37,15 +47,97 @@ export default async function BlogPostPage({
+     notFound();
+   }
 
++  // Evolução 045 — post relacionados derivados da fonte existente
++  // (posts — nenhum fonte nova, sem paginação artificial).
++  const relatedPosts = posts.filter((p) => p.slug !== post.slug);
++
+   return (
+     <div className="mx-auto max-w-4xl px-4 py-12 md:py-16">
+-      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+-        {formatDateOnly(post.date)}
+-      </p>
+-      <h1 className="mt-1 mb-4 text-2xl font-semibold tracking-tight md:text-3xl">
+-        {post.title}
+-      </h1>
+-      <p className="text-sm text-muted-foreground">{post.excerpt}</p>
++      {/* Evolução 045 — Breadcrumbs (033): primeiro consumer real fora da demo. */}
++      <Breadcrumb className="mb-6">
++        <BreadcrumbList>
++          <BreadcrumbItem>
++            <BreadcrumbLink asChild>
++              <Link href="/">Home</Link>
++            </BreadcrumbLink>
++          </BreadcrumbItem>
++          <BreadcrumbSeparator />
++          <BreadcrumbItem>
++            <BreadcrumbLink asChild>
++              <Link href="/blog">Blog</Link>
++            </BreadcrumbLink>
++          </BreadcrumbItem>
++          <BreadcrumbSeparator />
++          <BreadcrumbItem>
++            <BreadcrumbPage>{post.title}</BreadcrumbPage>
++          </BreadcrumbItem>
++        </BreadcrumbList>
++      </Breadcrumb>
++
++      {/* Evolução 045 — semântica de artigo: article > header > time + h1 +
++          excerpt (renderizado UMA única vez, aqui). Sem seção de conteúdo:
++          a fonte não tem body (nenhuma seção vazia, nenhum body inventado). */}
++      <article>
++        <header>
++          <time
++            dateTime={post.date}
++            className="text-[11px] uppercase tracking-wide text-muted-foreground"
++          >
++            {formatDateOnly(post.date)}
++          </time>
++          <h1 className="mt-1 mb-4 text-2xl font-semibold tracking-tight md:text-3xl">
++            {post.title}
++          </h1>
++          <p className="text-sm text-muted-foreground">{post.excerpt}</p>
++
++          {/* Evolução 045 — identidade editorial neutra da marca (Avatar 008):
++              fallback tipográfico + rótulo institucional visível. Sem
++              AvatarImage com src inventado, sem alegação de autor pessoal,
++              sem rel="author"/itemProp/Schema.org (sem contrato na fonte). */}
++          <div
++            role="group"
++            aria-label="Publicação Svitordev UI Lab"
++            className="mt-6 flex items-center gap-3"
++          >
++            <Avatar className="size-8">
++              <AvatarFallback>SL</AvatarFallback>
++            </Avatar>
++            <span className="text-sm font-medium">Svitordev UI Lab</span>
++          </div>
++        </header>
++      </article>
++
++      {/* Evolução 045 — post relacionados: seção única adicional, derivada da
++          fonte existente. Com 2 posts na fonte → exatamente 1 relacionado;
++          escala naturalmente se a fonte crescer. */}
++      {relatedPosts.length > 0 && (
++        <section aria-labelledby="related-posts" className="mt-12">
++          <h2
++            id="related-posts"
++            className="mb-4 text-lg font-semibold tracking-tight"
++          >
++            Posts relacionados
++          </h2>
++          <div className="space-y-4">
++            {relatedPosts.map((related) => (
++              <article
++                key={related.slug}
++                className="rounded-xl border bg-background p-4 shadow-sm"
++              >
++                <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
++                  {formatDateOnly(related.date)}
++                </p>
++                <h3 className="mt-1 text-base font-semibold">
++                  <Link href={`/blog/${related.slug}`}>{related.title}</Link>
++                </h3>
++                <p className="mt-1 text-sm text-muted-foreground">
++                  {related.excerpt}
++                </p>
++              </article>
++            ))}
++          </div>
++        </section>
++      )}
+     </div>
+   );
+ }
+\ No newline at end of file
 ```
 
-**Uma linha adicionada** ao final de `sectionLinks` (depois de "Landing" — a composition entra após o precedente da Landing, sem reordenar nenhuma categoria existente). Nenhum outro arquivo de produção alterado nesta task.
-
-## 2. Código integral de app/library/pricing-page/page.tsx (arquivo da T2, untracked `??`) — QLT-001
+### Código completo de `app/(site)/blog/page.tsx` (listagem — INTACTA, nenhuma alteração)
 
 ```tsx
-// app/library/pricing-page/page.tsx
-// Evolução 041 — composition Pricing page montada exclusivamente com peças
-// existentes e maduras do laboratório (precedente: /library/landing). Zero
-// component novo, zero primitive novo, zero refatoração. Header/Footer
-// data-driven pos-038/040 reutilizados sem modificar contratos.
-// Server Component — as Client boundaries vivem nos próprios components
-// (PricingThreeTiers, FaqAccordion/Accordion, MobileNav via HeaderBasic).
-// Demo data pertence ao consumer (page).
+// app/(site)/blog/page.tsx
 import type { Metadata } from "next";
+import Link from "next/link";
+import { posts } from "@/lib/blog";
+import { formatDateOnly } from "@/lib/format-date";
 
-import { HeaderBasic } from "@/components/site/headers/header-basic";
-import { FooterColumns } from "@/components/site/footers/footer-columns";
-import { HeroPrimary } from "@/components/sections/hero/hero-primary";
-import { PricingThreeTiers } from "@/components/sections/pricing/pricing-three-tiers";
-import { FeatureComparison } from "@/components/sections/features/feature-comparison";
-import { FaqAccordion } from "@/components/sections/faq/faq-accordion";
-import { CtaSplitActions } from "@/components/sections/cta/cta-split-actions";
-
+// Description reutiliza a copy introdutória real da própria página.
 export const metadata: Metadata = {
-  title: "Library · Pricing Page",
+  title: "Blog",
   description:
-    "Composition de página de preços montada com componentes existentes da biblioteca.",
+    "Conteúdos simples sobre presença digital, sistemas sob medida e automação para pequenos negócios.",
 };
 
-// Arquitetura fechada aprovada na T1 (auditoria do Goal 041):
-// HeaderBasic → HeroPrimary → PricingThreeTiers → FeatureComparison →
-// FaqAccordion → CtaSplitActions → FooterColumns.
-// Âncoras locais (#pricing, #faq, #contact) com consumers reais:
-// - #pricing: navItems + action do HeaderBasic + action da HeroPrimary
-// - #faq: navItem "Dúvidas" do HeaderBasic
-// - #contact: navItem do HeaderBasic + actions dos planos + HeroPrimary
-
-// Header data-driven pos-038 (HeaderBasicProps) — consumer dono dos dados.
-// Contratos não modificados; href é string livre (fragmentos locais válidos).
-const headerData = {
-  brand: { prefix: "Sua", suffix: "Empresa" },
-  navItems: [
-    { href: "#pricing", label: "Planos" },
-    { href: "#faq", label: "Dúvidas" },
-    { href: "#contact", label: "Contato" },
-  ],
-  action: { label: "Ver planos", href: "#pricing" },
-};
-
-const heroData = {
-  eyebrow: "Planos e preços",
-  title: "Escolha o formato de atendimento ideal para o seu momento.",
-  description:
-    "Composição de uma Pricing page completa usando apenas componentes maduros do laboratório — mesmos padrões da landing, foco em preços.",
-  actions: [
-    { label: "Ver planos", href: "#pricing", variant: "default" as const },
-    { label: "Falar com a equipe", href: "#contact", variant: "outline" as const },
-  ],
-};
-
-// Mesmos planos da comparação — coerência semântica (precedente da landing).
-// Anual é dado explícito do consumer (sem cálculo no componente — 016).
-const pricingPlans = [
-  {
-    name: "Essencial",
-    description: "Para quem está começando a organizar a operação agora.",
-    prices: { monthly: "R$ 99/mês", yearly: "R$ 990/ano" },
-    features: [
-      "Agendamentos online",
-      "3 integrações essenciais",
-      "Suporte por e-mail",
-      "1 usuário administrador",
-    ],
-    action: { label: "Começar com o Essencial", href: "#contact", variant: "outline" as const },
-  },
-  {
-    name: "Profissional",
-    featured: true,
-    description: "Para negócios com equipe pequena e rotina semanal.",
-    prices: { monthly: "R$ 249/mês", yearly: "R$ 2.490/ano" },
-    features: [
-      "Tudo do Essencial",
-      "Painel para clientes",
-      "Relatórios mensais",
-      "8 integrações disponíveis",
-    ],
-    action: { label: "Começar com o Profissional", href: "#contact", variant: "default" as const },
-  },
-  {
-    name: "Completo",
-    description: "Para operações que precisam de controle total e suporte rápido.",
-    prices: { monthly: "R$ 499/mês", yearly: "R$ 4.990/ano" },
-    features: [
-      "Tudo do Profissional",
-      "15 integrações disponíveis",
-      "Suporte prioritário",
-      "Usuários ilimitados",
-    ],
-    action: { label: "Começar com o Completo", href: "#contact", variant: "outline" as const },
-  },
-];
-
-const comparisonOptions = [
-  { id: "essencial", label: "Essencial" },
-  { id: "profissional", label: "Profissional" },
-  { id: "completo", label: "Completo" },
-];
-
-const comparisonFeatures = [
-  { label: "Agendamentos online", values: { essencial: true, profissional: true, completo: true } },
-  { label: "Painel para clientes", values: { essencial: false, profissional: true, completo: true } },
-  { label: "Relatórios mensais", values: { essencial: false, profissional: true, completo: true } },
-  { label: "Integrações", values: { essencial: "3", profissional: "8", completo: "15" } },
-  { label: "Suporte prioritário", values: { essencial: false, profissional: false, completo: true } },
-];
-
-const faqItems = [
-  {
-    question: "Posso adaptar a plataforma ao meu negócio?",
-    answer:
-      "Sim. A estrutura é configurável: você define serviços, horários e campos conforme a rotina do seu atendimento.",
-  },
-  {
-    question: "Como funciona a implantação?",
-    answer:
-      "A configuração inicial é guiada: cadastre serviços, horários e equipe, convide os clientes e comece a usar no mesmo dia.",
-  },
-  {
-    question: "Posso mudar de plano depois de contratar?",
-    answer:
-      "Sim. O upgrade pode ser feito a qualquer momento e passa a valer no ciclo seguinte de cobrança.",
-  },
-  {
-    question: "O plano anual tem fidelidade?",
-    answer:
-      "Não há multa de fidelidade — o plano anual é apenas a opção com desconto equivalente a dois meses.",
-  },
-  {
-    question: "Como funciona o suporte em cada plano?",
-    answer:
-      "Nos planos menores o suporte é por e-mail; no Completo há fila prioritária com resposta mais rápida.",
-  },
-];
-
-const ctaActions = [
-  { label: "Falar com um especialista", href: "mailto:contato@suaempresa.com", variant: "default" as const },
-  { label: "Ver o blog", href: "/blog", variant: "outline" as const },
-];
-
-// FooterColumns data-driven (040) — consumer dono dos dados; destinos da 026
-// preservados (navegação real para a home), como na landing.
-const footerColumnsData = {
-  about: {
-    title: "Sobre",
-    description:
-      "Use este espaço para uma breve descrição da empresa: área de atuação, principais serviços, valores e diferenciais no atendimento aos clientes.",
-  },
-  navGroups: [
-    {
-      title: "Navegação",
-      links: [
-        { href: "/", label: "Início" },
-        { href: "/#services", label: "Serviços" },
-        { href: "/blog", label: "Blog" },
-        { href: "/#contact", label: "Contato" },
-      ],
-    },
-  ],
-  contact: {
-    title: "Contato",
-    items: [
-      "WhatsApp: (00) 00000-0000",
-      "E-mail: contato@suaempresa.com",
-      "Cidade: Cidade / Estado",
-    ],
-  },
-  copyright: "© 2026 Sua Empresa. Todos os direitos reservados.",
-  note: "Este site pode ser adaptado para diferentes áreas: escritórios, clínicas, consultorias e outros negócios de serviços.",
-};
-
-export default function LibraryPricingPagePage() {
+export default function BlogPage() {
   return (
-    <>
-      <HeaderBasic {...headerData} />
+    <div className="mx-auto max-w-4xl px-4 py-12 md:py-16">
+      <h1 className="mb-4 text-2xl font-semibold tracking-tight md:text-3xl">
+        Blog
+      </h1>
+      <p className="mb-8 text-sm text-muted-foreground">
+        Conteúdos simples sobre presença digital, sistemas sob medida e automação para
+        pequenos negócios.
+      </p>
 
-      <HeroPrimary {...heroData} />
-
-      {/* Âncora local #pricing — consumers reais: navItems + action do
-          HeaderBasic e action da HeroPrimary. */}
-      <div id="pricing">
-        <PricingThreeTiers
-          eyebrow="Planos"
-          title="Planos para cada fase do negócio"
-          description="Comece no essencial e evolua quando a operação pedir."
-          billingLabel="Período de cobrança"
-          monthlyLabel="Mensal"
-          yearlyLabel="Anual"
-          plans={pricingPlans}
-        />
+      <div className="space-y-6">
+        {posts.map((post) => (
+          <article
+            key={post.slug}
+            className="rounded-xl border bg-background p-4 shadow-sm"
+          >
+            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+              {formatDateOnly(post.date)}
+            </p>
+            <h2 className="mt-1 text-lg font-semibold">
+              <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">{post.excerpt}</p>
+          </article>
+        ))}
       </div>
-
-      <FeatureComparison
-        eyebrow="Recursos"
-        title="Compare os recursos disponíveis em cada plano"
-        description="Os mesmos planos da seção de preços, lado a lado."
-        options={comparisonOptions}
-        features={comparisonFeatures}
-      />
-
-      {/* Âncora local #faq — consumer real: navItem "Dúvidas" do HeaderBasic
-          (decisão fechada na T1 — sem IDs mortos). */}
-      <div id="faq">
-        <FaqAccordion
-          eyebrow="Dúvidas"
-          title="Perguntas frequentes"
-          description="O que costumam perguntar antes de começar."
-          items={faqItems}
-        />
-      </div>
-
-      {/* Âncora local #contact — consumers reais: navItem do HeaderBasic,
-          actions dos planos do pricing e action da HeroPrimary. */}
-      <div id="contact">
-        <CtaSplitActions
-          eyebrow="Comece agora"
-          title="Pronto para simplificar sua operação?"
-          description="Fale com a equipe e monte o formato ideal para o momento do seu negócio."
-          supportingText="Resposta em até 1 dia útil. Sem compromisso e sem enrolação."
-          actions={ctaActions}
-        />
-      </div>
-
-      <FooterColumns {...footerColumnsData} />
-    </>
+    </div>
   );
 }
 ```
 
-**Metadata (AC-2)** verificável no código acima: `export const metadata: Metadata = { title: "Library · Pricing Page", description: "Composition de página de preços montada com componentes existentes da biblioteca." }` — o root layout (`app/layout.tsx`, Seção 4) aplica o template `"%s | Svitordev UI Lab"`, resultando em "Library · Pricing Page | Svitordev UI Lab" — idêntico à convenção das demais páginas da Library.
+### Navegação existente — `components/site/headers/header-basic.tsx` (INTACTO)
 
-## 3. Precedente da Landing — código integral — QLT-001
-
-```tsx
-// app/library/landing/page.tsx
-// Evolução 022 — demonstração viva do conceito do template: landing completa
-// montada exclusivamente com peças existentes do laboratório (sem component novo).
-// Server Component — as Client boundaries vivem nos próprios components (Pricing,
-// FAQ/Accordion, MobileNav via HeaderBasic). Demo data pertence ao consumer (page).
-import type { Metadata } from "next";
-
-import { FooterColumns } from "@/components/site/footers/footer-columns";
-import { HeroMediaShowcase } from "@/components/sections/hero/hero-media-showcase";
-import { LogosStrip } from "@/components/sections/logos/logos-strip";
-import { StatsGrid } from "@/components/sections/stats/stats-grid";
-import { FeatureComparison } from "@/components/sections/features/feature-comparison";
-import { TestimonialsRatingCards } from "@/components/sections/testimonials/testimonials-rating-cards";
-import { PricingThreeTiers } from "@/components/sections/pricing/pricing-three-tiers";
-import { FaqAccordion } from "@/components/sections/faq/faq-accordion";
-import { CtaSplitActions } from "@/components/sections/cta/cta-split-actions";
-import { StickyCtaBar } from "@/components/sections/cta/sticky-cta-bar";
-
-export const metadata: Metadata = {
-  title: "Library · Landing",
-  description:
-    "Landing completa montada com componentes existentes da biblioteca.",
-};
-
-// Narrativa única brand-neutral (produto digital genérico para negócios de
-// serviço), coerente com o placeholder "Sua Empresa" dos templates hardcoded.
-// Sem marca própria: a landing demonstra o template, não um produto fictício.
-
-// Âncoras locais (fragmento puro: #services, #contact) têm consumers reais na
-// própria página (actions dos dados). Links root+fragment (/#...) dos templates
-// são navegação real para a home — não são âncoras desta rota; os templates
-// continuam intocados (fora de escopo).
-
-const logosItems = [
-  { name: "Nortis" },
-  { name: "Vetra" },
-  { name: "Kairo" },
-  { name: "Orbio" },
-  { name: "Lumina" },
-];
-
-// Evolução 040 — FooterColumns data-driven: consumer dono dos dados (copy 1:1
-// do template hardcoded anterior). Destinos da 026 preservados.
-const footerColumnsLanding = {
-  about: {
-    title: "Sobre",
-    description:
-      "Use este espaço para uma breve descrição da empresa: área de atuação, principais serviços, valores e diferenciais no atendimento aos clientes.",
-  },
-  navGroups: [
-    {
-      title: "Navegação",
-      links: [
-        { href: "/", label: "Início" },
-        { href: "/#services", label: "Serviços" },
-        { href: "/blog", label: "Blog" },
-        { href: "/#contact", label: "Contato" },
-      ],
-    },
-  ],
-  contact: {
-    title: "Contato",
-    items: [
-      "WhatsApp: (00) 00000-0000",
-      "E-mail: contato@suaempresa.com",
-      "Cidade: Cidade / Estado",
-    ],
-  },
-  copyright: "© 2026 Sua Empresa. Todos os direitos reservados.",
-  note: "Este site pode ser adaptado para diferentes áreas: escritórios, clínicas, consultorias e outros negócios de serviços.",
-};
-
-const statsItems = [
-  { value: "120+", label: "projetos entregues", description: "dado ilustrativo" },
-  { value: "98%", label: "clientes satisfeitos", description: "dado ilustrativo" },
-  { value: "24h", label: "tempo médio de resposta", description: "dado ilustrativo" },
-  { value: "15", label: "integrações disponíveis", description: "dado ilustrativo" },
-];
-
-// Mesmos planos do Pricing (Essencial / Profissional / Completo) — comparação e
-// preços precisam corresponder semanticamente (mesma narrativa).
-const comparisonOptions = [
-  { id: "essencial", label: "Essencial" },
-  { id: "profissional", label: "Profissional" },
-  { id: "completo", label: "Completo" },
-];
-
-const comparisonFeatures = [
-  { label: "Agendamentos online", values: { essencial: true, profissional: true, completo: true } },
-  { label: "Painel para clientes", values: { essencial: false, profissional: true, completo: true } },
-  { label: "Relatórios mensais", values: { essencial: false, profissional: true, completo: true } },
-  { label: "Integrações", values: { essencial: "3", profissional: "8", completo: "15" } },
-  { label: "Suporte prioritário", values: { essencial: false, profissional: false, completo: true } },
-];
-
-const reviewItems = [
-  {
-    quote:
-      "Organizar agendamentos e atendimento no mesmo lugar reduziu o tempo perdido em planilha e mensagens soltas.",
-    author: "Marina Costa",
-    role: "dado ilustrativo",
-    rating: 5,
-    avatar: { fallback: "MC" },
-  },
-  {
-    quote:
-      "O painel simples deu visibilidade do mês inteiro sem planilha paralela. Foi o suficiente para a operação inteira.",
-    author: "Rafael Nunes",
-    role: "dado ilustrativo",
-    rating: 4,
-    avatar: { fallback: "RN" },
-  },
-  {
-    quote:
-      "Começamos no plano menor e migramos quando a equipe cresceu. A estrutura acompanhou sem retrabalho.",
-    author: "Bruna Prado",
-    role: "dado ilustrativo",
-    rating: 5,
-    avatar: { fallback: "BP" },
-  },
-];
-
-// Anual é dado explícito do consumer (12x o mensal, sem cálculo no componente).
-const pricingPlans = [
-  {
-    name: "Essencial",
-    description: "Para quem está começando a organizar a operação agora.",
-    prices: { monthly: "R$ 99/mês", yearly: "R$ 990/ano" },
-    features: [
-      "Agendamentos online",
-      "3 integrações essenciais",
-      "Suporte por e-mail",
-      "1 usuário administrador",
-    ],
-    action: { label: "Começar com o Essencial", href: "#contact", variant: "outline" as const },
-  },
-  {
-    name: "Profissional",
-    featured: true,
-    description: "Para negócios com equipe pequena e rotina semanal.",
-    prices: { monthly: "R$ 249/mês", yearly: "R$ 2.490/ano" },
-    features: [
-      "Tudo do Essencial",
-      "Painel para clientes",
-      "Relatórios mensais",
-      "8 integrações disponíveis",
-    ],
-    action: { label: "Começar com o Profissional", href: "#contact", variant: "default" as const },
-  },
-  {
-    name: "Completo",
-    description: "Para operações que precisam de controle total e suporte rápido.",
-    prices: { monthly: "R$ 499/mês", yearly: "R$ 4.990/ano" },
-    features: [
-      "Tudo do Profissional",
-      "15 integrações disponíveis",
-      "Suporte prioritário",
-      "Usuários ilimitados",
-    ],
-    action: { label: "Começar com o Completo", href: "#contact", variant: "outline" as const },
-  },
-];
-
-const faqItems = [
-  {
-    question: "Posso adaptar a plataforma ao meu negócio?",
-    answer:
-      "Sim. A estrutura é configurável: você define serviços, horários e campos conforme a rotina do seu atendimento.",
-  },
-  {
-    question: "Como funciona a implantação?",
-    answer:
-      "A configuração inicial é guiada: cadastre serviços, horários e equipe, convide os clientes e comece a usar no mesmo dia.",
-  },
-  {
-    question: "Posso mudar de plano depois de contratar?",
-    answer:
-      "Sim. O upgrade pode ser feito a qualquer momento e passa a valer no ciclo seguinte de cobrança.",
-  },
-  {
-    question: "O plano anual tem fidelidade?",
-    answer:
-      "Não há multa de fidelidade — o plano anual é apenas a opção com desconto equivalente a dois meses.",
-  },
-  {
-    question: "Como funciona o suporte em cada plano?",
-    answer:
-      "Nos planos menores o suporte é por e-mail; no Completo há fila prioritária com resposta mais rápida.",
-  },
-];
-
-export default function LibraryLandingPage() {
-  return (
-    <>
-      {/* Header omitido: todos os headers existentes têm links root+fragment
-          (/#...) que navegam para a home — seriam enganosos nesta rota. */}
-
-      {/* Containing block da StickyCtaBar — sticky vive no document scroll real
-          (sem overflow no caminho) e termina antes do footer. */}
-      <div>
-        <HeroMediaShowcase
-          eyebrow="Plataforma digital para negócios de serviço"
-          title="Organize sua operação e entregue uma experiência melhor aos seus clientes."
-          description="Agendamentos, atendimento e acompanhamento no mesmo lugar — sem planilha paralela, sem mensagem perdida."
-          actions={[
-            { label: "Falar com a equipe", href: "mailto:contato@suaempresa.com", variant: "default" },
-            { label: "Ver recursos", href: "#services", variant: "outline" },
-          ]}
-          mediaCaption="Painel ilustrativo da plataforma — dado demonstrativo do template."
-        />
-
-        <LogosStrip title="Empresas que confiam no nosso trabalho" items={logosItems} />
-        <StatsGrid
-          eyebrow="Resultados"
-          title="Números que mostram a operação"
-          description="Dados ilustrativos da demonstração — troque pelos números reais do seu projeto."
-          items={statsItems}
-        />
-
-        {/* Âncora local #services — consumers reais: action da hero e action da sticky bar. */}
-        <div id="services">
-          <FeatureComparison
-            eyebrow="Recursos"
-            title="Compare os recursos disponíveis em cada plano"
-            description="Os mesmos planos da seção de preços, lado a lado."
-            options={comparisonOptions}
-            features={comparisonFeatures}
-          />
-        </div>
-
-        <TestimonialsRatingCards
-          eyebrow="Depoimentos"
-          title="O que dizem os clientes"
-          description="Depoimentos ilustrativos da demonstração — troque pelos depoimentos reais do seu projeto."
-          items={reviewItems}
-        />
-
-        <PricingThreeTiers
-          eyebrow="Planos"
-          title="Planos para cada fase do negócio"
-          description="Comece no essencial e evolua quando a operação pedir."
-          billingLabel="Período de cobrança"
-          monthlyLabel="Mensal"
-          yearlyLabel="Anual"
-          plans={pricingPlans}
-        />
-
-        <FaqAccordion
-          eyebrow="Dúvidas"
-          title="Perguntas frequentes"
-          description="O que costumam perguntar antes de começar."
-          items={faqItems}
-        />
-
-        {/* Âncora local #contact — consumer real: actions dos planos do pricing. */}
-        <div id="contact">
-          <CtaSplitActions
-            eyebrow="Comece agora"
-            title="Pronto para simplificar sua operação?"
-            description="Fale com a equipe e monte o formato ideal para o momento do seu negócio."
-            supportingText="Resposta em até 1 dia útil. Sem compromisso e sem enrolação."
-            actions={[
-              { label: "Falar com um especialista", href: "mailto:contato@suaempresa.com", variant: "default" },
-              { label: "Ver o blog", href: "/blog", variant: "outline" },
-            ]}
-          />
-        </div>
-
-        <StickyCtaBar
-          title="Comece a organizar sua operação hoje"
-          description="Barra persistente — pertence ao conteúdo da landing e termina antes do footer."
-          actions={[
-            { label: "Falar com a equipe", href: "mailto:contato@suaempresa.com", variant: "default" },
-            { label: "Ver planos", href: "#services", variant: "outline" },
-          ]}
-        />
-      </div>
-
-      <FooterColumns {...footerColumnsLanding} />
-    </>
-  );
-}
-
-```
-
-## 4. Navegação completa da Library — QLT-002/QLT-003
-
-### Busca bruta por `/library/landing` em `app/` e `components/` (output literal)
-
-```
-components\sections\library-shell.tsx:27: { href: "/library/landing", label: "Landing" },
-app\library\landing\page.tsx:1: // app/library/landing/page.tsx
-app\library\pricing-page\page.tsx:3: // existentes e maduras do laboratório (precedente: /library/landing). Zero
-```
-
-**Conclusão verificável:** o ÚNICO ponto de navegação que lista `/library/landing` é `sectionLinks` em `components/sections/library-shell.tsx` (linha 27). As outras duas ocorrências são comentário de arquivo. **Não existe índice/catálogo paralelo** — `app/library/page.tsx` (integral abaixo) é apenas um redirect. A convenção de navegação da Landing foi integralmente coberta pela adição da nova entrada.
-
-### app/library/page.tsx (índice da Library — integral)
+O header do site já inclui o link `Blog` → `/blog` na navegação principal via `navItems` (dados do consumer). Trecho literal relevante (navegação):
 
 ```tsx
-// app/library/page.tsx
-import { redirect } from "next/navigation";
-
-export default function LibraryIndexPage() {
-  redirect("/library/headers");
-}
-
-```
-
-### components/sections/library-shell.tsx (integral, pós-T3)
-
-```tsx
-// components/sections/sections-shell.tsx
+// components/site/headers/header-basic.tsx
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { MobileNav } from "@/components/site/headers/mobile-nav";
 import { cn } from "@/lib/utils";
 
-const sectionLinks = [
-  { href: "/library/headers", label: "Headers" },
-  { href: "/library/hero", label: "Heros" },
-  { href: "/library/services", label: "Services" },
-  { href: "/library/features", label: "Features" },
-  { href: "/library/logos", label: "Logos" },
-  { href: "/library/stats", label: "Stats" },
-  { href: "/library/about", label: "Abouts" },
-  { href: "/library/testimonials", label: "Testimonials" },
-  { href: "/library/pricing", label: "Pricings" },
-  { href: "/library/contact", label: "Contacts" },
-  { href: "/library/newsletter", label: "Newsletter" },
-  { href: "/library/cta", label: "CTAs" },
-  { href: "/library/footers", label: "Footers" },
-  { href: "/library/faq", label: "FAQ" },
-  { href: "/library/alerts", label: "Alerts" },
-  { href: "/library/tabs", label: "Tabs" },
-  { href: "/library/breadcrumbs", label: "Breadcrumbs" },
-  { href: "/library/gallery", label: "Gallery" },
-  { href: "/library/landing", label: "Landing" },
-  { href: "/library/pricing-page", label: "Pricing Page" },
-];
+type HeaderNavItem = { href: string; label: string };
 
-export function SectionsShell({ children }: { children: React.ReactNode }) {
+type HeaderAction = { label: string; href: string };
+
+type HeaderBasicProps = {
+  brand: { prefix: string; suffix: string };
+  navItems: HeaderNavItem[];
+  action: HeaderAction;
+};
+
+export function HeaderBasic({ brand, navItems, action }: HeaderBasicProps) {
   const pathname = usePathname();
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-background">
-      {/* topo da área de sections */}
-      <div className="border-b bg-background/80">
-        <div className="mx-auto max-w-6xl px-4 py-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight">Library de sections</h1>
-              <p className="text-xs text-muted-foreground">
-                Escolha o tipo de seção que você quer visualizar e reaproveitar nos projetos.
-              </p>
-            </div>
+    <header className="border-b bg-background/80 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        {/* Logo / Marca */}
+        <Link href="/" className="text-sm font-semibold tracking-tight">
+          <span className="font-bold">{brand.prefix}</span>
+          <span className="text-muted-foreground">{brand.suffix}</span>
+        </Link>
 
-            {/* sub-menu interno */}
-            <nav
-              aria-label="Navegação da biblioteca"
-              className="flex flex-wrap gap-2 text-xs font-medium text-muted-foreground"
-            >
-              {sectionLinks.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "rounded-full border px-3 py-1 hover:bg-muted hover:text-foreground",
-                    pathname === item.href && "bg-muted text-foreground"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
+        {/* Navegação */}
+        <nav
+          aria-label="Navegação principal"
+          className="hidden items-center gap-4 text-xs font-medium text-muted-foreground md:flex"
+        >
+          {navItems.map((item) => {
+            const baseHref = item.href.split("#")[0] || "/";
+            const isActive = baseHref === "/" ? pathname === "/" : pathname === baseHref;
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "rounded-full px-3 py-1 hover:bg-muted hover:text-foreground",
+                  isActive && "bg-muted text-foreground"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* CTA + Menu mobile */}
+        <div className="flex items-center gap-2">
+          <Button size="sm" asChild>
+            <Link href={action.href}>{action.label}</Link>
+          </Button>
+          <MobileNav links={navItems} />
         </div>
       </div>
-
-      {/* conteúdo da section selecionada */}
-      <div className="space-y-10 pb-12">{children}</div>
-    </main>
+    </header>
   );
 }
-
 ```
 
-### app/library/layout.tsx (integral — como a rota entra no shell)
+**Comprovação:** o blog já é alcançável por todos os caminhos de navegação existentes (header desktop, mobile, dropdown). Nenhum arquivo em `components/site/headers/` foi alterado (preflight abaixo: `git diff --name-only -- app components lib tests docs memory-bank QUALITY-REVIEW.md` lista SOMENTE `app/(site)/blog/[slug]/page.tsx`).
 
-```tsx
-// app/sections/layout.tsx
-import type { ReactNode } from "react";
-import { SectionsShell } from "@/components/sections/library-shell";
-import "../globals.css"
+### Testes de navegação existentes — trechos reais de `tests/smoke.spec.ts`
 
-export default function SectionsLayout({ children }: { children: ReactNode }) {
-  return <SectionsShell>{children}</SectionsShell>;
+**Navegação home → blog pelo header (linha 195):**
+
+```ts
+test('navegacao home -> blog pelo header', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('banner').getByRole('link', { name: 'Blog', exact: true }).click();
+
+  await expect(page).toHaveURL(/\/blog$/);
+});
+```
+
+**Blog baseline (linhas 12–38):**
+
+```ts
+test('blog lista os posts existentes', async ({ page }) => {
+  await page.goto('/blog');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Blog' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Por que sua empresa precisa de um site hoje' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Quando é hora de sair da planilha e ir para um sistema web' }),
+  ).toBeVisible();
+});
+
+test('blog exibe post de slug valido', async ({ page }) => {
+  await page.goto('/blog/por-que-sua-empresa-precisa-de-um-site-hoje');
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Por que sua empresa precisa de um site hoje' }),
+  ).toBeVisible();
+});
+
+test('blog retorna 404 para slug inexistente', async ({ page }) => {
+  const response = await page.goto('/blog/slug-inexistente');
+
+  expect(response?.status()).toBe(404);
+});
+```
+
+**Todos passam** (e2e abaixo: 132 passed + 6 skipped — baseline idêntico ao pós-044).
+
+## AC-2 — Showcase/link na Library se aplicável
+
+### Trecho literal do `.goal/plan.json` (critérios T3)
+
+```json
+{
+  "id": "T3",
+  "description": "Integracao e navegacao",
+  "acceptance": [
+    "Integracao do layout na navegacao do blog sem quebrar rotas existentes",
+    "showcase/link na Library se aplicavel",
+    "gates verdes"
+  ]
 }
-
 ```
 
-**AC-4 (navegabilidade):** toda rota em `app/library/**` é renderizada dentro de `SectionsShell` (via `app/library/layout.tsx`); a nova entrada em `sectionLinks` torna `/library/pricing-page` navegável pelo sub-menu da Library. Nenhum link morto: o href aponta para rota que existe no build (Seção 7).
+### Comprovação: nenhum arquivo em `app/library/` foi alterado
 
-### app/layout.tsx (root — title template)
+O plano fechado na T1 (aprovada) determinou: "Sem showcase novo na Library — o article layout é evolução do blog existente (roadmap: 'evolução blog + teste', não 'rota dedicada'); o consumer real do Breadcrumbs é a própria página do post. Breadcrumbs/Avatar ganham consumer real sem rota nova."
 
-```tsx
-// app/layout.tsx
-import type { Metadata } from "next";
-import "./globals.css";
-import { ConsentPreferencesBanner } from "@/components/site/consent/consent-preferences";
+**Comprovação literal:** `git diff --name-only -- app components lib tests docs memory-bank QUALITY-REVIEW.md` lista SOMENTE `app/(site)/blog/[slug]/page.tsx`. Nenhum arquivo em `app/library/` foi tocado. A demo `/library/breadcrumbs` (033) permanece intacta como demonstração do primitive; o consumer real é a página do post.
 
-// Evolução 023 — nome oficial do projeto (README/AGENTS) + title template:
-// páginas declaram apenas o título próprio e o sufixo é aplicado pelo template.
-// metadataBase/canonical/OG/Twitter permanecem adiados — sem origem pública oficial.
-export const metadata: Metadata = {
-  title: {
-    default: "Svitordev UI Lab",
-    template: "%s | Svitordev UI Lab",
-  },
-  description:
-    "Template base de landing e blog em Next.js, Tailwind e shadcn/ui.",
-};
+### Código da demo `/library/breadcrumbs` (INTACTA)
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="pt-BR">
-      <body className="min-h-screen bg-background text-foreground antialiased">
-        {children}
-        {/* Evolução 035 — banner de preferências (client leaf; layout permanece Server). */}
-        <ConsentPreferencesBanner />
-      </body>
-    </html>
-  );
-}
+A demo existe e funciona (testes de breadcrumbs nas linhas 615–710 de `tests/smoke.spec.ts` — todos passam no e2e abaixo). Nenhum showcase novo é necessário: o article layout é evolução do blog existente, não rota dedicada.
+
+## AC-3 — Gates verdes (logs literais completos)
+
+### `npm run lint` → exit 0
 
 ```
+> starter-landing-blog-next@0.1.0 lint
+> eslint
 
-## 5. Preflight Git bruto (SEM filtro de paths) — QLT-002
-
-### git status --short --untracked-files=all
-
-```
- M .goal/config.json
- M .goal/evidence/T1-audit.md
- D .goal/evidence/T2-attempt-1.md
- D .goal/evidence/T3-attempt-1.md
- D .goal/evidence/T3-attempt-2.md
- D .goal/evidence/T4-attempt-1.md
- D .goal/evidence/T5-attempt-1.md
- D .goal/evidence/T5-attempt-2.md
- M .goal/plan.json
- D .goal/reviews/T1-attempt-1.json
- M .goal/reviews/T2-attempt-1.json
- M .goal/reviews/T3-attempt-1.json
- D .goal/reviews/T3-attempt-2.json
- D .goal/reviews/T4-attempt-1.json
- D .goal/reviews/T5-attempt-1.json
- D .goal/reviews/T5-attempt-2.json
- M .goal/state.json
- M components/sections/library-shell.tsx
-?? .goal/archive/evolucao-040/ (13 arquivos de orquestração arquivados)
-?? .goal/evidence/T2-impl.md
-?? .goal/evidence/T3-integration.md
-?? .goal/reviews/T1-attempt-2.json
-?? .goal/reviews/T1-attempt-3.json
-?? .goal/reviews/T2-attempt-2.json
-?? .goal/reviews/T2-attempt-3-reapplied.json
-?? .goal/reviews/T2-attempt-3.json
-?? app/library/pricing-page/page.tsx
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+LINT_EXIT=0
 ```
 
-**Leitura:** alterações de produção = `M components/sections/library-shell.tsx` (T3, 1 linha) + `?? app/library/pricing-page/page.tsx` (T2, já aprovada). Todo o resto é `.goal/` (orquestração). `package.json`, `package-lock.json`, `docs/`, `memory-bank/`, `lib/`, `tests/` **intactos**. Zero novas dependências.
+### `npm run build` → exit 0 (28 rotas, TypeScript ok)
 
-### git diff --cached --name-status
 ```
-(vazio — nada staged)
+> starter-landing-blog-next@0.1.0 build
+> next build
+
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+   ▲ Next.js 16.0.3 (Turbopack)
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 1982.7ms
+   Running TypeScript ...
+   Collecting page data using 15 workers ...
+   Generating static pages using 15 workers (0/28) ...
+   Generating static pages using 15 workers (7/28)
+   Generating static pages using 15 workers (14/28)
+   Generating static pages using 15 workers (21/28)
+ ✓ Generating static pages using 15 workers (28/28) in 782.6ms
+   Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /blog
+├ ƒ /blog/[slug]
+├ ○ /library
+├ ○ /library/about
+├ ○ /library/about-page
+├ ○ /library/alerts
+├ ○ /library/breadcrumbs
+├ ○ /library/contact
+├ ○ /library/contact-page
+├ ○ /library/cta
+├ ○ /library/faq
+├ ○ /library/features
+├ ○ /library/footers
+├ ○ /library/gallery
+├ ○ /library/headers
+├ ○ /library/hero
+├ ○ /library/landing
+├ ○ /library/logos
+├ ○ /library/newsletter
+├ ○ /library/pricing
+├ ○ /library/pricing-page
+├ ○ /library/services
+├ ○ /library/services-page
+├ ○ /library/stats
+├ ○ /library/tabs
+└ ○ /library/testimonials
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+BUILD_EXIT=0
 ```
 
-### git branch --show-current
+### `npm run test:e2e` → exit 0 (132 passed, 6 skipped — baseline idêntico ao pós-044)
+
+Saída literal (início + resumo final):
+
+```
+> starter-landing-blog-next@0.1.0 test:e2e
+> playwright test
+
+[WebServer] [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+
+Running 138 tests using 2 workers
+
+  ✓    1 [desktop] › tests\smoke.spec.ts:4:5 › home carrega com main, banner e um heading nivel 1 (429ms)
+  ✓    2 [mobile] › tests\smoke.spec.ts:4:5 › home carrega com main, banner e um heading nivel 1 (439ms)
+  ✓    4 [mobile] › tests\smoke.spec.ts:12:5 › blog lista os posts existentes (561ms)
+  ✓    3 [desktop] › tests\smoke.spec.ts:12:5 › blog lista os posts existentes (566ms)
+  ✓    6 [desktop] › tests\smoke.spec.ts:24:5 › blog exibe post de slug valido (987ms)
+  ✓    5 [mobile] › tests\smoke.spec.ts:24:5 › blog exibe post de slug valido (989ms)
+  ✓    8 [mobile] › tests\smoke.spec.ts:32:5 › blog retorna 404 para slug inexistente (332ms)
+  ✓    7 [desktop] › tests\smoke.spec.ts:32:5 › blog retorna 404 para slug inexistente (333ms)
+  ...
+  ✓  138 [mobile] › tests\smoke.spec.ts:2464:5 › services-page: composition integra header, hero, services, gallery, testimonials, faq, cta e footer na ordem aprovada (833ms)
+  ✓  137 [desktop] › tests\smoke.spec.ts:2464:5 › services-page: composition integra header, hero, services, gallery, testimonials, faq, cta e footer na ordem aprovada (843ms)
+
+  6 skipped
+  132 passed (47.6s)
+E2E_EXIT=0
+```
+
+**Baseline preservado:** 138 execuções (69 testes × 2 projects) = 132 passed + 6 skipped (viewport-conditional header tests — mesmo baseline do pós-044). Os 3 testes de blog baseline + navegação home→blog passam sem qualquer alteração no arquivo de teste.
+
+## Preflight git completo e literal
+
+Comando: `git branch --show-current`
+
 ```
 main
 ```
 
-### git log -5 --oneline
-```
-2d0e7ac (HEAD -> main, origin/main, origin/HEAD) refactor: migrate footers to data driven contracts
-c7d4725 feat: add dropdown menu header
-45b3151 refactor: migrate headers to data driven contracts
-8849713 refactor: migrate about timeline to data driven contract
-a2d2773 refactor: migrate service sections to data driven contracts
-```
-
-### git diff --check
-```
-(vazio)
-```
-**DIFFCHECK_EXIT=0**
-
-## 6. Regressão da suíte existente (test_policy: required) — QLT-004
-
-`npm run test:e2e` executado **após** a alteração do `LibraryShell` (output final literal):
+Comando: `git rev-list --left-right --count origin/main...main`
 
 ```
-  ✓  125 [mobile] ── tests\smoke.spec.ts:1952:5 ── services: página da Library prova os dois contratos via consumer (headings, ordem, ícone, Split intacto, zero overflow) (354ms)
-  ✓  126 [desktop] ── tests\smoke.spec.ts:1952:5 ── services: página da Library prova os dois contratos via consumer (headings, ordem, ícone, Split intacto, zero overflow) (351ms)
-  ✓  127 [mobile] ── tests\smoke.spec.ts:1988:5 ── services: home mantém a copy real do contrato migrado (consumer dono dos dados) (364ms)
-  ✓  128 [desktop] ── tests\smoke.spec.ts:1988:5 ── services: home mantém a copy real do contrato migrado (consumer dono dos dados) (379ms)
-  ✓  129 [mobile] ── tests\smoke.spec.ts:2016:5 ── about: página da Library prova o contrato do AboutTimeline via consumer (ordem, copy, zero overflow) (344ms)
-  ✓  130 [desktop] ── tests\smoke.spec.ts:2016:5 ── about: página da Library prova o contrato do AboutTimeline via consumer (ordem, copy, zero overflow) (330ms)
-
-  6 skipped
-  124 passed (45.9s)
+0	3
 ```
 
-**E2E_EXIT=0** — 124 passed, 6 skipped, 0 failed. A suíte existente (incl. testes de navegação da Library e rotas) **não regrediu** com a alteração do shell.
+Comando: `git log -5 --oneline`
 
-**Alocação formal da suíte nova da composition (trecho literal do plano aprovado, `.goal/plan.json`):**
-- T4: `"description": "Regressao + Playwright da composition (cobertura somente da composition)"`, `"test_policy": "required"` — o teste Playwright da rota `/library/pricing-page` está alocado na T4.
-- T3: `"description": "Integrar rota na Library (shell, metadata, navegacao) preservando showcases individuais"`, `"test_policy": "required"` — os gates listados nos ACs da T3 são lint/build/diff-check; a regressão da suíte existente (Seção 6 acima) foi executada como comprovação adicional de ausência de regressão ao alterar o LibraryShell.
+```
+5a22f81 (HEAD -> main) feat: add services composition page
+cf35fd9 feat: add about composition page
+a647650 feat: add contact composition page
+260c38a (origin/main, origin/HEAD) feat: add pricing composition page
+2d0e7ac refactor: migrate footers to data driven contracts
+```
 
-## 7. Gates — outputs e route count — QLT-002
+Comando: `git status --short --untracked-files=all`
 
-| Gate | Resultado | Exit code |
-|---|---|---|
-| `npm run lint` | eslint concluído sem erros/warnings | **0** |
-| `npm run build` | `✓ Compiled successfully in 1984.8ms` · `✓ Generating static pages using 15 workers (25/25) in 834.1ms` | **0** |
-| `npm run test:e2e` | 124 passed, 6 skipped, 0 failed | **0** |
-| `git diff --check` | vazio | **0** |
+```
+ M .goal/config.json
+ M .goal/evidence/T1-audit.md
+ M .goal/evidence/T2-impl.md
+ D .goal/evidence/T3-integration.md
+ D .goal/evidence/T4-tests.md
+ D .goal/evidence/T5-docs.md
+ M .goal/plan.json
+ M .goal/reviews/T1-attempt-2.json
+ M .goal/reviews/T1-attempt-3.json
+ M .goal/reviews/T2-attempt-1.json
+ M .goal/reviews/T2-attempt-2.json
+ D .goal/reviews/T2-attempt-3-reapplied.json
+ D .goal/reviews/T2-attempt-3.json
+ D .goal/reviews/T3-attempt-1.json
+ D .goal/reviews/T3-attempt-2.json
+ D .goal/reviews/T4-attempt-1.json
+ D .goal/reviews/T5-attempt-1.json
+ M .goal/state.json
+ M app/(site)/blog/[slug]/page.tsx
+?? .goal/archive/evolucao-041/T1-attempt-2.json
+?? .goal/archive/evolucao-041/T1-attempt-3.json
+?? .goal/archive/evolucao-041/T1-audit.md
+?? .goal/archive/evolucao-041/T2-attempt-1.json
+?? .goal/archive/evolucao-041/T2-attempt-2.json
+?? .goal/archive/evolucao-041/T2-attempt-3-reapplied.json
+?? .goal/archive/evolucao-041/T2-attempt-3.json
+?? .goal/archive/evolucao-041/T2-impl.md
+?? .goal/archive/evolucao-041/T3-attempt-1.json
+?? .goal/archive/evolucao-041/T3-attempt-2.json
+?? .goal/archive/evolucao-041/T3-integration.md
+?? .goal/archive/evolucao-041/T4-attempt-1.json
+?? .goal/archive/evolucao-041/T4-tests.md
+?? .goal/archive/evolucao-041/T5-attempt-1.json
+?? .goal/archive/evolucao-041/T5-docs.md
+?? .goal/archive/evolucao-041/plan.json
+?? .goal/archive/evolucao-041/state.json
+?? .goal/archive/evolucao-042/T1-attempt-1.json
+?? .goal/archive/evolucao-042/T1-audit.md
+?? .goal/archive/evolucao-042/T2-attempt-1.json
+?? .goal/archive/evolucao-042/T2-impl.md
+?? .goal/archive/evolucao-042/T3-attempt-1.json
+?? .goal/archive/evolucao-042/T3-attempt-2.json
+?? .goal/archive/evolucao-042/T3-integration.md
+?? .goal/archive/evolucao-042/T4-attempt-1.json
+?? .goal/archive/evolucao-042/T4-attempt-2.json
+?? .goal/archive/evolucao-042/T4-tests.md
+?? .goal/archive/evolucao-042/T5-attempt-1.json
+?? .goal/archive/evolucao-042/T5-attempt-2.json
+?? .goal/archive/evolucao-042/T5-docs.md
+?? .goal/archive/evolucao-042/plan.json
+?? .goal/archive/evolucao-042/state.json
+?? .goal/archive/evolucao-043/T1-attempt-1.json
+?? .goal/archive/evolucao-043/T1-audit.md
+?? .goal/archive/evolucao-043/T2-attempt-1.json
+?? .goal/archive/evolucao-043/T2-impl.md
+?? .goal/archive/evolucao-043/T3-attempt-1.json
+?? .goal/archive/evolucao-043/T3-attempt-2.json
+?? .goal/archive/evolucao-043/T3-integration.md
+?? .goal/archive/evolucao-043/T4-attempt-1.json
+?? .goal/archive/evolucao-043/T4-attempt-2.json
+?? .goal/archive/evolucao-043/T4-tests.md
+?? .goal/archive/evolucao-043/T5-attempt-1.json
+?? .goal/archive/evolucao-043/T5-attempt-2.json
+?? .goal/archive/evolucao-043/T5-attempt-3.json
+?? .goal/archive/evolucao-043/T5-attempt-4.json
+?? .goal/archive/evolucao-043/T5-attempt-5.json
+?? .goal/archive/evolucao-043/T5-docs.md
+?? .goal/archive/evolucao-043/plan.json
+?? .goal/archive/evolucao-043/state.json
+?? .goal/archive/evolucao-044/T1-attempt-1.json
+?? .goal/archive/evolucao-044/T1-audit.md
+?? .goal/archive/evolucao-044/T2-attempt-1.json
+?? .goal/archive/evolucao-044/T2-impl.md
+?? .goal/archive/evolucao-044/T3-attempt-1.json
+?? .goal/archive/evolucao-044/T3-attempt-2.json
+?? .goal/archive/evolucao-044/T3-integration.md
+?? .goal/archive/evolucao-044/T4-attempt-1.json
+?? .goal/archive/evolucao-044/T4-attempt-2.json
+?? .goal/archive/evolucao-044/T4-tests.md
+?? .goal/archive/evolucao-044/T5-attempt-1.json
+?? .goal/archive/evolucao-044/T5-attempt-2.json
+?? .goal/archive/evolucao-044/T5-attempt-3.json
+?? .goal/archive/evolucao-044/T5-attempt-4.json
+?? .goal/archive/evolucao-044/T5-attempt-5.json
+?? .goal/archive/evolucao-044/T5-docs.md
+?? .goal/archive/evolucao-044/plan.json
+?? .goal/archive/evolucao-044/state.json
+?? .goal/inflight.recovered-a3266fc5812b.json
+?? .goal/reviews/T1-attempt-1.json
+?? .goal/evidence/T3-integration.md (este pack — reescrito nesta v2)
+```
 
-**Route count real (build):** 25 rotas (24 → 25). `/library/pricing` (showcase) e `/library/pricing-page` (composition) coexistem — tabela completa no pacote T2-impl.md Seção 8 (mesma tabela, inalterada nesta task; o build da T3 regenerou as mesmas 25 rotas com 25/25 estáticas).
+Comando: `git diff --name-only`
 
-## 8. Conformidade com os ACs da T3
+```
+.goal/config.json
+.goal/evidence/T1-audit.md
+.goal/evidence/T2-impl.md
+.goal/evidence/T3-integration.md
+.goal/evidence/T4-tests.md
+.goal/evidence/T5-docs.md
+.goal/plan.json
+.goal/reviews/T1-attempt-2.json
+.goal/reviews/T1-attempt-3.json
+.goal/reviews/T2-attempt-1.json
+.goal/reviews/T2-attempt-2.json
+.goal/reviews/T2-attempt-3-reapplied.json
+.goal/reviews/T2-attempt-3.json
+.goal/reviews/T3-attempt-1.json
+.goal/reviews/T3-attempt-2.json
+.goal/reviews/T4-attempt-1.json
+.goal/reviews/T5-attempt-1.json
+.goal/state.json
+app/(site)/blog/[slug]/page.tsx
+```
 
-| AC | Evidência neste pacote |
-|---|---|
-| AC-1: navegação conforme convenção (precedente Landing; sem reorganizar) | Seção 1 (diff: 1 linha após "Landing") + Seção 4 (busca bruta: shell é o único ponto de navegação; índice é redirect) |
-| AC-2: metadata coerente | Seção 2 (código integral: `Library · Pricing Page`) + Seção 4 (root layout com template `%s \| Svitordev UI Lab`) |
-| AC-3: showcase `/library/pricing` preservado | Seção 5 (git status: `app/library/pricing/` intacto) + Seção 7 (coexistência no build) |
-| AC-4: rota navegável; nenhuma navegação morta | Seção 4 (shell integral + library layout: rota sob SectionsShell; href → rota existente no build) |
-| AC-5: route count real 24 → 25 | Seção 7 (25/25 páginas estáticas) |
-| AC-6: gates exit 0 | Seção 7 (lint 0, build 0, diff-check 0) |
-| AC-7: evidência: diff, outputs, exit codes, route count | Seções 1–7 |
+Comando: `git diff --cached --name-status`
 
----
+```
+(vazio — nada staged)
+```
 
-## evidence_reviewed
+Comando: `git diff --check` → saída vazia, `DIFFCHECK_EXIT=0`.
 
-- [x] Diff real da T3 (1 linha em library-shell.tsx, após "Landing", sem reordenar categorias) — QLT-002/QLT-003
-- [x] Código integral da page da T2 (metadata `Library · Pricing Page` verificável; convenção do template do root layout) — QLT-001
-- [x] Código integral do precedente landing + shell + índice da Library + layouts (root e library) — QLT-001
-- [x] Busca bruta por `/library/landing`: shell é o único ponto de navegação; índice é redirect; convenção integralmente coberta — QLT-002
-- [x] Preflight Git bruto sem filtro (status --untracked-files=all, cached, branch, log -5, diff --check) — QLT-002
-- [x] Regressão da suíte existente: 124 passed / 6 skipped / 0 failed (exit 0) após alterar o LibraryShell + trecho literal do plano alocando a suíte nova da composition na T4 — QLT-004
-- [x] Route count real: 25/25 estáticas; showcase preservado; zero novas dependências
-- [x] production_code_changed: true (T3 é integração) — 1 linha em 1 arquivo existente; nenhum componente novo
+Comando: `git diff --name-only -- app components lib tests docs memory-bank QUALITY-REVIEW.md`
+
+```
+app/(site)/blog/[slug]/page.tsx
+```
+
+**Comprovação de escopo:** o único arquivo de produto alterado é `app/(site)/blog/[slug]/page.tsx` (T2, aprovada). Nenhum outro arquivo de `app/`, `components/`, `lib/`, `tests/`, `docs/`, `memory-bank/` ou `QUALITY-REVIEW.md` foi tocado. **Nenhuma alteração adicional é necessária nesta T3** — a integração é composicional e já está completa.
+
+## Limitações
+
+- O Inspector roda em plan mode (somente leitura). Todo o material está embutido acima (diff integral, códigos completos, trechos de testes, logs literais de gates, preflight completo).
+- Nenhum anexo binário nesta tarefa.
+- `.goal/**` são artefatos de orquestração, não produto.
+- A cobertura de teste específica do article layout (breadcrumbs, time, Avatar, relacionados) é adicionada na T4 (task dedicada de testes do plano).

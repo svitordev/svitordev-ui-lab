@@ -1,45 +1,32 @@
 {
   "task_id": "T2",
-  "fingerprint": "dfbcb73bb017e0bb249bac7582b8493cfcbfcdf0b415c93d6963d2f600323044",
+  "fingerprint": "75772da41985b4bbd6410e188c4d68e5fded24b109ed4fca044462a2602f802b",
   "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
-  "verdict": "PENDING_GATE",
-  "inspector_verdict": "PASS",
-  "summary": "PASS na revisão independente da T2 (Goal 041 — Pricing composition), realizada exclusivamente sobre o pacote de evidências incorporado (sem execução de comandos ou leitura externa). A implementação em app/library/pricing-page/page.tsx cumpre integralmente os 7 acceptance criteria e a arquitetura aprovada na T1: (AC-1) Server Component em page direta com fragmento e wrappers <div id=\"...\"> de âncora, aderente ao precedente app/library/landing/page.tsx, sem abstração ou wrapper novo; (AC-2) importação direta dos 7 componentes existentes e maduros (HeaderBasic, HeroPrimary, PricingThreeTiers, FeatureComparison, FaqAccordion, CtaSplitActions, FooterColumns), sem cópia de markup interno nem forks locais; (AC-3) dados locais estruturados e validados pelo TypeScript conforme os contratos reais de props de cada componente, sem alterar contratos ou copy interna de componentes fora de escopo; (AC-4) ordem exata aprovada na T1 preservada (HeaderBasic → HeroPrimary → PricingThreeTiers → FeatureComparison → FaqAccordion → CtaSplitActions → FooterColumns), sem seções extras; (AC-5) todas as âncoras locais (#pricing, #faq, #contact) possuem consumers reais mapeados e todos os links externos (/, /blog, /#services, /#contact, mailto:) apontam para destinos reais verificados, com zero ocorrência de href=\"#\"; (AC-6/AC-7) preflight Git comprova apenas app/library/pricing-page/page.tsx como novo arquivo de produção (zero alteração em componentes existentes, zero novas dependências, QLT-005 inalterado em 14), whitespace limpo (trailing=0, tabs=0) e gates reportados com exit 0 (npm run lint, npm run build com 25 rotas coexistindo /library/pricing e /library/pricing-page, git diff --check).",
+  "verdict": "APPROVED",
+  "summary": "Auditoria independente concluída com base nas evidências incorporadas da T2 (v2) — Evolução 045 (Blog: article layout). O finding QLT-001 da tentativa 1 foi devidamente corrigido em app/(site)/blog/[slug]/page.tsx (linhas 97-101) com a adição de role=\"group\" ao container <div role=\"group\" aria-label=\"Publicação Svitordev UI Lab\">, tornando o aria-label válido segundo WAI-ARIA 1.2 e mantendo o rótulo institucional visível. Todos os critérios de aceitação da T2 estão atendidos: (1) semântica de artigo (<article><header><time dateTime={post.date}>, h1 único preservado, excerpt exibido uma única vez sem seção de body artificial), consumo real de Breadcrumbs (033) (Home → Blog → título atual com BreadcrumbPage), consumo real de Avatar (008) (fallback tipográfico \"SL\" + rótulo institucional \"Svitordev UI Lab\") e seção \"Posts relacionados\" (<section aria-labelledby=\"related-posts\"> com h2#related-posts e cards <article> com h3 > Link) derivada da fonte existente (posts.filter); (2) ausência de paginação artificial; (3) ausência de autor pessoal, rel=\"author\", microdata ou Schema.org sem contrato (generateMetadata preservado); (4) gates lint, build e test:e2e reportados verdes nas evidências incorporadas após a correção. Escopo íntegro: app/(site)/blog/[slug]/page.tsx é o único arquivo de produto alterado, sem novos primitives/sections, sem refatorações fora de escopo e sem novas dependências.",
   "findings": [],
   "tests": [
     {
-      "evidence": "Output literal incorporado na Seção 8: eslint concluído sem erros ou warnings de lint (LINT_EXIT=0).",
+      "evidence": "Evidência incorporada (T2-impl.md v2): eslint executado após a correção com saída limpa e LINT_EXIT=0.",
       "name": "npm run lint",
       "status": "passed"
     },
     {
-      "evidence": "Output literal incorporado na Seção 8: Next.js 16.0.3 (Turbopack) compilou com sucesso, executou checagem TypeScript sem erros e pré-renderizou 25/25 páginas estáticas, listando 25 rotas na tabela (incluindo ○ /library/pricing-page ao lado do showcase preservado ○ /library/pricing e de ○ /library/landing), BUILD_EXIT=0.",
-      "name": "npm run build (incluindo TypeScript e geração de rotas)",
+      "evidence": "Evidência incorporada (T2-impl.md v2): next build (Next.js 16.0.3 Turbopack) compilou com sucesso, TypeScript validado em 3.1s e 28 rotas geradas incluindo ƒ /blog/[slug] (BUILD_EXIT=0).",
+      "name": "npm run build",
       "status": "passed"
     },
     {
-      "evidence": "Outputs incorporados nas Seções 2 e 8: git diff --check vazio com DIFFCHECK_EXIT=0; para o arquivo untracked app/library/pricing-page/page.tsx (231 linhas), varredura literal reportou trailing=0 e tabs=0, além de git diff --no-index --check sem linhas de erro de whitespace (comportamento idêntico ao controle app/library/landing/page.tsx).",
-      "name": "git diff --check e verificação de whitespace em untracked",
+      "evidence": "Evidência incorporada (T2-impl.md v2): Playwright executou 138 testes com 132 passed e 6 skipped em 46.7s (E2E_EXIT=0), incluindo os 3 testes baseline de blog (listagem, slug válido e 404 para slug inexistente) em mobile e desktop.",
+      "name": "npm run test:e2e",
       "status": "passed"
     },
     {
-      "evidence": "Não exigido nos gates do AC-6 da T2 (escopo restrito à implementação da composition e gates lint/build/diff --check).",
-      "name": "Playwright / E2E",
-      "status": "not_run"
+      "evidence": "Evidência incorporada (T2-impl.md v2): git diff --check retornou saída vazia com DIFFCHECK_EXIT=0.",
+      "name": "git diff --check",
+      "status": "passed"
     }
   ],
   "correction_prompt": "",
-  "source": "independent-antigravity-cli",
-  "task_type": null,
-  "evidence_reviewed": [
-    "Seção 1 — Preflight Git reportado no pacote incorporado (git status --short --untracked-files=all, git diff --cached --name-status, git diff --name-only, git branch --show-current, git log -5 --oneline em HEAD 2d0e7ac)",
-    "Seção 2 — Verificação de whitespace reportada para app/library/pricing-page/page.tsx (varredura literal 231 linhas: trailing=0, tabs=0, crlf=1; controle git diff --no-index --check contra app/library/landing/page.tsx)",
-    "Seção 3 — Arquitetura normativa aprovada na T1 (Seções 5, 9 e 10: sequência fechada de 7 componentes, tabela determinística de âncoras #pricing/#faq/#contact e inclusão de HeaderBasic + FooterColumns data-driven)",
-    "Seção 4 — Contratos reais de props dos 7 componentes reutilizados (HeaderBasic, FooterColumns, HeroPrimary, PricingThreeTiers, FeatureComparison, FaqAccordion, CtaSplitActions)",
-    "Seção 5 — Evidência de existência dos destinos externos no código real (/blog em app/(site)/blog/page.tsx, /#services em app/(site)/page.tsx L137, /#contact em components/sections/contact/contact-split.tsx L19)",
-    "Seção 6 — Código-fonte integral de app/library/pricing-page/page.tsx (231 linhas)",
-    "Seção 7 — Código-fonte integral do precedente estrutural app/library/landing/page.tsx",
-    "Seção 8 — Outputs literais e exit codes reportados dos gates (npm run lint, npm run build com tabela completa de 25 rotas, git diff --check)"
-  ],
-  "persisted_by": "gate-blocked-payload-preservation"
+  "source": "independent-antigravity-cli"
 }

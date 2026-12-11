@@ -1,0 +1,90 @@
+{
+  "task_id": "T3",
+  "fingerprint": "de4437eb8381756bd61a5fd3d02291f38f9cdbd4a6dad0c7ea7eb20beb8c3f3b",
+  "reviewer": "antigravity-cli-google-signin:gemini-4-carbon-high",
+  "verdict": "PENDING_GATE",
+  "inspector_verdict": "BLOCKED",
+  "summary": "Revisão independente BLOQUEADA (BLOCKED) por insuficiência de evidências essenciais no material incorporado para múltiplos critérios de aceite obrigatórios da T3 (modo restrito exclusivamente aos dados incorporados, sem uso de ferramentas de leitura ou execução). O diff apresentado (+1 linha `{ href: \"/library/contact-page\", label: \"Contact Page\" }` após `Pricing Page` em `components/sections/library-shell.tsx`) segue a convenção de nomenclatura/posição e o relato da suíte Playwright existente indica ausência de regressão (`126 passed, 6 skipped`), porém faltam evidências obrigatórias para aprovar o gate: (1) `route count` real não foi confirmado nem demonstrado porque a saída de `npm run build` foi filtrada com `Select-String`, suprimindo a tabela de rotas (AC-5 e AC-7); (2) o gate obrigatório `git diff --check (exit 0)` não foi evidenciado e `npm run lint` não trouxe saída bruta (AC-6 e AC-7); (3) não há nenhuma evidência sobre a coerência de `metadata` de `/library/contact-page` em relação às demais páginas/layouts da Library (AC-2); (4) o trecho parcial de `library-shell.tsx` (apenas linhas 26-32) e a ausência de `app/library/layout.tsx` / `app/library/page.tsx` / `app/library/contact-page/page.tsx` impedem verificar integralmente a preservação de `/library/contact` e a ausência de navegação morta no shell (AC-3 e AC-4); e (5) o Preflight Git foi resumido em prosa em vez de saídas brutas.",
+  "findings": [
+    {
+      "evidence": "A Seção 5 executa `npm run build 2>&1 | Select-String -Pattern \"contact-page|error|Error\"` e exibe apenas `├ ○ /library/contact-page`, omitindo a tabela completa de rotas e qualquer contagem total de rotas.",
+      "file": "components/sections/library-shell.tsx",
+      "id": "REV-001",
+      "location": "Evidência T3 — Seção 5 (Gate build)",
+      "problem": "Os critérios de aceite exigem `route count real confirmado (esperado conceitualmente 25 -> 26, usar realidade)` (AC-5) e `evidencia: diff, outputs, exit codes, route count` (AC-7), mas o filtro `Select-String` descartou a listagem de rotas do Next.js e o route count real não foi confirmado nem informado.",
+      "required_fix": "Executar `npm run build` sem filtro que suprima a tabela de rotas, anexar a saída bruta completa com exit code 0 e confirmar explicitamente o route count real antes -> depois com base nas rotas efetivamente geradas.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Não há nenhuma menção, saída ou exit code de `git diff --check` em todo o pacote incorporado; na Seção 4, `npm run lint` possui apenas relato em prosa (`Comando: npm run lint -> exit code 0...`) sem bloco de saída bruta.",
+      "file": "components/sections/library-shell.tsx",
+      "id": "REV-002",
+      "location": "Evidência T3 — Seções 3 e 4",
+      "problem": "Os critérios `gates: npm run lint, npm run build, git diff --check (exit 0)` (AC-6) e `evidencia: diff, outputs, exit codes, route count` (AC-7) não estão integralmente comprovados: falta totalmente a execução/evidência de `git diff --check` e falta a saída bruta de `npm run lint`.",
+      "required_fix": "Executar `git diff --check` e `npm run lint` e incluir no pacote de evidências os comandos exatos, as saídas brutas literais e os exit codes (0).",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "Nenhuma ocorrência de `metadata` no pacote incorporado; os arquivos `app/library/contact-page/page.tsx`, `app/library/pricing-page/page.tsx`, `app/library/landing/page.tsx` e `app/library/layout.tsx` não foram incluídos para inspeção.",
+      "file": "app/library/contact-page/page.tsx",
+      "id": "REV-003",
+      "location": "app/library/contact-page/page.tsx (comparação com páginas e layout de /library)",
+      "problem": "A descrição da T3 (`Integrar rota na Library (shell, metadata, navegacao)`) e o AC-2 (`metadata coerente com as demais paginas`) não possuem nenhuma evidência no material incorporado, impedindo verificar em modo somente-evidência se a metadata da nova rota está alinhada ao padrão das demais páginas da Library.",
+      "required_fix": "Conferir o padrão de `metadata` em `app/library/pricing-page/page.tsx`, `app/library/landing/page.tsx` e `app/library/layout.tsx`, alinhar `app/library/contact-page/page.tsx` caso haja divergência e incluir no pacote os trechos reais de código comprovando a coerência.",
+      "severity": "HIGH"
+    },
+    {
+      "evidence": "A Seção 2 contém apenas o hunk `@@ -26,6 +26,7 @@` de `components/sections/library-shell.tsx` (7 linhas), omitindo as linhas 1-25 onde `/library/contact` é declarado, o restante do componente `SectionsShell`, `app/library/layout.tsx`, `app/library/page.tsx` e a presença de `/library/contact` na tabela de build.",
+      "file": "components/sections/library-shell.tsx",
+      "id": "REV-004",
+      "location": "components/sections/library-shell.tsx:1-35, app/library/layout.tsx e app/library/page.tsx",
+      "problem": "A preservação do showcase `/library/contact` (AC-3) e a navegabilidade completa pelo shell sem navegação morta (AC-4) dependem de afirmações textuais do Builder, pois o array completo `sectionLinks`, o envolvimento da rota por `SectionsShell` (via layout ou página, conforme precedente de `pricing-page`) e o cruzamento de todos os `href` com a tabela completa de rotas do build não foram incorporados.",
+      "required_fix": "Incluir o conteúdo completo de `components/sections/library-shell.tsx`, `app/library/layout.tsx`, `app/library/page.tsx` (se existente, demonstrando aderência ao precedente de `Pricing Page`) e `app/library/contact-page/page.tsx`, junto da tabela completa de rotas do `npm run build` comprovando `/library/contact` e `/library/contact-page` ativos e sem links mortos.",
+      "severity": "MEDIUM"
+    },
+    {
+      "evidence": "A Seção 3 resume parcialmente `git status` em 2 linhas editadas e descreve `git diff --cached` e a branch em prosa, omitindo `git branch --show-current`, `git rev-list --left-right --count origin/main...main`, `git log -5 --oneline`, `git diff --name-only` e `git diff --check`.",
+      "file": "components/sections/library-shell.tsx",
+      "id": "REV-005",
+      "location": "Evidência T3 — Seção 3 (Preflight git)",
+      "problem": "O Preflight Git obrigatório (Seção 5 do Master Review Protocol) não foi apresentado com saídas brutas completas para auditoria independente do estado do repositório.",
+      "required_fix": "Anexar as saídas brutas literais dos comandos read-only de Preflight Git previstos no protocolo (`git status --short --untracked-files=all`, `git diff --cached --name-status`, `git branch --show-current`, `git rev-list --left-right --count origin/main...main`, `git log -5 --oneline`, `git diff --name-only` e `git diff --check`).",
+      "severity": "LOW"
+    }
+  ],
+  "tests": [
+    {
+      "evidence": "Relatado pelo Builder na Seção 4 com exit code 0 e zero erros/warnings, porém sem transcrição da saída bruta de terminal; não executado pelo Inspector.",
+      "name": "npm run lint",
+      "status": "passed"
+    },
+    {
+      "evidence": "Relatado pelo Builder na Seção 5 com exit code 0, mas com saída filtrada via Select-String (`├ ○ /library/contact-page`), omitindo a tabela completa de rotas e o route count real; não executado pelo Inspector.",
+      "name": "npm run build",
+      "status": "passed"
+    },
+    {
+      "evidence": "Ausente do pacote de evidências incorporado (nenhum comando, saída ou exit code registrado para o gate exigido no AC-6 e no Preflight Git); não executado pelo Inspector.",
+      "name": "git diff --check",
+      "status": "not_run"
+    },
+    {
+      "evidence": "Relatado pelo Builder na Seção 6 (suíte completa de regressão dual-project): 126 passed, 6 skipped em 46.3s; não executado pelo Inspector. Teste E2E específico da rota `/library/contact-page` declarado como escopo da T4.",
+      "name": "npx playwright test",
+      "status": "passed"
+    }
+  ],
+  "correction_prompt": "Complete a verificação e o pacote de evidências da T3 (Goal 042) sem ampliar escopo e sem adiantar T4 (tests/smoke.spec.ts) nem T5 (documentação):\n\n1. Metadata (AC-2): verifique como `metadata` é definida nas páginas/compositions equivalentes da Library (`app/library/pricing-page/page.tsx`, `app/library/landing/page.tsx` e `app/library/layout.tsx`). Caso `app/library/contact-page/page.tsx` divirja da convenção adotada nas demais páginas da Library, ajuste apenas o necessário para torná-la coerente; caso já esteja coerente (ex.: herança via layout ou export equivalente), inclua no pacote de evidências os trechos reais de código de `app/library/contact-page/page.tsx`, `app/library/pricing-page/page.tsx` e `app/library/layout.tsx` comprovando a coerência.\n2. Preservação de `/library/contact` e navegabilidade pelo shell sem links mortos (AC-1, AC-3, AC-4): inclua no pacote o conteúdo completo de `components/sections/library-shell.tsx` (mostrando `sectionLinks` inteiro com `/library/contact` preservado e `/library/contact-page` adicionado após `/library/pricing-page`), além de `app/library/layout.tsx`, `app/library/page.tsx` (comprovando se o índice `/library` consome a mesma navegação ou segue o mesmo precedente de `Pricing Page`) e `app/library/contact-page/page.tsx`, demonstrando que a rota é envolvida/navegável pelo shell e não possui links mortos.\n3. Gates obrigatórios e route count real (AC-5, AC-6, AC-7): execute e incorpore as saídas brutas completas (sem filtro `Select-String` que oculte a tabela de rotas) e os respectivos exit codes (0) de:\n   - `npm run lint`\n   - `npm run build` (incluindo a tabela completa de rotas do Next.js, confirmando explicitamente a presença simultânea de `/library/contact` e `/library/contact-page` e declarando o route count real antes -> depois, ex.: 25 -> 26 conforme a realidade)\n   - `git diff --check` (com saída bruta e exit code 0)\n   - `npx playwright test` (mantendo a evidência de regressão da suíte existente caso haja qualquer alteração de código)\n4. Preflight Git read-only (Protocolo Seção 5): inclua as saídas brutas literais de `git status --short --untracked-files=all`, `git diff --cached --name-status`, `git branch --show-current`, `git rev-list --left-right --count origin/main...main`, `git log -5 --oneline`, `git diff --name-only`, `git diff -- components/sections/library-shell.tsx` (e qualquer diff adicional se `metadata` for ajustada) e `git diff --check`.",
+  "source": "independent-antigravity-cli",
+  "task_type": null,
+  "evidence_reviewed": [
+    "Pacote incorporado: Evidência T3 — Goal 042 (Seção 1: Escopo da tarefa)",
+    "Pacote incorporado: Seção 2 — git diff -- components/sections/library-shell.tsx (linhas 26-32, +1 linha em sectionLinks)",
+    "Pacote incorporado: Seção 3 — Resumo textual parcial do estado Git (app/library/contact-page/page.tsx untracked e components/sections/library-shell.tsx modificado)",
+    "Pacote incorporado: Seção 4 — Relato textual de npm run lint (exit code 0 informado sem stdout bruto)",
+    "Pacote incorporado: Seção 5 — Saída filtrada de npm run build via Select-String ('├ ○ /library/contact-page', sem tabela completa de rotas)",
+    "Pacote incorporado: Seção 6 — Saída final de npx playwright test (126 passed, 6 skipped em 46.3s)",
+    "Pacote incorporado: Seções 7 e 8 — Tabela declarativa de aderência e limitações declaradas"
+  ],
+  "persisted_by": "gate-blocked-payload-preservation"
+}
